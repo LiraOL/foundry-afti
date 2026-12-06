@@ -50,8 +50,11 @@ def module_json(m):
     }
     if m.get("dnd5e"):
         data["relationships"]["systems"] = [DND5E]
-    if m.get("recommends"):
-        data["relationships"]["recommends"] = [dep(r) for r in m["recommends"]]
+    recommends = m.get("recommends")
+    if recommends == "all":
+        recommends = [x["id"] for x in MODULES if x["id"] not in (mid, "afti-core")]
+    if recommends:
+        data["relationships"]["recommends"] = [dep(r) for r in recommends]
     if m.get("socket"):
         data["socket"] = True
     if m.get("documentTypes"):

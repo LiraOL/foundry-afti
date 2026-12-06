@@ -2,7 +2,7 @@
   "id": "afti-wtravel",
   "title": "Afti Tools · W.Travel",
   "description": "Viajes que hacen pasar el tiempo, gastan provisiones y traen encuentros.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "compatibility": {
     "minimum": "14",
     "verified": "14.367"
@@ -67,7 +67,7 @@
   },
   "url": "https://github.com/LiraOL/foundry-afti",
   "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-wtravel.json",
-  "download": "https://github.com/LiraOL/foundry-afti/releases/download/v0.1.1/afti-wtravel.zip",
+  "download": "https://github.com/LiraOL/foundry-afti/releases/download/v0.1.2/afti-wtravel.zip",
   "flags": {
     "afti": {
       "key": "wtravel",

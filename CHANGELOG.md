@@ -1,5 +1,9 @@
 # Cambios
 
+## 0.1.2 — 2026-12-06
+
+- **Instalación:** el manifiesto de Afti Tools (`afti-gallery.json`) instala los 18 módulos con un solo enlace.
+
 ## 0.1.1 — 2026-12-06
 
 Segunda y tercera ronda de pruebas:

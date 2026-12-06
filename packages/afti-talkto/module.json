@@ -2,7 +2,7 @@
   "id": "afti-talkto",
   "title": "Afti Tools · TalkTo",
   "description": "Conversaciones con retratos grandes, poses y caja de diálogo.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "compatibility": {
     "minimum": "14",
     "verified": "14.367"
@@ -53,7 +53,7 @@
   },
   "url": "https://github.com/LiraOL/foundry-afti",
   "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-talkto.json",
-  "download": "https://github.com/LiraOL/foundry-afti/releases/download/v0.1.1/afti-talkto.zip",
+  "download": "https://github.com/LiraOL/foundry-afti/releases/download/v0.1.2/afti-talkto.zip",
   "flags": {
     "afti": {
       "key": "talkto",

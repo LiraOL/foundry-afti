@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Fecha: 2026-12-06 · Versión 0.1.1 publicada (incluye las rondas 2 y 3) · Foundry v14 (build 367) · D&D 5e 5.3.3
+Fecha: 2026-12-06 · Versión 0.1.2 publicada (las rondas 2 y 3 y el enlace único de instalación) · Foundry v14 (build 367) · D&D 5e 5.3.3
 
 ## Decisiones tomadas
 
@@ -16,7 +16,7 @@ Fecha: 2026-12-06 · Versión 0.1.1 publicada (incluye las rondas 2 y 3) · Foun
 | Quién descubre lo escondido | Solo quien busca, por defecto; se cambia a «todo el grupo» en los ajustes. Una puerta descubierta la ven todos. |
 | Portadas de la galería | Dibujadas por código (`tools/covers.py`), sin material de terceros. |
 | Facción de PNJ no vinculados | Se guarda en el actor base: todas sus copias comparten facción y reputación. |
-| Publicación | Una release por versión (`v0.1.1`) con los 18 módulos; los manifiestos apuntan a `releases/latest`. |
+| Publicación | Una release por versión (`v0.1.2`) con los 18 módulos; los manifiestos apuntan a `releases/latest`. |
 | «Que me salga la burbuja del…» (frase cortada) | Interpretado como: el GM recibe aviso con sonido y la ventana de conversación cuando un jugador empieza a hablar; los bocadillos sobre los tokens solo aparecen a quien puede leer el mensaje. |
 
 ## Probado en vivo (GM + 2 jugadores)
@@ -49,6 +49,7 @@ Fecha: 2026-12-06 · Versión 0.1.1 publicada (incluye las rondas 2 y 3) · Foun
 
 ## Escrito y sin probar en vivo
 
+- Enlace único de instalación: comprobado siguiendo las dependencias como lo hace Foundry; falta instalarlo desde cero en un Foundry limpio.
 - Compartir los descubrimientos con todo el grupo (ajuste «todo el grupo»).
 - Acciones de luz, sonido ambiental, diario, macro, pausa, botín, tienda, reputación y clima desde un evento: se ha comprobado su formulario, no su efecto.
 - Los sonidos se han comprobado por su reproducción en el navegador, no de oído.

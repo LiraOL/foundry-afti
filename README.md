@@ -4,13 +4,19 @@
 
 ## Instalar
 
+**Todo con un solo enlace:** en la pantalla de configuración de Foundry, *Módulos complementarios → Instalar módulo → URL del manifiesto*, pega esto y pulsa *Instalar*:
+
+```
+https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-gallery.json
+```
+
+Foundry instala **Afti Tools** y pregunta por los otros 17 módulos, ya marcados: acepta la instalación automática. Al activar Afti Tools en el mundo ofrece activar también los demás. Las versiones nuevas salen en *Buscar actualizaciones*.
+
 **En este equipo (ya hecho):** los 18 módulos están copiados en `%LOCALAPPDATA%\FoundryVTT\Data\modules`. Tras copiar o actualizar módulos, reinicia Foundry o vuelve a cargar el mundo.
 
 **Desde los zip:** `dist/<id>.zip` tiene el `module.json` en la raíz. Descomprime cada uno en `Data/modules/<id>/`.
 
-**Desde GitHub:** en Foundry, *Módulos complementarios → Instalar módulo → URL del manifiesto*, pega la del módulo, por ejemplo:
-`https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-core.json`
-(cambia `afti-core` por el id de cada módulo de la tabla). Foundry instala solo las dependencias que falten y avisará de las actualizaciones.
+**Un solo módulo:** el mismo enlace, cambiando `afti-gallery` por el id del módulo de la tabla. Foundry instala lo que ese módulo necesita y ofrece los recomendados.
 
 Después, en el mundo: *Gestionar módulos* → activa el Núcleo y los que quieras. La galería (**Afti Tools**) muestra todos, su estado y lo que falta por activar.
 
@@ -105,7 +111,7 @@ Repositorio: `github.com/LiraOL/foundry-afti` (`GITHUB_USER` en `tools/modules_m
 
 1. Sube `VERSION` en `tools/modules_meta.py`, ejecuta `python tools/build.py manifests` y apunta los cambios en `CHANGELOG.md`.
 2. Haz commit y sube la rama `main`.
-3. Crea y sube la etiqueta de la versión: `git tag v0.1.1` y `git push origin v0.1.1`.
+3. Crea y sube la etiqueta de la versión: `git tag v0.1.2` y `git push origin v0.1.2`.
 4. El flujo `.github/workflows/release.yml` crea la release con los 18 zip, sus manifiestos y `catalog.json`. Cada versión publica todos los módulos juntos.
 
 ## Créditos

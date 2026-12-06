@@ -2,7 +2,7 @@
 GITHUB_USER = "LiraOL"   # cámbialo antes de publicar y ejecuta: python tools/build.py manifests
 REPO = f"https://github.com/{GITHUB_USER}/foundry-afti"
 AUTHOR = "Xia"
-VERSION = "0.1.1"
+VERSION = "0.1.2"
 FOUNDRY_MIN = "14"
 FOUNDRY_VERIFIED = "14.367"
 DND5E = {"id": "dnd5e", "type": "system", "compatibility": {"minimum": "5.3.0"}}
@@ -12,8 +12,8 @@ MODULES = [
          description="Núcleo de Afti Tools: permisos, comunicación entre clientes, acciones, audio y estilos comunes.",
          requires=[], dnd5e=False, socket=True),
     dict(id="afti-gallery", key="gallery", name="Afti Tools", code="GAL", category="control",
-         description="Galería de Afti Tools: muestra todos los módulos, su estado y dependencias.",
-         requires=[], dnd5e=False),
+         description="Todo Afti Tools con un solo enlace: instala los demás módulos y muestra su estado en una galería.",
+         requires=[], dnd5e=False, recommends="all"),   # su manifiesto instala el conjunto completo
     dict(id="afti-wallet", key="wallet", name="Wallet", code="WAL", category="economia",
          description="Dinero rápido para D&D 5e con /earn, /pay y /wallet, con cambio automático y registro.",
          requires=[], dnd5e=True, recommends=["afti-shopy", "afti-loot"]),

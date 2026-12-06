@@ -1,8 +1,8 @@
 {
   "id": "afti-gallery",
   "title": "Afti Tools",
-  "description": "Galería de Afti Tools: muestra todos los módulos, su estado y dependencias.",
-  "version": "0.1.1",
+  "description": "Todo Afti Tools con un solo enlace: instala los demás módulos y muestra su estado en una galería.",
+  "version": "0.1.2",
   "compatibility": {
     "minimum": "14",
     "verified": "14.367"
@@ -37,11 +37,93 @@
         "type": "module",
         "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-core.json"
       }
+    ],
+    "recommends": [
+      {
+        "id": "afti-wallet",
+        "type": "module",
+        "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-wallet.json"
+      },
+      {
+        "id": "afti-talkto",
+        "type": "module",
+        "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-talkto.json"
+      },
+      {
+        "id": "afti-shopy",
+        "type": "module",
+        "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-shopy.json"
+      },
+      {
+        "id": "afti-wclock",
+        "type": "module",
+        "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-wclock.json"
+      },
+      {
+        "id": "afti-wcontrol",
+        "type": "module",
+        "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-wcontrol.json"
+      },
+      {
+        "id": "afti-wlight",
+        "type": "module",
+        "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-wlight.json"
+      },
+      {
+        "id": "afti-wweather",
+        "type": "module",
+        "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-wweather.json"
+      },
+      {
+        "id": "afti-wsound",
+        "type": "module",
+        "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-wsound.json"
+      },
+      {
+        "id": "afti-bfog",
+        "type": "module",
+        "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-bfog.json"
+      },
+      {
+        "id": "afti-bhide",
+        "type": "module",
+        "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-bhide.json"
+      },
+      {
+        "id": "afti-binteract",
+        "type": "module",
+        "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-binteract.json"
+      },
+      {
+        "id": "afti-loot",
+        "type": "module",
+        "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-loot.json"
+      },
+      {
+        "id": "afti-rep",
+        "type": "module",
+        "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-rep.json"
+      },
+      {
+        "id": "afti-wauto",
+        "type": "module",
+        "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-wauto.json"
+      },
+      {
+        "id": "afti-wtravel",
+        "type": "module",
+        "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-wtravel.json"
+      },
+      {
+        "id": "afti-callgm",
+        "type": "module",
+        "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-callgm.json"
+      }
     ]
   },
   "url": "https://github.com/LiraOL/foundry-afti",
   "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-gallery.json",
-  "download": "https://github.com/LiraOL/foundry-afti/releases/download/v0.1.1/afti-gallery.zip",
+  "download": "https://github.com/LiraOL/foundry-afti/releases/download/v0.1.2/afti-gallery.zip",
   "flags": {
     "afti": {
       "key": "gallery",

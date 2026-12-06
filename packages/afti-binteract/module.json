@@ -2,7 +2,7 @@
   "id": "afti-binteract",
   "title": "Afti Tools · B.Interact",
   "description": "Eventos en el mapa (placas, trampas, zonas y puertas) y objetos interactivos: palancas, contenedores, cosas que examinar.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "compatibility": {
     "minimum": "14",
     "verified": "14.367"
@@ -62,7 +62,7 @@
   },
   "url": "https://github.com/LiraOL/foundry-afti",
   "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-binteract.json",
-  "download": "https://github.com/LiraOL/foundry-afti/releases/download/v0.1.1/afti-binteract.zip",
+  "download": "https://github.com/LiraOL/foundry-afti/releases/download/v0.1.2/afti-binteract.zip",
   "flags": {
     "afti": {
       "key": "binteract",
