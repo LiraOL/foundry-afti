@@ -1,7 +1,7 @@
 {
   "id": "afti-talkto",
   "title": "Afti Tools · TalkTo",
-  "description": "Conversaciones con retratos grandes, poses y caja de diálogo.",
+  "description": "Conversaciones con retratos grandes, poses, globos en el mapa e idiomas.",
   "version": "0.1.2",
   "compatibility": {
     "minimum": "14",
@@ -48,6 +48,12 @@
         "id": "afti-rep",
         "type": "module",
         "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-rep.json"
+      },
+      {
+        "type": "module",
+        "id": "polyglot",
+        "manifest": "https://github.com/mclemente/fvtt-module-polyglot/releases/latest/download/module.json",
+        "reason": "Idiomas en las conversaciones de TalkTo."
       }
     ]
   },

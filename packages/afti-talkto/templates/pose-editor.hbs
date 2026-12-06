@@ -18,6 +18,13 @@
       <div class="afti-row afti-grow"><input type="text" name="background" value="{{d.background}}" class="afti-grow">
       {{#if canBrowse}}<button type="button" class="afti-btn small" data-action="pick" data-target="background"><i class="fa-solid fa-file-image"></i></button>{{/if}}</div></div>
     <label class="afti-row"><input type="checkbox" name="requireApproval" {{checked d.requireApproval}}> {{localize "AFTI.TALKTO.RequireApproval"}}</label>
+    <div class="form-group stacked"><label>{{localize "AFTI.TALKTO.Greetings"}}</label>
+      <textarea name="greetings" rows="3" placeholder="{{localize "AFTI.TALKTO.GreetingsPlaceholder"}}">{{greetingsText}}</textarea>
+      <p class="afti-hint">{{localize "AFTI.TALKTO.GreetingsHint"}}</p></div>
+    <div class="form-group"><label>{{localize "AFTI.TALKTO.GreetingMode"}}</label>
+      <select name="greetingMode">{{selectOptions greetingModes selected=d.greetingMode}}</select></div>
+    {{#if languageOptions}}<div class="form-group"><label>{{localize "AFTI.TALKTO.Language"}}</label>
+      <select name="language"><option value="">{{localize "AFTI.TALKTO.LanguageAuto"}}</option>{{{languageOptions}}}</select></div>{{/if}}
     <div class="form-group stacked"><label>{{localize "AFTI.TALKTO.Replies"}}</label>
       <textarea name="replies" rows="3" placeholder="{{localize "AFTI.TALKTO.RepliesHint"}}">{{repliesText}}</textarea></div>
   </fieldset>

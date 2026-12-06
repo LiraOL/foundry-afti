@@ -19,6 +19,7 @@ export function sceneConfig(scene) {
   return {
     enabled: f.enabled ?? true,
     indoor: f.indoor ?? false,
+    night: f.night ?? game.settings.get(MODULE_ID, "night"),
     transitionSeconds: Number.isFinite(f.transitionSeconds) ? f.transitionSeconds : 10,
     curve: curve.map(p => ({ hour: Math.clamp(Number(p.hour) || 0, 0, 24), darkness: Math.clamp(Number(p.darkness) || 0, 0, 1), color: p.color || null }))
       .sort((a, b) => a.hour - b.hour)

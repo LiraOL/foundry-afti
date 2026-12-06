@@ -1,4 +1,5 @@
 import { ControlPanel } from "./apps/panel.js";
+import { SectionWindow } from "./apps/section-window.js";
 
 const MODULE_ID = "afti-wcontrol";
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
@@ -9,15 +10,18 @@ function registerSettings() {
     name: `AFTI.WCONTROL.Settings.${key}.name`, hint: `AFTI.WCONTROL.Settings.${key}.hint`, ...data
   });
   reg("autoOpen", { scope: "client", config: true, type: Boolean, default: false });
-  reg("scale", { scope: "client", config: true, type: Number, default: 1.2, range: { min: 0.8, max: 2, step: 0.1 }, onChange: () => panel?.render() });
-  reg("allScenes", { scope: "client", config: true, type: Boolean, default: false, onChange: () => panel?.renderSection("scenes") });
+  reg("scale", { scope: "client", config: true, type: Number, default: 1.2, range: { min: 0.8, max: 2, step: 0.1 }, onChange: () => { panel?.render(); SectionWindow.all().forEach(w => w.render()); } });
+  reg("allScenes", { scope: "client", config: true, type: Boolean, default: false, onChange: () => { panel?.renderSection("scenes"); SectionWindow.get("scenes")?.draw(); } });
   reg("hiddenSections", { scope: "client", config: false, type: Array, default: [] });
+  reg("order", { scope: "client", config: false, type: Array, default: [] });
+  reg("collapsed", { scope: "client", config: false, type: Array, default: [] });
 }
 
 function open() {
   if (!game.user.isGM) return ui.notifications.warn(L("AFTI.CORE.OnlyGM"));
   panel ??= new ControlPanel();
   panel.tuck(false);
+  if (panel.window.windowId) panel.element?.ownerDocument.defaultView.focus();
   return panel.render({ force: true });
 }
 
@@ -66,7 +70,7 @@ function registerSceneSection() {
 
 Hooks.once("init", () => {
   registerSettings();
-  const api = { open, close, stopAll, get panel() { return panel; } };
+  const api = { open, close, stopAll, openSection: (id, options) => SectionWindow.open(id, options), get panel() { return panel; } };
   game.modules.get(MODULE_ID).api = api;
   AFTI.core.register({ id: MODULE_ID, key: "wcontrol", name: "W.Control", category: "control", api });
 
@@ -100,7 +104,17 @@ Hooks.on("renderSettings", (app, html) => {
 });
 
 // Para elegir algo en el mapa, el panel se aparta y después vuelve.
-Hooks.on("afti.core.mapFocus", on => panel?.tuck(on));
+Hooks.on("afti.core.mapFocus", on => {
+  panel?.tuck(on);
+  if (on && SectionWindow.all().length && !document.hasFocus()) window.focus();
+});
+
+// Lo que se abre desde una sección sacada a otro monitor sale en la ventana principal: se trae al frente.
+Hooks.on("renderApplicationV2", (app, element, context, options) => {
+  if (!options?.isFirstRender || app instanceof SectionWindow || app === panel || element?.ownerDocument !== document) return;
+  const from = foundry.applications.detached?.focused;
+  if (from && from !== window && (from.id === panel?.id || String(from.id).startsWith("afti-wcontrol-"))) window.focus();
+});
 
 Hooks.once("ready", () => {
   registerSceneSection();

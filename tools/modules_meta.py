@@ -1,5 +1,5 @@
 # Metadatos de los 18 módulos de Afti Tools. Fuente única para module.json y catalog.json.
-GITHUB_USER = "LiraOL"   # cámbialo antes de publicar y ejecuta: python tools/build.py manifests
+GITHUB_USER = "LiraOL"   # cuenta donde se publica; los manifiestos apuntan a ella
 REPO = f"https://github.com/{GITHUB_USER}/foundry-afti"
 AUTHOR = "Xia"
 VERSION = "0.1.2"
@@ -7,6 +7,7 @@ FOUNDRY_MIN = "14"
 FOUNDRY_VERIFIED = "14.367"
 DND5E = {"id": "dnd5e", "type": "system", "compatibility": {"minimum": "5.3.0"}}
 
+# recommends: módulos de esta colección. external: módulos de otros autores, también opcionales.
 MODULES = [
     dict(id="afti-core", key="core", name="Núcleo", code="CORE", category="control",
          description="Núcleo de Afti Tools: permisos, comunicación entre clientes, acciones, audio y estilos comunes.",
@@ -18,8 +19,10 @@ MODULES = [
          description="Dinero rápido para D&D 5e con /earn, /pay y /wallet, con cambio automático y registro.",
          requires=[], dnd5e=True, recommends=["afti-shopy", "afti-loot"]),
     dict(id="afti-talkto", key="talkto", name="TalkTo", code="TLK", category="rol",
-         description="Conversaciones con retratos grandes, poses y caja de diálogo.",
-         requires=[], dnd5e=False, recommends=["afti-shopy", "afti-rep"]),
+         description="Conversaciones con retratos grandes, poses, globos en el mapa e idiomas.",
+         requires=[], dnd5e=False, recommends=["afti-shopy", "afti-rep"],
+         external=[dict(id="polyglot", manifest="https://github.com/mclemente/fvtt-module-polyglot/releases/latest/download/module.json",
+                        reason="Idiomas en las conversaciones de TalkTo.")]),
     dict(id="afti-shopy", key="shopy", name="Shopy", code="SHP", category="economia",
          description="Tiendas visuales en NPC: inventario, carrito, compra segura y venta.",
          requires=["afti-talkto", "afti-wallet"], dnd5e=True, recommends=["afti-wclock", "afti-rep"]),

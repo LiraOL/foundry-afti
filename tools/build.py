@@ -53,8 +53,9 @@ def module_json(m):
     recommends = m.get("recommends")
     if recommends == "all":
         recommends = [x["id"] for x in MODULES if x["id"] not in (mid, "afti-core")]
-    if recommends:
-        data["relationships"]["recommends"] = [dep(r) for r in recommends]
+    optional = [dep(r) for r in recommends or []] + [{"type": "module", **x} for x in m.get("external", [])]
+    if optional:
+        data["relationships"]["recommends"] = optional
     if m.get("socket"):
         data["socket"] = True
     if m.get("documentTypes"):

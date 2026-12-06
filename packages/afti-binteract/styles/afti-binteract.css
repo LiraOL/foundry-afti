@@ -17,3 +17,6 @@
 .afti-event-editor .window-content { overflow-y: auto; }
 .afti-event-footer { position: sticky; bottom: -0.75rem; z-index: 2; padding: 0.5rem 0; background: var(--color-cool-5, #1d1a22); border-top: 1px solid var(--afti-border); }
 .afti-event-editor input[type=number] { flex: 0 1 5rem; width: 5rem; }
+.afti-event-key img { width: 36px; height: 36px; border: none; object-fit: contain; }
+.afti-event-editor [data-keyzone].over { outline: 2px dashed var(--afti-accent); }
+.afti-library-icon { width: 2rem; text-align: center; font-size: 1.3rem; color: var(--afti-accent); }

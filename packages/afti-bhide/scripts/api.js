@@ -27,15 +27,16 @@ export function state(tokenDoc) {
 export function lightLevel(point) {
   const scene = canvas.scene;
   const darkness = canvas.environment?.darknessLevel ?? scene?.environment?.darknessLevel ?? 0;
-  const gl = scene?.environment?.globalLight;
+  // La luz global que se usa de verdad: de noche, W.Light la corta.
+  const gl = canvas.environment?.globalLightSource;
   let level = "dark";
-  if (gl?.enabled && darkness >= (gl.darkness?.min ?? 0) && darkness <= (gl.darkness?.max ?? 1)) level = "bright";
+  if (gl?.active && darkness >= (gl.data.darkness?.min ?? 0) && darkness <= (gl.data.darkness?.max ?? 1)) level = "bright";
   else if (darkness < 0.35) level = "bright";
   else if (darkness < 0.7) level = "dim";
   if (level === "bright") return level;
   for (const src of canvas.effects?.lightSources ?? []) {
     if (!src.active || src.isPreview || src.data?.disabled) continue;
-    if (src.constructor.name.includes("Global")) continue;
+    if (src === gl) continue;
     if (!src.shape?.contains?.(point.x, point.y)) continue;
     const d = Math.hypot(point.x - src.data.x, point.y - src.data.y);
     if (d <= (src.data.bright ?? 0)) return "bright";
@@ -142,16 +143,10 @@ export function isFoundBy(tokenDoc, actor) {
   return !!actor && (state(tokenDoc)?.found ?? []).includes(actor.id);
 }
 
-/** Grupo: miembros del grupo principal o actores con propietario jugador. */
-export function partyActors() {
-  const members = game.actors.party?.system?.members?.map(m => m.actor).filter(Boolean) ?? [];
-  return members.length ? members : game.actors.filter(a => a.hasPlayerOwner && a.type === "character");
-}
-
+/** ¿Va en el mismo grupo que algún personaje de ese usuario? */
 export function isAlly(user, tokenDoc) {
-  const party = new Set(partyActors().map(a => a.id));
-  if (!party.has(tokenDoc.actor?.id)) return false;
-  return game.actors.some(a => party.has(a.id) && a.testUserPermission(user, "OWNER"));
+  const party = tokenDoc.actor ? AFTI.core.utils.party(tokenDoc.actor) : [];
+  return party.some(a => a.id === tokenDoc.actor.id) && party.some(a => a.testUserPermission(user, "OWNER"));
 }
 
 /** Tokens con los que este cliente mira: controlados o, si no, los suyos en la escena. */

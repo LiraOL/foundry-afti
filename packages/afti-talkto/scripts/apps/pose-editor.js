@@ -35,6 +35,9 @@ export class PoseEditor extends HandlebarsApplicationMixin(ApplicationV2) {
         ...p, index: i, isDefault: p.id === this.draft.defaultPose, thumb: p.img || this.draft.portrait || this.actor.img
       })),
       repliesText: (this.draft.replies ?? []).join("\n"),
+      greetingsText: (this.draft.greetings ?? []).join("\n"),
+      greetingModes: { random: L("AFTI.TALKTO.GreetingModes.random"), all: L("AFTI.TALKTO.GreetingModes.all") },
+      languageOptions: AFTI.talkto.languages.active() ? AFTI.talkto.languages.optionsHTML(this.actor, this.draft.language) : "",
       actorId: this.actor.id,
       voices: [
         { value: "none", label: L("AFTI.TALKTO.Voices.none") },
@@ -54,7 +57,11 @@ export class PoseEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       d.range = Number(data.range ?? d.range) || 0;
       d.background = data.background ?? "";
       d.requireApproval = !!data.requireApproval;
-      d.replies = String(data.replies ?? "").split("\n").map(s => s.trim()).filter(Boolean);
+      const list = text => String(text ?? "").split("\n").map(s => s.trim()).filter(Boolean);
+      d.replies = list(data.replies);
+      d.greetings = list(data.greetings);
+      d.greetingMode = data.greetingMode ?? d.greetingMode;
+      d.language = data.language ?? d.language;       // sin Polyglot no hay selector: se conserva
     }
     d.displayName = data.displayName ?? d.displayName;
     d.voice = data.voice ?? "";
@@ -121,7 +128,8 @@ export class PoseEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     const flags = { displayName: d.displayName, portrait: d.portrait, poses: d.poses, defaultPose: d.defaultPose, voice: d.voice };
     if (game.user.isGM) Object.assign(flags, {
       enabled: d.enabled, side: d.side, range: d.range, background: d.background,
-      requireApproval: d.requireApproval, replies: d.replies
+      requireApproval: d.requireApproval, replies: d.replies,
+      greetings: d.greetings, greetingMode: d.greetingMode, language: d.language
     });
     await this.actor.update({ [`flags.${MODULE_ID}`]: flags }, { afti: { source: MODULE_ID } });
     ui.notifications.info(L("AFTI.TALKTO.Saved"));

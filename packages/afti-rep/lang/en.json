@@ -25,7 +25,7 @@
   "AFTI.REP.Details": "Details",
   "AFTI.REP.NoLog": "No changes yet.",
   "AFTI.REP.ApplyTo": "Apply to:",
-  "AFTI.REP.Party": "Party",
+  "AFTI.REP.Party": "The whole party",
   "AFTI.REP.EachMember": "Each party member",
   "AFTI.REP.ReasonHint": "Reason (optional), e.g. \"Paid the debt\"",
   "AFTI.REP.ViewingAs": "Your reputation as {name}",
@@ -48,7 +48,7 @@
   "AFTI.REP.PriceMult": "Price ×",
   "AFTI.REP.NoSell": "won't sell",
   "AFTI.REP.Defaults": "Defaults",
-  "AFTI.REP.CommandHelp": "Usage: /rep <faction or NPC> +5 reason (optional @Character)",
+  "AFTI.REP.CommandHelp": "Usage: /rep <faction or NPC> +5 reason (@Character or @Party, optional)",
   "AFTI.REP.Msg.changed": "Reputation with {target}: {delta} → {value} {tier}",
   "AFTI.REP.Msg.tierChanged": "Now: {tier}",
   "AFTI.REP.Err.GMOnly": "Only the GM can change reputation.",
@@ -65,5 +65,9 @@
   "AFTI.REP.Settings.hud.name": "Animated reputation notice",
   "AFTI.REP.Settings.hud.hint": "When reputation goes up or down, the change shows for a second and then the bar and the tier move.",
   "AFTI.REP.Settings.hudVolume.name": "Reputation sound volume",
-  "AFTI.REP.Settings.hudVolume.hint": "Soft chord of the notice (0 = silent). It also depends on Foundry's interface volume."
+  "AFTI.REP.Settings.hudVolume.hint": "Soft chord of the notice (0 = silent). It also depends on Foundry's interface volume.",
+  "AFTI.REP.OfParty": "The party's",
+  "AFTI.REP.OnlyMine": "Only mine ({name})",
+  "AFTI.REP.Total": "For you the sum counts: {n} ({tier})",
+  "AFTI.REP.Err.NoParty": "{name} is not in any party."
 }

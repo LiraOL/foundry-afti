@@ -1,17 +1,30 @@
 import * as S from "../api.js";
 
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
-const carts = new Map();      // shopUuid -> Map(uuid -> qty), por cliente
-const ui$ = { tab: "buy", search: "", type: "all" };
+const carts = new Map();      // tienda (y vendedor, al vender) -> Map(uuid o id -> cantidad), por cliente
+const ui$ = { tab: "buy", search: "", type: "all", sellSearch: "", buyer: null, scroll: { buy: 0, sell: 0 } };
+let latest = 0;               // solo se pinta el último dibujado pedido
 
-function cartOf(shopUuid) {
-  if (!carts.has(shopUuid)) carts.set(shopUuid, new Map());
-  return carts.get(shopUuid);
+function cartOf(key) {
+  if (!carts.has(key)) carts.set(key, new Map());
+  return carts.get(key);
+}
+
+/** Objetos del personaje para la pestaña de vender: primero los que la tienda quiere. */
+function sellRows(npc, seller, cart) {
+  const rows = seller ? S.sellable(seller).map(item => ({ item, have: item.system.quantity ?? 1, ...S.offer(npc, item) })) : [];
+  for (const [id, n] of cart) {
+    const r = rows.find(x => x.item.id === id);
+    if (!r || r.reason || r.have < 1) cart.delete(id);
+    else if (n > r.have) cart.set(id, r.have);
+  }
+  return rows.sort((a, b) => (!!a.reason - !!b.reason) || a.item.name.localeCompare(b.item.name));
 }
 
 /** Vista de tienda dentro de la escena de TalkTo (modo "shop"). */
 export async function renderShopView(slot, state, overlay) {
   if (!slot) return;
+  const turn = ++latest;
   // Tienda de la conversación: la elegida al abrirla o el primer PNJ con tienda.
   const npcs = (state.npcs ?? [{ actor: state.npc }]).map(n => fromUuidSync(n.actor)).filter(Boolean);
   const npc = fromUuidSync(state.shop ?? "") ?? npcs.find(a => S.isShop(a)) ?? npcs[0];
@@ -23,7 +36,7 @@ export async function renderShopView(slot, state, overlay) {
   }
   const myUuid = AFTI.talkto.myActor(state);
   const buyer = game.user.isGM
-    ? (fromUuidSync(slot.dataset.buyer ?? "") ?? fromUuidSync(state.participants[0]?.actor ?? ""))
+    ? (fromUuidSync((state.participants.find(p => p.actor === ui$.buyer) ?? state.participants[0])?.actor ?? ""))
     : (myUuid && !npcs.some(a => a.uuid === myUuid) ? fromUuidSync(myUuid) : AFTI.core.utils.targetActor());
   const open = S.isOpenNow(npc);
   const showOOS = game.settings.get(S.MODULE_ID, "showOutOfStock");
@@ -49,7 +62,13 @@ export async function renderShopView(slot, state, overlay) {
     const r = rows.find(x => x.e.uuid === uuid);
     if (r && r.price !== null) total += r.price * qty;
   }
-  const discount = buyer ? shop.haggle?.[buyer.uuid]?.discount : null;
+  if (turn !== latest) return;
+  const haggle = S.haggleOf(shop, buyer);
+  const { discount } = haggle;
+  const dead = AFTI.core.utils.isDead(npc);
+  const badge = discount ? `<span class="afti-badge ${discount > 0 ? "ok" : "danger"}" title="${L("AFTI.SHOPY.Haggle")}">${discount > 0 ? "−" : "+"}${Math.round(Math.abs(discount) * 100)}%</span>` : "";
+  const haggleBtn = buyer && haggle.tries && (!game.user.isGM || haggle.used) ? `<button type="button" class="afti-btn small" data-s="haggle" ${haggle.left && open && !game.user.isGM ? "" : "disabled"}
+    title="${L("AFTI.SHOPY.HaggleLeft", { n: haggle.left, max: haggle.tries })}"><i class="fa-solid fa-comments-dollar"></i> ${L("AFTI.SHOPY.Haggle")} (${haggle.left}/${haggle.tries})</button>` : "";
 
   const typeOpts = [`<option value="all">${L("AFTI.SHOPY.AllTypes")}</option>`,
     ...[...types].map(t => `<option value="${t}" ${ui$.type === t ? "selected" : ""}>${game.i18n.localize(CONFIG.Item.typeLabels?.[t] ?? t)}</option>`)].join("");
@@ -57,19 +76,39 @@ export async function renderShopView(slot, state, overlay) {
   const buyList = filtered.map(({ e, item, price }) => {
     const inCart = cart.get(e.uuid) ?? 0;
     const out = e.stock === 0;
+    const full = S.fullPriceCp(npc, e, item, price, buyer);
+    const cost = price === null ? L("AFTI.SHOPY.NotForYou")
+      : full && full !== price ? `<s>${S.formatCp(full)}</s> <strong class="afti-shopy-${full > price ? "cheap" : "dear"}">${S.formatCp(price)}</strong>` : S.formatCp(price);
     return `<li class="${out ? "afti-shopy-out" : ""}" data-uuid="${e.uuid}">
       <img src="${item.img}"><span class="afti-grow"><strong>${esc(item.name)}</strong><br>
-      <span class="afti-muted">${price === null ? L("AFTI.SHOPY.NotForYou") : S.formatCp(price)} · ${e.stock === -1 ? "∞" : `${e.stock} ${L("AFTI.SHOPY.Left")}`}</span></span>
+      <span class="afti-muted">${cost} · ${e.stock === -1 ? "∞" : `${e.stock} ${L("AFTI.SHOPY.Left")}`}</span></span>
       ${inCart ? `<span class="afti-badge ok">×${inCart}</span>` : ""}
       <button type="button" class="afti-btn small" data-s="minus" ${inCart ? "" : "disabled"}><i class="fa-solid fa-minus"></i></button>
       <button type="button" class="afti-btn small primary" data-s="plus" ${out || price === null || !open ? "disabled" : ""}><i class="fa-solid fa-cart-plus"></i></button></li>`;
   }).join("");
 
-  // Lista de venta (objetos del comprador).
-  const sellItems = buyer ? buyer.items.filter(i => S.SELLABLE.includes(i.type) && S.basePriceCp(i) > 0) : [];
-  const sellList = sellItems.map(i => `<li data-item="${i.id}"><img src="${i.img}"><span class="afti-grow"><strong>${esc(i.name)}</strong>
-      <span class="afti-muted">×${i.system.quantity ?? 1}</span><br><span class="afti-muted">${L("AFTI.SHOPY.TheyPay")}: ${S.formatCp(S.sellPriceCp(npc, i, 1))}</span></span>
-      <button type="button" class="afti-btn small" data-s="sell" ${open ? "" : "disabled"}><i class="fa-solid fa-hand-holding-dollar"></i> ${L("AFTI.SHOPY.Sell")}</button></li>`).join("");
+  // Lista de venta (objetos del personaje).
+  const tab = shop.buys ? ui$.tab : "buy";
+  const selling = cartOf(`${npc.uuid}|${buyer?.uuid}`);
+  const mine = tab === "sell" ? sellRows(npc, buyer, selling) : [];
+  const refuses = S.repModifier(npc, buyer) === null;
+  const canSell = open && !refuses;
+  let gain = 0;
+  for (const r of mine) if (selling.has(r.item.id)) gain += S.floorCp(r.unit * selling.get(r.item.id));
+  const sellList = mine.filter(r => !ui$.sellSearch || r.item.name.toLowerCase().includes(ui$.sellSearch.toLowerCase())).map(({ item, have, unit, reason }) => {
+    const n = selling.get(item.id) ?? 0;
+    const pays = reason ? L(`AFTI.SHOPY.No.${reason}`)
+      : S.floorCp(unit) > 0 ? `${L("AFTI.SHOPY.TheyPay")}: ${S.formatCp(S.floorCp(unit))}${have > 1 ? ` ${L("AFTI.SHOPY.Each")}` : ""}`
+        : `${L("AFTI.SHOPY.TheyPay")}: ${L("AFTI.SHOPY.ForAll", { total: S.formatCp(S.floorCp(unit * have)), n: have })}`;
+    const tag = item.system.equipped ? ` <span class="afti-badge warn">${L("AFTI.SHOPY.Equipped")}</span>` : "";
+    const off = v => (canSell && v ? "" : "disabled");
+    return `<li class="${reason ? "afti-shopy-out" : ""}" data-item="${item.id}" data-have="${have}"><img src="${item.img}">
+      <span class="afti-grow"><strong>${esc(item.name)}</strong> <span class="afti-muted">×${have}</span>${tag}<br><span class="afti-muted">${pays}</span></span>
+      ${reason ? "" : `<button type="button" class="afti-btn small" data-s="less" ${off(n > 0)}><i class="fa-solid fa-minus"></i></button>
+      <input type="number" class="afti-shopy-qty" data-s="qty" value="${n}" min="0" max="${have}" aria-label="${L("AFTI.SHOPY.Sell")}" ${off(true)}>
+      <button type="button" class="afti-btn small primary" data-s="more" ${off(n < have)}><i class="fa-solid fa-plus"></i></button>
+      ${have > 1 ? `<button type="button" class="afti-btn small" data-s="all" ${off(n < have)}>${L("AFTI.SHOPY.All")}</button>` : ""}`}</li>`;
+  }).join("");
 
   const buyerSelect = game.user.isGM ? `<select data-s="buyer">${state.participants.map(p => {
     const a = fromUuidSync(p.actor);
@@ -78,39 +117,52 @@ export async function renderShopView(slot, state, overlay) {
 
   slot.innerHTML = `
     <div class="afti-shopy-view">
-      <div class="afti-row spread">
-        <h3 class="afti-title"><i class="fa-solid fa-store"></i> ${esc(shop.name || npc.name)}</h3>
-        <span class="afti-badge ${open ? "ok" : "danger"}">${L(open ? "AFTI.SHOPY.Open" : "AFTI.SHOPY.Closed")}${shop.hours ? ` · ${shop.hours.open}–${shop.hours.close}` : ""}</span>
-      </div>
       <div class="afti-row">
-        <button type="button" class="afti-btn small ${ui$.tab === "buy" ? "active" : ""}" data-s="tab" data-tab="buy"><i class="fa-solid fa-cart-shopping"></i> ${L("AFTI.SHOPY.Buy")}</button>
-        <button type="button" class="afti-btn small ${ui$.tab === "sell" ? "active" : ""}" data-s="tab" data-tab="sell"><i class="fa-solid fa-coins"></i> ${L("AFTI.SHOPY.Sell")}</button>
+        <h3 class="afti-title afti-grow"><i class="fa-solid fa-store"></i> ${esc(shop.name || npc.name)}</h3>
+        <span class="afti-badge ${open ? "ok" : "danger"}">${L(dead ? "AFTI.SHOPY.Dead" : open ? "AFTI.SHOPY.Open" : "AFTI.SHOPY.Closed")}${shop.hours && !dead ? ` · ${shop.hours.open}–${shop.hours.close}` : ""}</span>
         ${buyerSelect}
-        ${buyer ? `<span class="afti-muted afti-grow" style="text-align:right"><i class="fa-solid fa-sack-dollar"></i> ${AFTI.wallet.format(AFTI.wallet.balance(buyer))}</span>` : ""}
+        ${buyer ? `<span><i class="fa-solid fa-sack-dollar"></i> ${AFTI.wallet.format(AFTI.wallet.balance(buyer))}</span>` : ""}
         ${game.user.isGM ? `<button type="button" class="afti-btn small" data-s="edit" title="${L("AFTI.SHOPY.Editor")}"><i class="fa-solid fa-pen"></i></button>` : ""}
       </div>
-      ${ui$.tab === "buy" ? `
+      ${shop.buys ? `<div class="afti-row afti-shopy-tabs">
+        <button type="button" class="afti-btn ${tab === "buy" ? "primary" : ""}" data-s="tab" data-tab="buy"><i class="fa-solid fa-cart-shopping"></i> ${L("AFTI.SHOPY.Buy")}</button>
+        <button type="button" class="afti-btn ${tab === "sell" ? "primary" : ""}" data-s="tab" data-tab="sell"><i class="fa-solid fa-hand-holding-dollar"></i> ${L("AFTI.SHOPY.Sell")}</button>
+      </div>` : ""}
+      ${tab === "buy" ? `
         <div class="afti-row">
           <input type="search" data-s="search" class="afti-grow" placeholder="${L("AFTI.SHOPY.Search")}" value="${esc(ui$.search)}">
           <select data-s="type">${typeOpts}</select>
         </div>
         <ul class="afti-list afti-shopy-list">${buyList || `<li class="afti-empty">${L("AFTI.SHOPY.Empty")}</li>`}</ul>
         <div class="afti-row afti-shopy-cart">
-          <span class="afti-grow"><strong>${L("AFTI.SHOPY.Total")}:</strong> ${S.formatCp(total)}
-            ${discount ? `<span class="afti-badge ${discount > 0 ? "ok" : "danger"}">${discount > 0 ? "−" : "+"}${Math.round(Math.abs(discount) * 100)}%</span>` : ""}</span>
-          ${!game.user.isGM && buyer && !discount ? `<button type="button" class="afti-btn small" data-s="haggle"><i class="fa-solid fa-comments-dollar"></i> ${L("AFTI.SHOPY.Haggle")}</button>` : ""}
+          <span class="afti-grow"><strong>${L("AFTI.SHOPY.Total")}:</strong> ${S.formatCp(total)} ${badge}</span>
+          ${haggleBtn}
           <button type="button" class="afti-btn small" data-s="clear" ${cart.size ? "" : "disabled"}><i class="fa-solid fa-trash"></i></button>
           <button type="button" class="afti-btn primary" data-s="checkout" ${cart.size && open && buyer ? "" : "disabled"}><i class="fa-solid fa-check"></i> ${L("AFTI.SHOPY.Checkout")}</button>
         </div>` : `
-        <ul class="afti-list afti-shopy-list">${sellList || `<li class="afti-empty">${L("AFTI.SHOPY.NothingToSell")}</li>`}</ul>`}
+        <input type="search" data-s="sellSearch" placeholder="${L("AFTI.SHOPY.Search")}" value="${esc(ui$.sellSearch)}">
+        ${refuses ? `<p class="afti-empty">${L("AFTI.SHOPY.Err.RepRefuses")}</p>` : ""}
+        <ul class="afti-list afti-shopy-list">${sellList || `<li class="afti-empty">${L(buyer ? "AFTI.SHOPY.NothingToSell" : "AFTI.SHOPY.NoSeller")}</li>`}</ul>
+        <div class="afti-row afti-shopy-cart">
+          <span class="afti-grow"><strong>${L("AFTI.SHOPY.YouGet")}:</strong> ${S.formatCp(gain)} ${discount ? `<span class="afti-badge ${discount > 0 ? "ok" : "danger"}" title="${L("AFTI.SHOPY.Haggle")}">${discount > 0 ? "+" : "−"}${Math.round(Math.abs(discount) * 100)}%</span>` : ""}</span>
+          ${haggleBtn}
+          <button type="button" class="afti-btn small" data-s="clearSell" ${selling.size ? "" : "disabled"}><i class="fa-solid fa-trash"></i></button>
+          <button type="button" class="afti-btn primary" data-s="sell" ${selling.size && canSell ? "" : "disabled"}><i class="fa-solid fa-hand-holding-dollar"></i> ${L("AFTI.SHOPY.Sell")}</button>
+        </div>`}
     </div>`;
 
-  const rerender = () => renderShopView(slot, AFTI.talkto.state(), overlay);
+  // La lista no vuelve arriba cada vez que se cambia una cantidad.
+  const listEl = slot.querySelector(".afti-shopy-list");
+  listEl.scrollTop = ui$.scroll[tab];
+  listEl.addEventListener("scroll", () => { ui$.scroll[tab] = listEl.scrollTop; });
+
+  // La ventana puede haberse vuelto a dibujar mientras tanto: se usa el hueco que esté a la vista.
+  const rerender = () => renderShopView(overlay?.element?.querySelector(".afti-talkto-mode") ?? slot, AFTI.talkto.state(), overlay);
   const on = (sel, ev, fn) => slot.querySelectorAll(`[data-s=${sel}]`).forEach(el => el.addEventListener(ev, fn));
   on("tab", "click", ev => { ui$.tab = ev.currentTarget.dataset.tab; rerender(); });
   on("search", "change", ev => { ui$.search = ev.currentTarget.value; rerender(); });
   on("type", "change", ev => { ui$.type = ev.currentTarget.value; rerender(); });
-  on("buyer", "change", ev => { slot.dataset.buyer = ev.currentTarget.value; rerender(); });
+  on("buyer", "change", ev => { ui$.buyer = ev.currentTarget.value; rerender(); });
   on("edit", "click", () => AFTI.shopy.openEditor(npc));
   on("plus", "click", ev => {
     const uuid = ev.currentTarget.closest("[data-uuid]").dataset.uuid;
@@ -138,28 +190,35 @@ export async function renderShopView(slot, state, overlay) {
     } catch (err) { ui.notifications.error(err.message); }
     rerender();
   });
+  on("sellSearch", "change", ev => { ui$.sellSearch = ev.currentTarget.value; rerender(); });
+  const setQty = (el, fn) => {
+    const { item, have } = el.closest("[data-item]").dataset;
+    const n = Math.min(Number(have), Math.max(0, Math.floor(fn(selling.get(item) ?? 0, Number(have))) || 0));
+    if (n) selling.set(item, n); else selling.delete(item);
+    rerender();
+  };
+  on("less", "click", ev => setQty(ev.currentTarget, n => n - 1));
+  on("more", "click", ev => setQty(ev.currentTarget, n => n + 1));
+  on("all", "click", ev => setQty(ev.currentTarget, (n, have) => have));
+  on("qty", "change", ev => setQty(ev.currentTarget, () => Number(ev.currentTarget.value)));
+  on("clearSell", "click", () => { selling.clear(); rerender(); });
   on("sell", "click", async ev => {
-    const itemId = ev.currentTarget.closest("[data-item]").dataset.item;
-    const item = buyer.items.get(itemId);
-    let qty = 1;
-    if ((item.system.quantity ?? 1) > 1) {
-      qty = await foundry.applications.api.DialogV2.prompt({
-        window: { title: L("AFTI.SHOPY.Sell") }, rejectClose: false,
-        content: `<p>${esc(item.name)}</p><input type="number" name="qty" value="1" min="1" max="${item.system.quantity}" class="afti-input-big" autofocus>`,
-        ok: { label: L("AFTI.SHOPY.Sell"), callback: (e, b) => Number(b.form.elements.qty.value) }
-      });
-      if (!qty) return;
-    }
+    ev.currentTarget.disabled = true;
     try {
-      const res = await AFTI.shopy.sell(npc, buyer, itemId, qty);
-      if (!res?.ok) ui.notifications.warn(res?.reason ?? L("AFTI.SHOPY.Err.Generic"));
+      const res = await AFTI.shopy.sell(npc, buyer, [...selling].map(([itemId, qty]) => ({ itemId, qty })));
+      if (res?.ok) {
+        selling.clear();
+        ui.notifications.info(L("AFTI.SHOPY.Sold", { total: S.formatCp(res.total) }));
+      } else ui.notifications.warn(res?.reason ?? L("AFTI.SHOPY.Err.Generic"));
     } catch (err) { ui.notifications.error(err.message); }
     rerender();
   });
-  on("haggle", "click", async () => {
+  on("haggle", "click", async ev => {
+    const btn = ev.currentTarget;
+    btn.disabled = true;                    // un intento por pulsación
     const rolls = await buyer.rollSkill({ skill: "per" });
     const t = rolls?.[0]?.total;
-    if (!Number.isFinite(t)) return;
+    if (!Number.isFinite(t)) { btn.disabled = false; return; }
     const res = await AFTI.shopy.haggle(npc, buyer, t).catch(e => ({ ok: false, reason: e.message }));
     if (!res?.ok) return ui.notifications.warn(res?.reason ?? "");
     const pct = Math.round(Math.abs(res.discount) * 100);

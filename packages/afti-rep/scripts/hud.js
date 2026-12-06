@@ -13,11 +13,10 @@ function chord(up) {
 }
 
 /** ¿Este cliente debe ver el aviso? */
-function wants({ key, actor }) {
+function wants({ key, actor, party }) {
   const mode = R.setting("hud");
   if (mode === "off" || !R.isVisible(key)) return false;
-  if (game.user.isGM || !actor || mode === "all") return true;
-  return !!game.actors.get(actor)?.isOwner;       // cambio de un personaje concreto: su dueño
+  return R.concerns({ actor, party }) || (mode === "all" && !(party && !R.concerns({ party })));      // nunca lo de otro grupo
 }
 
 export function showChange(data) {
@@ -27,9 +26,9 @@ export function showChange(data) {
   const mine = !game.user.isGM && !actor ? game.user.character : null;
   const to = mine ? R.get(key, mine) : value;
   const start = mine ? R.clamp(to - (value - from)) : from;
-  const who = actor ? game.actors.get(actor)?.name : "";
+  const who = actor ? game.actors.get(actor)?.name : data.party && game.user.isGM && AFTI.core.parties.many() ? AFTI.core.parties.get(data.party)?.name : "";
   AFTI.core.ui.counter({
-    id: `rep.${key}.${actor ?? ""}`, img: R.imgOf(key), name: who ? `${R.labelOf(key)} · ${who}` : R.labelOf(key),
+    id: `rep.${key}.${actor ?? data.party ?? ""}`, img: R.imgOf(key), name: who ? `${R.labelOf(key)} · ${who}` : R.labelOf(key),
     delta: `<i class="fa-solid ${delta > 0 ? "fa-arrow-trend-up" : "fa-arrow-trend-down"}"></i> ${delta > 0 ? "+" : "−"}${Math.abs(delta)} ${game.i18n.localize("AFTI.REP.Title").toLowerCase()}`,
     from: start, to, icon: "fa-solid fa-handshake", bar: { min: R.MIN, max: R.MAX },
     badge: v => { const id = R.tier(v); return { text: R.tierLabel(id), cls: `tier-${id}` }; },

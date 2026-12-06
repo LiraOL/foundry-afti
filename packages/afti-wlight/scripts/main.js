@@ -1,4 +1,5 @@
 import * as W from "./api.js";
+import * as V from "./vision.js";
 import { Projections } from "./projections.js";
 import { SceneLightEditor, LightEditor } from "./apps/editors.js";
 
@@ -17,6 +18,11 @@ function registerSettings() {
   });
   reg("flicker", { scope: "client", player: true, config: true, type: Boolean, default: true, onChange: () => refreshFlicker() });
   reg("weatherDarkness", { scope: "world", config: true, type: Boolean, default: true, onChange: () => applyActive() });
+  reg("night", { scope: "world", config: true, type: Boolean, default: true, onChange: () => { V.reset(); Hooks.callAll("afti.wlight.vision"); } });
+  reg("nightFrom", {
+    scope: "world", config: true, type: Number, default: 0.7, range: { min: 0.3, max: 1, step: 0.05 },
+    onChange: () => { V.reset(); Hooks.callAll("afti.wlight.vision"); }
+  });
 }
 
 /** Escenas que gestiona el GM activo: la activa y la que está viendo. */
@@ -69,6 +75,7 @@ function createApi() {
     targetAt: W.targetAt,
     sceneConfig: W.sceneConfig,
     scheduledOn: W.scheduledOn,
+    night: { applies: V.applies, isNight: V.isNight, darkSight: V.darkSight, refresh: V.refresh },
     refreshProjections: () => projections.refresh(),
     openSceneConfig: (scene = canvas.scene) => new SceneLightEditor({ scene }).render({ force: true }),
     openLightConfig: light => new LightEditor({ light: light.document ?? light }).render({ force: true }),
@@ -78,12 +85,19 @@ function createApi() {
 
 Hooks.once("init", () => {
   registerSettings();
+  V.patchGlobalLight();
   const api = createApi();
   game.modules.get(MODULE_ID).api = api;
   AFTI.core.register({ id: MODULE_ID, key: "wlight", name: "W.Light", category: "mundo", api });
 });
 
-Hooks.once("setup", () => patchFlicker());
+Hooks.once("setup", () => { patchFlicker(); V.patchVision(); });
+
+// Noche: la visión cambia con la oscuridad, con las regiones que la modifican y con los sentidos de la ficha.
+Hooks.on("initializeCanvasEnvironment", foundry.utils.throttle(() => V.refresh(), 150));
+Hooks.on("canvasReady", () => V.refreshSoon());
+for (const h of ["updateActor", "createActiveEffect", "updateActiveEffect", "deleteActiveEffect", "createItem", "updateItem", "deleteItem",
+  "updateRegion", "createRegionBehavior", "updateRegionBehavior", "deleteRegionBehavior"]) Hooks.on(h, () => V.refreshSoon());
 
 // Reloj → luz.
 Hooks.on("afti.wclock.minute", () => { applyThrottled(); });
@@ -105,6 +119,7 @@ for (const h of ["createAmbientLight", "updateAmbientLight", "deleteAmbientLight
   Hooks.on(h, doc => { if (doc.parent === canvas.scene) projections.refresh(); });
 }
 Hooks.on("updateScene", (scene, changed) => {
+  if (scene === canvas.scene && (foundry.utils.hasProperty(changed, `flags.${MODULE_ID}`) || "tokenVision" in changed)) V.reset();
   if (changed.active && AFTI.core.isActiveGM()) W.apply(scene);
   if (foundry.utils.hasProperty(changed, `flags.${MODULE_ID}`) && AFTI.core.isActiveGM()) W.apply(scene, { force: true });
 });
@@ -131,11 +146,31 @@ Hooks.on("renderAmbientLightConfig", (app, html) => {
   (root.querySelector(".window-content .tab.active, .window-content") ?? root).prepend(btn);
 });
 
+/** Panel: qué ve a oscuras cada personaje de los jugadores de la escena. */
+function nightReport(scene) {
+  const { button, escape } = AFTI.core.utils;
+  if (!W.sceneConfig(scene).night || game.system.id !== "dnd5e") return "";
+  if (!scene.tokenVision) {
+    return `<div class="afti-row spread"><span class="afti-muted">${L("AFTI.WLIGHT.Night.noTokenVision")}</span>
+      ${button({ action: "vision", icon: "fa-solid fa-eye", label: L("AFTI.WLIGHT.Night.enableVision") })}</div>`;
+  }
+  const rows = scene.tokens.filter(t => t.actor?.hasPlayerOwner).map(t => {
+    const s = V.darkSight(t);
+    if (!s) return "";
+    const key = !t.sight.enabled ? "off" : !s.range ? "none" : s.gray ? "gray" : "color";
+    const range = Number.isFinite(s.range) ? `${Math.round(s.range * 10) / 10} ${scene.grid.units}` : "∞";
+    return `<li><span>${escape(t.name)}</span> <span class="afti-muted">${L(`AFTI.WLIGHT.Night.sees.${key}`, { range })}</span></li>`;
+  }).join("");
+  return `<details class="afti-wlight-night" ${V.isNight() ? "open" : ""}>
+    <summary>${L(V.isNight() ? "AFTI.WLIGHT.Night.now" : "AFTI.WLIGHT.Night.later", { pct: Math.round(V.threshold() * 100) })}</summary>
+    ${rows ? `<ul>${rows}</ul>` : `<p class="afti-empty">${L("AFTI.WLIGHT.Night.nobody")}</p>`}</details>`;
+}
+
 Hooks.once("ready", () => {
   if (!AFTI.wclock) console.warn("AFTI | W.Light necesita W.Clock");
   AFTI.core.ui.register({
     id: "wlight", module: MODULE_ID, label: "AFTI.WLIGHT.Title", icon: "fa-solid fa-sun", order: 30,
-    refreshOn: ["afti.wlight.applied", "updateScene", "canvasReady", "afti.wclock.hour"],
+    refreshOn: ["afti.wlight.applied", "afti.wlight.vision", "updateScene", "canvasReady", "afti.wclock.hour", "updateActor", "createToken", "deleteToken"],
     render(element) {
       const scene = canvas.scene;
       if (!scene) { element.innerHTML = `<p class="afti-empty">—</p>`; return; }
@@ -152,6 +187,11 @@ Hooks.once("ready", () => {
           ${b({ action: "indoor", icon: "fa-solid fa-house", label: L("AFTI.WLIGHT.Indoor"), cls: cfg.indoor ? "active" : "" })}
         </div>
         <div class="afti-row">
+          ${b({ action: "night", icon: cfg.night ? "fa-solid fa-toggle-on" : "fa-solid fa-toggle-off", label: L("AFTI.WLIGHT.Night.toggle"), title: L("AFTI.WLIGHT.Night.hint"), cls: cfg.night ? "active" : "" })}
+          ${b({ action: "daylight", icon: "fa-solid fa-cloud-sun", label: L("AFTI.WLIGHT.Night.daylight"), title: L("AFTI.WLIGHT.Night.daylightHint"), cls: scene.environment.globalLight.enabled ? "active" : "" })}
+        </div>
+        ${nightReport(scene)}
+        <div class="afti-row">
           ${b({ action: "apply", icon: "fa-solid fa-wand-magic-sparkles", label: L("AFTI.WLIGHT.ApplyNow"), cls: "primary" })}
           ${b({ action: "edit", icon: "fa-solid fa-chart-line", label: L("AFTI.WLIGHT.EditCurve") })}
         </div>
@@ -159,6 +199,9 @@ Hooks.once("ready", () => {
       const on = (a, fn) => element.querySelector(`[data-afti-action=${a}]`)?.addEventListener("click", fn);
       on("enabled", () => scene.setFlag(MODULE_ID, "enabled", !cfg.enabled));
       on("indoor", () => scene.setFlag(MODULE_ID, "indoor", !cfg.indoor));
+      on("night", () => scene.setFlag(MODULE_ID, "night", !cfg.night));
+      on("daylight", () => scene.update({ "environment.globalLight.enabled": !scene.environment.globalLight.enabled }));
+      on("vision", () => scene.update({ tokenVision: true }));
       on("apply", () => W.apply(scene, { force: true }));
       on("edit", () => AFTI.wlight.openSceneConfig(scene));
     }

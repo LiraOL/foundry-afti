@@ -7,6 +7,10 @@ import { counter, ting } from "./counter.js";
 import { pick, pickPoint, drawRect, locate, mapFocus } from "./map-tools.js";
 import { search } from "./search.js";
 import { playEffect } from "./effects.js";
+import { actorPanels } from "./panels.js";
+import { parties, partyOf } from "./parties.js";
+import { pickItems, dropZone } from "./item-picker.js";
+import { travel, companions, pickPlace, placeName } from "./travel.js";
 
 export const MODULE_ID = "afti-core";
 export const SOCKET = `module.${MODULE_ID}`;
@@ -151,6 +155,10 @@ export function createCoreApi() {
       counter,
       /** Elegir en el mapa: un objeto, una casilla o un rectángulo. */
       pick, pickPoint, drawRect, locate, mapFocus,
+      /** Elegir objetos buscando por nombre, o soltándolos en una zona. */
+      pickItems, dropZone,
+      /** Elegir un lugar de cualquier escena: {scene, level, x, y}. */
+      pickPlace, placeName,
       /** Secciones de módulos activos, ordenadas. */
       list() {
         return [...sections.values()]
@@ -162,6 +170,12 @@ export function createCoreApi() {
     /** Visibilidad de tokens por cliente (reglas de B.Fog, B.Hide…). */
     visibility,
     tokenActions,
+    /** Pestañas de un PNJ en su ficha y en una ventana propia (Tienda, Botín). */
+    panels: actorPanels,
+    /** Grupos de personajes: varios en el mismo mundo, uno en juego. */
+    parties,
+    /** Llevar tokens a un lugar de otra escena, con sus jugadores: travel(tokens, lugar). */
+    travel, companions,
     /** Buscar lo escondido con Percepción (B.Hide, B.Interact). */
     search,
 
@@ -201,15 +215,17 @@ function createUtils() {
       if (!actor || !canvas?.ready) return null;
       return actor.getActiveTokens(true)[0] ?? null;
     },
+    /** ¿Está muerto ahora mismo? Estado «muerto», o un PNJ sin puntos de golpe. */
+    isDead(actor) {
+      if (!actor) return false;
+      if (actor.statuses?.has(CONFIG.specialStatusEffects?.DEFEATED ?? "dead")) return true;
+      const hp = actor.system?.attributes?.hp;
+      return actor.type !== "character" && !!hp && Number(hp.max) > 0 && Number(hp.value) <= 0;
+    },
     /** Usuarios GM. */
     gmIds() { return game.users.filter(u => u.isGM).map(u => u.id); },
-    /** Miembros del grupo: grupo principal de dnd5e o personajes con propietario jugador. */
-    party() {
-      const party = game.actors?.party;
-      const members = party?.system?.members?.map(m => m.actor).filter(Boolean);
-      if (members?.length) return members;
-      return game.actors.filter(a => a.type === "character" && a.hasPlayerOwner);
-    },
+    /** Miembros del grupo: el de ese personaje o, sin él, el de este usuario (el GM: el que está en juego). */
+    party: actor => partyOf(actor),
     /** Usuarios jugadores propietarios de un actor. */
     ownersOf(actor) {
       return game.users.filter(u => !u.isGM && actor?.testUserPermission(u, "OWNER"));

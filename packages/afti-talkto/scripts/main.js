@@ -1,6 +1,8 @@
 import { TalkOverlay } from "./apps/overlay.js";
 import { PoseEditor } from "./apps/pose-editor.js";
 import { addSheetButton, openPortraitDialog } from "./apps/portrait.js";
+import { initBubbles, showText, showDots, hideDots, clearBubbles } from "./bubbles.js";
+import * as Lang from "./languages.js";
 
 export const MODULE_ID = "afti-talkto";
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
@@ -28,6 +30,9 @@ function registerSettings() {
   });
   reg("normalRange", { scope: "world", config: true, type: Number, default: 8, range: { min: 1, max: 60, step: 1 } });
   reg("shoutRange", { scope: "world", config: true, type: Number, default: 30, range: { min: 2, max: 200, step: 1 } });
+  reg("bubbles", { scope: "client", player: true, config: true, type: Boolean, default: true, onChange: on => { if (!on) clearBubbles(); } });
+  if (game.modules.get("polyglot")?.active) reg("languageSpells", { scope: "world", config: true, type: Boolean, default: true });
+  else game.settings.register(MODULE_ID, "languageSpells", { scope: "world", config: false, type: Boolean, default: true });
   reg("portraitFit", {
     scope: "world", config: true, type: String, default: "cover", onChange: () => overlay?.rendered && overlay.render(),
     choices: { cover: "AFTI.TALKTO.Fit.cover", contain: "AFTI.TALKTO.Fit.contain" }
@@ -77,7 +82,10 @@ export function talkData(actor) {
     poses,
     defaultPose: f.defaultPose ?? poses[0]?.id ?? null,
     voice: f.voice ?? "",
-    replies: Array.isArray(f.replies) ? f.replies : []
+    replies: Array.isArray(f.replies) ? f.replies : [],
+    greetings: Array.isArray(f.greetings) ? f.greetings : [],
+    greetingMode: f.greetingMode === "all" ? "all" : "random",
+    language: f.language ?? ""
   };
 }
 
@@ -121,31 +129,40 @@ const isNpcIn = (s, uuid) => npcUuids(s).includes(uuid);
 /*  Escritura del estado (solo GM)                                     */
 /* ------------------------------------------------------------------ */
 
-async function writeState(next) {
+async function save(next) {
   // Campos antiguos (primer PNJ) para quien aún los lea.
   const first = next.npcs?.[0];
   next.npc = first?.actor ?? null;
   next.npcPose = first?.pose ?? null;
   next.npcSide = first?.side ?? "right";
-  return AFTI.core.gmQueue(() => game.settings.set(MODULE_ID, "conversation", next));
+  await game.settings.set(MODULE_ID, "conversation", next);
+  return next;
+}
+
+/** Cambia la conversación abierta, de uno en uno (si dos cosas pasan a la vez, no se pisan). `fn` → false: sin cambios. */
+function change(fn) {
+  return AFTI.core.gmQueue(async () => {
+    const s = foundry.utils.deepClone(state());
+    return !isOpen(s) || fn(s) === false ? s : save(s);
+  });
 }
 
 const shopOf = docs => (AFTI.core.has("afti-shopy") ? docs.find(d => AFTI.shopy.isShop(d)) : null) ?? null;
 
-function newConversation(npcs, participants, { audience = "participants", mode = "talk", startedBy = null } = {}) {
+function newConversation(npcs, participants, { audience = "participants", mode = "talk", startedBy = null, scene = null } = {}) {
   const d = talkData(npcs[0]);
   const npcSide = d.side === "left" ? "left" : "right";
   const pcSide = npcSide === "left" ? "right" : "left";
   return {
-    id: foundry.utils.randomID(), status: "open", mode, audience, startedBy,
+    id: foundry.utils.randomID(), status: "open", mode, audience, startedBy, scene,
     npcs: npcs.map(n => ({ actor: n.uuid, side: npcSide, pose: talkData(n).defaultPose })),
     shop: mode === "shop" ? (shopOf(npcs)?.uuid ?? null) : null,
-    participants: participants.map(p => ({ actor: p.actor.uuid, user: p.user, side: pcSide, pose: talkData(p.actor).defaultPose })),
+    participants: participants.map(p => ({ actor: p.actor.uuid, user: p.user, side: pcSide, pose: talkData(p.actor).defaultPose, joined: Date.now() })),
     speaker: null, log: [], startedAt: Date.now()
   };
 }
 
-async function gmStart({ npc, npcs = [], actors = [], users = [], audience, mode }, requester) {
+async function gmStart({ npc, npcs = [], actors = [], users = [], audience, mode, scene = null, greeting = true }, requester) {
   const uuids = [...new Set([npc, ...npcs].filter(Boolean))];
   const docs = [];
   for (const u of uuids) { const d = await fromUuid(u); if (d) docs.push(d); }
@@ -159,7 +176,7 @@ async function gmStart({ npc, npcs = [], actors = [], users = [], audience, mode
   if (isOpen(s)) {
     // Si el PNJ ya está en la conversación, quien lo pide se une (y la tienda se abre si la pidió).
     if (docs.some(x => isNpcIn(s, x.uuid))) {
-      for (const a of actors) await gmJoin({ actor: a, user: requester?.id }, requester, { skipApproval: true });
+      for (const a of actors) await gmJoin({ actor: a, user: requester?.id }, requester, { skipApproval: !player });
       for (const uid of users) {
         const u = game.users.get(uid);
         if (u?.character) await gmJoin({ actor: u.character.uuid, user: u.id }, null, { skipApproval: true });
@@ -184,7 +201,7 @@ async function gmStart({ npc, npcs = [], actors = [], users = [], audience, mode
     const a = await fromUuid(uuid);
     if (!a) continue;
     if (player && !a.testUserPermission(requester, "OWNER")) continue;
-    const owner = player ? requester.id : (AFTI.core.utils.ownersOf(a)[0]?.id ?? null);
+    const owner = player ? requester.id : (game.users.find(u => !u.isGM && plays(u, a))?.id ?? null);
     parts.push({ actor: a, user: owner });
   }
   for (const uid of users) {
@@ -192,13 +209,54 @@ async function gmStart({ npc, npcs = [], actors = [], users = [], audience, mode
     if (u?.character && !parts.some(p => p.actor === u.character)) parts.push({ actor: u.character, user: u.id });
   }
   mode ??= shopOf([main]) ? "shop" : "talk";
-  const conv = newConversation(docs, parts, { audience, mode, startedBy: requester?.id ?? null });
-  await writeState(conv);
+  const conv = newConversation(docs, parts, { audience, mode, startedBy: requester?.id ?? null, scene: game.scenes.has(scene) ? scene : null });
+  await AFTI.core.gmQueue(() => {
+    if (isOpen(state())) throw new Error(L("AFTI.TALKTO.AlreadyOpen"));       // se abrió otra mientras tanto
+    return save(conv);
+  });
+  if (greeting) greet(conv);
   return conv;
 }
 
+/* ------------------------------------------------------------------ */
+/*  Frases de saludo                                                   */
+/* ------------------------------------------------------------------ */
+
+const lastGreeting = new Map();       // uuid del PNJ -> última frase al azar, para no repetirla
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+/** Frases con las que saluda esta vez: una al azar o todas. «{nombre}» es quien ha empezado a hablar. */
+function greetingLines(actor, names) {
+  const { greetings, greetingMode } = talkData(actor);
+  let lines = greetings;
+  if (greetingMode !== "all" && greetings.length > 1) {
+    const fresh = greetings.filter(g => g !== lastGreeting.get(actor.uuid));
+    lines = [fresh[Math.floor(Math.random() * fresh.length)] ?? greetings[0]];
+    lastGreeting.set(actor.uuid, lines[0]);
+  }
+  return lines.map(g => g.replace(/\{(nombre|name)\}/gi, names));
+}
+
+/** GM: los PNJ dicen su saludo al empezar, uno detrás de otro. */
+async function greet(conv) {
+  const names = conv.participants.map(p => talkData(fromUuidSync(p.actor)).displayName);
+  const who = names.length > 1 ? game.i18n.getListFormatter({ type: "conjunction" }).format(names) : names[0] ?? "";
+  try {
+    await wait(700);                  // que dé tiempo a abrirse la ventana
+    for (const n of conv.npcs) {
+      const actor = fromUuidSync(n.actor);
+      for (const text of actor ? greetingLines(actor, who) : []) {
+        const s = state();
+        if (!isOpen(s) || s.id !== conv.id || !isNpcIn(s, n.actor)) return;
+        await sayAs(actor, text, { volume: "normal" });
+        await wait(Math.clamp(900 + text.length * 45, 1500, 7000));       // lo que se tarda en leerla
+      }
+    }
+  } catch (err) { console.error("AFTI | TalkTo | saludo", err); }
+}
+
 async function gmJoin({ actor, user }, requester, { skipApproval = false } = {}) {
-  const s = foundry.utils.deepClone(state());
+  const s = state();
   if (!isOpen(s)) throw new Error(L("AFTI.TALKTO.NoConversation"));
   const a = await fromUuid(actor);
   if (!a) throw new Error(L("AFTI.CORE.NotFound", { uuid: actor }));
@@ -209,94 +267,83 @@ async function gmJoin({ actor, user }, requester, { skipApproval = false } = {})
       L("AFTI.TALKTO.ApproveJoin", { user: requester.name, actor: a.name }));
     if (!ok) throw new Error(L("AFTI.TALKTO.Denied"));
   }
-  const side = s.npcs[0]?.side === "left" ? "right" : "left";
-  s.participants.push({ actor, user: user ?? requester?.id ?? null, side, pose: talkData(a).defaultPose });
-  await writeState(s);
-  return s;
+  return change(now => {
+    if (now.id !== s.id || now.participants.some(p => p.actor === actor)) return false;
+    const side = now.npcs[0]?.side === "left" ? "right" : "left";
+    // `joined`: quien llega después no ve lo que se dijo antes.
+    now.participants.push({ actor, user: user ?? requester?.id ?? null, side, pose: talkData(a).defaultPose, joined: Date.now() });
+  });
 }
 
 async function gmLeave({ actor }, requester) {
-  const s = foundry.utils.deepClone(state());
-  if (!isOpen(s)) return s;
   const a = await fromUuid(actor);
   if (requester && !requester.isGM && !a?.testUserPermission(requester, "OWNER")) throw new Error(L("AFTI.TALKTO.NotOwner"));
-  s.participants = s.participants.filter(p => p.actor !== actor);
-  if (s.speaker === actor) s.speaker = null;
-  if (!s.participants.length && s.audience !== "all") s.status = "closed";
-  await writeState(s);
-  return s;
+  return change(s => {
+    s.participants = s.participants.filter(p => p.actor !== actor);
+    if (s.speaker === actor) s.speaker = null;
+    if (!s.participants.length && s.audience !== "all") s.status = "closed";
+  });
 }
 
 /** GM: añade un PNJ a la conversación abierta. */
 async function gmAddNpc({ actor }, requester) {
   if (requester && !requester.isGM) throw new Error(L("AFTI.CORE.OnlyGM"));
-  const s = foundry.utils.deepClone(state());
-  if (!isOpen(s)) throw new Error(L("AFTI.TALKTO.NoConversation"));
-  if (isNpcIn(s, actor) || s.participants.some(p => p.actor === actor)) return s;
+  if (!isOpen(state())) throw new Error(L("AFTI.TALKTO.NoConversation"));
   const a = await fromUuid(actor);
   if (!a) throw new Error(L("AFTI.CORE.NotFound", { uuid: actor }));
-  s.npcs.push({ actor, side: s.npcs[0]?.side ?? "right", pose: talkData(a).defaultPose });
-  await writeState(s);
-  return s;
+  return change(s => {
+    if (participantActors(s).includes(actor)) return false;
+    s.npcs.push({ actor, side: s.npcs[0]?.side ?? "right", pose: talkData(a).defaultPose });
+  });
 }
 
 /** GM: quita un PNJ (si era el último, la conversación termina). */
 async function gmRemoveNpc({ actor }, requester) {
   if (requester && !requester.isGM) throw new Error(L("AFTI.CORE.OnlyGM"));
-  const s = foundry.utils.deepClone(state());
-  if (!isOpen(s)) return s;
-  s.npcs = s.npcs.filter(n => n.actor !== actor);
-  if (s.speaker === actor) s.speaker = null;
-  if (s.shop === actor) s.shop = shopOf(s.npcs.map(n => fromUuidSync(n.actor)).filter(Boolean))?.uuid ?? null;
-  if (!s.npcs.length) s.status = "closed";
-  await writeState(s);
-  return s;
+  return change(s => {
+    s.npcs = s.npcs.filter(n => n.actor !== actor);
+    if (s.speaker === actor) s.speaker = null;
+    if (s.shop === actor) s.shop = shopOf(s.npcs.map(n => fromUuidSync(n.actor)).filter(Boolean))?.uuid ?? null;
+    if (!s.npcs.length) s.status = "closed";
+  });
 }
 
 async function gmSetPose({ actor, pose }, requester) {
-  const s = foundry.utils.deepClone(state());
-  if (!isOpen(s)) return s;
-  const npc = s.npcs.find(n => n.actor === actor);
-  if (npc) {
-    if (requester && !requester.isGM) throw new Error(L("AFTI.CORE.OnlyGM"));
-    npc.pose = pose;
-  } else {
-    const p = s.participants.find(x => x.actor === actor);
-    if (!p) return s;
-    const a = await fromUuid(actor);
-    if (requester && !requester.isGM && !a?.testUserPermission(requester, "OWNER")) throw new Error(L("AFTI.TALKTO.NotOwner"));
-    p.pose = pose;
+  if (requester && !requester.isGM) {
+    if (isNpcIn(state(), actor)) throw new Error(L("AFTI.CORE.OnlyGM"));
+    if (!(await fromUuid(actor))?.testUserPermission(requester, "OWNER")) throw new Error(L("AFTI.TALKTO.NotOwner"));
   }
-  await writeState(s);
+  const s = await change(s => {
+    const who = [...s.npcs, ...s.participants].find(x => x.actor === actor);
+    if (!who) return false;
+    who.pose = pose;
+  });
   Hooks.callAll("afti.talkto.pose", actor, pose);
   return s;
 }
 
-async function gmSay({ actor, text, volume: vol, heard }, requester) {
-  const s = foundry.utils.deepClone(state());
-  if (!isOpen(s) || !text) return s;
-  const a = await fromUuid(actor);
-  if (requester && !requester.isGM && !a?.testUserPermission(requester, "OWNER")) throw new Error(L("AFTI.TALKTO.NotOwner"));
-  s.log.push({
-    actor, text: String(text).slice(0, 1000), time: Date.now(),
-    volume: VOLUMES.includes(vol) ? vol : "normal",
-    heard: Array.isArray(heard) && heard.length ? heard : null
+async function gmSay({ actor, text, volume: vol, heard, lang = "", clear = false }, requester) {
+  if (!isOpen(state()) || !text) return state();
+  if (requester && !requester.isGM && !(await fromUuid(actor))?.testUserPermission(requester, "OWNER")) throw new Error(L("AFTI.TALKTO.NotOwner"));
+  const time = Date.now();
+  return change(s => {
+    s.log.push({
+      actor, text: String(text).slice(0, 1000), time,
+      volume: VOLUMES.includes(vol) ? vol : "normal",
+      heard: Array.isArray(heard) && heard.length ? heard : null,
+      ...(lang ? { lang: String(lang), clear: !!clear } : {})
+    });
+    while (s.log.length > 50) s.log.shift();
   });
-  while (s.log.length > 50) s.log.shift();
-  await writeState(s);
-  return s;
 }
 
 async function gmSetMode(mode, shopUuid = null) {
-  const s = foundry.utils.deepClone(state());
-  if (!isOpen(s)) return s;
-  s.mode = mode;
-  if (mode === "shop") {
+  return change(s => {
+    s.mode = mode;
+    if (mode !== "shop") return;
     const docs = s.npcs.map(n => fromUuidSync(n.actor)).filter(Boolean);
     s.shop = shopUuid ?? s.shop ?? shopOf(docs)?.uuid ?? s.npcs[0]?.actor ?? null;
-  }
-  await writeState(s);
-  return s;
+  });
 }
 
 /* ------------------------------------------------------------------ */
@@ -307,14 +354,23 @@ function participantActors(s = state()) {
   return [...npcUuids(s), ...(s.participants ?? []).map(p => p.actor)];
 }
 
+/** ¿Ese usuario lleva a ese personaje? Los permisos no bastan: en muchas mesas todos son dueños de todos. */
+function plays(user, actor) {
+  if (!actor || !actor.testUserPermission(user, "OWNER")) return false;
+  return user.character?.id === actor.id || !game.users.some(u => u !== user && !u.isGM && u.character?.id === actor.id);
+}
+
+/** Participantes que lleva ese usuario: los que metió él o, si no consta quién, los suyos. */
+function participantsOf(user = game.user, s = state()) {
+  return (s.participants ?? []).filter(p => {
+    const u = game.users.get(p.user);
+    return u && !u.isGM ? u === user : !user.isGM && plays(user, fromUuidSync(p.actor));
+  });
+}
+
 /** Usuarios que forman parte de la conversación (los GM siempre). */
 function memberUsers(s = state()) {
-  const ids = new Set(game.users.filter(u => u.isGM).map(u => u.id));
-  for (const p of s.participants ?? []) {
-    if (p.user) ids.add(p.user);
-    for (const u of AFTI.core.utils.ownersOf(fromUuidSync(p.actor))) ids.add(u.id);
-  }
-  return ids;
+  return new Set(game.users.filter(u => u.isGM || participantsOf(u, s).length).map(u => u.id));
 }
 
 /** Token de ese actor en la escena que se ve ahora. */
@@ -322,6 +378,24 @@ function tokenOn(uuid) {
   if (!canvas?.ready || !uuid) return null;
   const a = fromUuidSync(uuid);
   return a?.getActiveTokens?.()[0] ?? null;
+}
+
+/** Documento del token de ese actor, aunque este cliente esté viendo otra escena. */
+function tokenDocOf(uuid, s = state()) {
+  const a = uuid ? fromUuidSync(uuid) : null;
+  if (!a) return null;
+  if (a.isToken) return a.token;
+  const on = scene => scene?.tokens.find(t => t.actorLink && t.actorId === a.id) ?? scene?.tokens.find(t => t.actorId === a.id) ?? null;
+  return on(game.scenes.get(s.scene)) ?? tokenOn(uuid)?.document ?? on(game.scenes.active);
+}
+
+/** Casillas entre dos tokens (documentos) de la misma escena. */
+function spaces(a, b) {
+  if (!a || !b || a.parent !== b.parent) return Infinity;
+  if (a.object && b.object) return AFTI.core.utils.distance(a, b);
+  const grid = a.parent.grid, path = grid.measurePath([a.getCenterPoint(), b.getCenterPoint()]);
+  const n = grid.isGridless || !Number.isFinite(path.spaces) ? path.distance / (grid.distance || 1) : path.spaces;
+  return Math.max(0, n - (Math.max(a.width, a.height) - 1) / 2 - (Math.max(b.width, b.height) - 1) / 2);
 }
 
 /** ¿El hablante de un mensaje es alguien de la conversación? → su uuid. */
@@ -335,16 +409,15 @@ function memberOf(s, speaker) {
   return null;
 }
 
-/** Usuarios que oyen a alguien que habla desde `origin` con ese volumen. */
+/** Usuarios que oyen a alguien que habla desde `origin` (documento de token) con ese volumen. */
 function hearers(origin, vol, s = state()) {
   const ids = memberUsers(s);
-  if (vol === "whisper" || !origin || !canvas?.ready) return ids;
+  if (vol === "whisper") return ids;
+  if (s.audience === "all") return new Set(game.users.map(u => u.id));        // el GM la enseña a toda la mesa
+  if (!origin) return ids;
   const range = game.settings.get(MODULE_ID, vol === "shout" ? "shoutRange" : "normalRange");
-  const tokens = canvas.tokens.placeables.filter(t => t.actor?.hasPlayerOwner);
-  for (const u of game.users) {
-    if (ids.has(u.id)) continue;
-    if (tokens.some(t => t.document.testUserPermission(u, "OWNER") && AFTI.core.utils.distance(origin, t) <= range)) ids.add(u.id);
-  }
+  const near = origin.parent.tokens.filter(t => t.actor?.hasPlayerOwner && spaces(origin, t) <= range);
+  for (const u of game.users) if (!ids.has(u.id) && near.some(t => plays(u, t.actor))) ids.add(u.id);
   return ids;
 }
 
@@ -358,17 +431,18 @@ function onPreCreateChatMessage(message, data, options, userId) {
   if (game.user.isGM && gmVoice && !message.speaker?.token && !message.speaker?.actor && participantActors(s).includes(gmVoice)) {
     const a = fromUuidSync(gmVoice);
     if (a) message.updateSource({
-      speaker: ChatMessage.getSpeaker({ actor: a, token: tokenOn(gmVoice)?.document, alias: talkData(a).displayName }),
+      speaker: ChatMessage.getSpeaker({ actor: a, token: tokenDocOf(gmVoice, s), alias: talkData(a).displayName }),
       style: CONST.CHAT_MESSAGE_STYLES.IC
     });
   }
   const uuid = memberOf(s, message.speaker);
   if (!uuid) return;
   const sp = message.speaker;
-  const origin = (sp.scene === canvas.scene?.id ? canvas.tokens.get(sp.token) : null) ?? tokenOn(uuid) ?? tokenOn(s.npcs[0]?.actor);
-  const ids = hearers(origin, volume, s);
+  const vol = options.afti?.volume ?? volume;
+  const origin = game.scenes.get(sp.scene)?.tokens.get(sp.token) ?? tokenDocOf(uuid, s) ?? tokenDocOf(s.npcs[0]?.actor, s);
+  const ids = hearers(origin, vol, s);
   const everyone = game.users.filter(u => !u.isGM).every(u => ids.has(u.id));
-  message.updateSource({ whisper: everyone ? [] : [...ids], [`flags.${MODULE_ID}.volume`]: volume });
+  message.updateSource({ whisper: everyone ? [] : [...ids], [`flags.${MODULE_ID}.volume`]: vol });
   if (message.style !== CONST.CHAT_MESSAGE_STYLES.OOC) options.chatBubble = true;
 }
 
@@ -381,16 +455,56 @@ const ask = (name, data) => AFTI.core.askGM(`${MODULE_ID}.${name}`, data);
 /** ¿Este cliente debe ver la escena? */
 function canView(s = state()) {
   if (!isOpen(s)) return false;
-  if (game.user.isGM || s.audience === "all") return true;
-  return s.participants.some(p => p.user === game.user.id
-    || fromUuidSync(p.actor)?.testUserPermission(game.user, "OWNER"));
+  return game.user.isGM || s.audience === "all" || participantsOf(game.user, s).length > 0;
+}
+
+/** ¿Se puede entrar en la conversación abierta acercándose a este token? (vale cualquiera de los que hablan) */
+function joinable(token, user = game.user, s = state()) {
+  return isOpen(s) && !user.isGM && !!token?.actor && participantActors(s).includes(token.actor.uuid) && !participantsOf(user, s).length;
+}
+
+/** Un personaje dice algo: mensaje de chat con su idioma; el GM activo lo pasa a la caja de diálogo. */
+async function sayAs(actor, text, { language = Lang.current(actor), volume: vol = null } = {}) {
+  return ChatMessage.implementation.create({
+    content: AFTI.core.utils.escape(text),
+    speaker: ChatMessage.implementation.getSpeaker({ actor, token: tokenDocOf(actor.uuid), alias: talkData(actor).displayName }),
+    style: CONST.CHAT_MESSAGE_STYLES.IC,
+    ...(language ? { flags: { polyglot: { language } } } : {})
+  }, { chatBubble: true, ...(vol ? { afti: { volume: vol } } : {}) });
+}
+
+/** Cómo ve este usuario una línea: el texto, o las letras de un idioma que no entiende. */
+function lineView(l, s = state()) {
+  if (!l.lang || !Lang.active()) return { text: l.text };
+  const label = l.lang === Lang.common() ? "" : Lang.label(l.lang);
+  if (game.user.isGM) {
+    const lost = l.clear ? [] : npcUuids(s).filter(u => u !== l.actor && !Lang.understands(fromUuidSync(u), l.lang));
+    return { text: l.text, lang: label, lost: lost.map(u => talkData(fromUuidSync(u)).displayName).join(", ") };
+  }
+  const mine = participantsOf(game.user, s).map(p => fromUuidSync(p.actor));
+  if (l.clear || (mine.length ? mine.some(a => Lang.understands(a, l.lang)) : Lang.heardByMe(l.lang))) return { text: l.text, lang: label };
+  const { text, style } = Lang.scramble(l.text, l.time, l.lang);
+  return { text, fontStyle: style, unknown: true };
+}
+
+/** GM: quién entiende ese idioma en la conversación: {yes: [nombres], no: [nombres]}. */
+function understoodBy(lang, speaker = null, s = state()) {
+  const out = { yes: [], no: [] };
+  const clear = speaker ? Lang.magic(fromUuidSync(speaker)).understood : false;
+  for (const u of participantActors(s)) {
+    if (u === speaker) continue;
+    const a = fromUuidSync(u);
+    if (a) out[clear || Lang.understands(a, lang) ? "yes" : "no"].push(talkData(a).displayName);
+  }
+  return out;
 }
 
 /** NPC con conversación activable más cercano al token del usuario. */
 function nearestNPC(token) {
   if (!canvas?.ready || !token) return null;
-  const targeted = [...game.user.targets].find(t => talkData(t.actor).enabled);
-  const candidates = targeted ? [targeted] : canvas.tokens.placeables.filter(t => t !== token && talkData(t.actor).enabled && t.visible);
+  const s = state(), can = t => talkData(t.actor).enabled || joinable(t, game.user, s);
+  const targeted = [...game.user.targets].find(can);
+  const candidates = targeted ? [targeted] : canvas.tokens.placeables.filter(t => t !== token && t.visible && can(t));
   let best = null, bestD = Infinity;
   for (const t of candidates) {
     const d = AFTI.core.utils.distance(token, t);
@@ -431,8 +545,13 @@ async function talk(target = null, { mode } = {}) {
     return;
   }
   if (!already && !near.inRange) return ui.notifications.warn(L("AFTI.TALKTO.TooFar", { name }));
-  if (!already && talkData(npcActor).requireApproval) ui.notifications.info(L("AFTI.TALKTO.WaitingApproval"));
-  return ask("start", { npc: npcActor.uuid, actors: [actor.uuid], mode }).catch(e => ui.notifications.warn(e.message));
+  // Ya están hablando: se une (y a partir de ahí se entera de lo que se dice).
+  const joins = joinable(near.token, game.user, s);
+  const host = joins ? fromUuidSync(s.npcs[0]?.actor) : npcActor;
+  if (!already && talkData(host).requireApproval) ui.notifications.info(L("AFTI.TALKTO.WaitingApproval"));
+  const request = joins && mode !== "shop" ? ask("join", { actor: actor.uuid })
+    : ask("start", { npc: npcActor.uuid, actors: [actor.uuid], mode, scene: near.token.document.parent.id });
+  return request.catch(e => ui.notifications.warn(e.message));
 }
 
 /** Otros PNJ que el GM puede meter al empezar: los seleccionados y los que están cerca. */
@@ -454,13 +573,22 @@ function nearbyNpcs(npc) {
 
 async function openStartDialog(npc, { mode } = {}) {
   const esc = AFTI.core.utils.escape;
-  const players = game.users.filter(u => !u.isGM && u.character);
+  // Vienen marcados solo los que están cerca. Sin el PNJ en el mapa (teatro de la mente), todos los conectados.
+  const npcToken = tokenDocOf(npc.uuid, {});
+  const reach = game.settings.get(MODULE_ID, "normalRange");
+  const players = game.users.filter(u => !u.isGM && u.character).map(u => {
+    const own = npcToken?.parent.tokens.filter(t => t.actorId === u.character.id) ?? [];
+    const near = !npcToken || own.some(t => spaces(npcToken, t) <= reach);
+    return { u, near, note: near ? "" : L("AFTI.TALKTO.FarAway") };
+  }).sort((a, b) => b.near - a.near);
   const others = nearbyNpcs(npc);
+  const greets = [npc, ...others.map(o => o.actor)].some(a => talkData(a).greetings.length);
   const content = `<div class="afti-col">
     <p>${L("AFTI.TALKTO.ChooseParticipants", { npc: esc(talkData(npc).displayName) })}</p>
-    ${players.map(u => `<label class="afti-row"><input type="checkbox" name="users" value="${u.id}" ${u.active ? "checked" : ""}> ${esc(u.character.name)} <span class="afti-muted">(${esc(u.name)})</span></label>`).join("")}
+    ${players.map(({ u, near, note }) => `<label class="afti-row"><input type="checkbox" name="users" value="${u.id}" ${u.active && near ? "checked" : ""}> ${esc(u.character.name)} <span class="afti-muted">(${esc(u.name)}${note ? `, ${note}` : ""})</span></label>`).join("")}
     ${others.length ? `<p class="afti-muted">${L("AFTI.TALKTO.OtherNpcs")}</p>
       ${others.map(o => `<label class="afti-row"><input type="checkbox" name="npcs" value="${o.actor.uuid}" ${o.checked ? "checked" : ""}> ${esc(talkData(o.actor).displayName)}</label>`).join("")}` : ""}
+    ${greets ? `<label class="afti-row"><input type="checkbox" name="greeting" checked> ${L("AFTI.TALKTO.SayGreeting")}</label>` : ""}
     <label class="afti-row"><input type="checkbox" name="all"> ${L("AFTI.TALKTO.ShowAll")}</label></div>`;
   const result = await foundry.applications.api.DialogV2.prompt({
     window: { title: L("AFTI.TALKTO.Start") }, content, rejectClose: false,
@@ -471,26 +599,28 @@ async function openStartDialog(npc, { mode } = {}) {
         return {
           users: [...form.querySelectorAll("[name=users]:checked")].map(i => i.value),
           npcs: [...form.querySelectorAll("[name=npcs]:checked")].map(i => i.value),
+          greeting: form.querySelector("[name=greeting]")?.checked ?? false,
           all: form.querySelector("[name=all]").checked
         };
       }
     }
   });
   if (!result) return;
-  return start(npc, { users: result.users, npcs: result.npcs, audience: result.all ? "all" : "participants", mode });
+  return start(npc, { users: result.users, npcs: result.npcs, audience: result.all ? "all" : "participants", mode, greeting: result.greeting });
 }
 
-async function start(npc, { users = [], actors = [], npcs = [], audience = "participants", mode } = {}) {
+async function start(npc, { users = [], actors = [], npcs = [], audience = "participants", mode, greeting = true } = {}) {
   const uuid = typeof npc === "string" ? npc : npc.uuid;
-  return ask("start", { npc: uuid, npcs: npcs.map(a => a.uuid ?? a), users, actors: actors.map(a => a.uuid ?? a), audience, mode });
+  return ask("start", {
+    npc: uuid, npcs: npcs.map(a => a.uuid ?? a), users, actors: actors.map(a => a.uuid ?? a), audience, mode, greeting,
+    scene: tokenDocOf(uuid, {})?.parent.id ?? null
+  });
 }
 
 async function end() {
   if (!game.user.isGM) return;
-  const s = foundry.utils.deepClone(state());
-  s.status = "closed";
   gmVoice = null;
-  await writeState(s);
+  await change(s => { s.status = "closed"; });
 }
 
 /** GM: modo del chat «Público como personaje» mientras habla por alguien (y se restaura después). */
@@ -520,18 +650,14 @@ function setVoice(uuid, { notify = true } = {}) {
 
 async function setSpeaker(actor) {
   if (!game.user.isGM) return;
-  const s = foundry.utils.deepClone(state());
-  s.speaker = actor ? (actor.uuid ?? actor) : null;
-  s.speakerAt = Date.now();
-  await writeState(s);
-  setVoice(s.speaker, { notify: !!s.speaker });
+  const uuid = actor ? (actor.uuid ?? actor) : null;
+  await change(s => { s.speaker = uuid; s.speakerAt = Date.now(); });
+  setVoice(uuid, { notify: !!uuid });
 }
 
 async function setAudience(audience) {
   if (!game.user.isGM) return;
-  const s = foundry.utils.deepClone(state());
-  s.audience = audience;
-  await writeState(s);
+  await change(s => { s.audience = audience; });
 }
 
 async function setMode(mode) {
@@ -560,7 +686,7 @@ function setVolume(v) {
 function speak(actor, on = true) {
   const uuid = actor?.uuid ?? actor;
   if (!uuid) return;
-  AFTI.core.broadcast(`${MODULE_ID}.speaking`, { actor: uuid, on });
+  AFTI.core.broadcast(`${MODULE_ID}.speaking`, { actor: uuid, on, volume });
 }
 
 function isSpeaking(uuid) {
@@ -568,9 +694,12 @@ function isSpeaking(uuid) {
   return !!t && Date.now() - t.at < 6000;
 }
 
-/** Líneas que este usuario ha oído (susurros y distancia). */
+/** Líneas que este usuario ha oído (susurros y distancia) desde que entró en la conversación. */
 function heardLog(s = state()) {
-  return (s.log ?? []).filter(l => game.user.isGM || !l.heard || l.heard.includes(game.user.id));
+  if (game.user.isGM) return s.log ?? [];
+  const mine = participantsOf(game.user, s);
+  const since = mine.length ? Math.min(...mine.map(p => p.joined ?? 0)) : 0;
+  return (s.log ?? []).filter(l => l.time >= since && (!l.heard || l.heard.includes(game.user.id)));
 }
 
 /**
@@ -593,8 +722,7 @@ function myActorInConversation(s = state()) {
     if (gmVoice && participantActors(s).includes(gmVoice)) return gmVoice;
     return isNpcIn(s, s.speaker) ? s.speaker : (s.npcs[0]?.actor ?? null);
   }
-  const mine = s.participants.find(p => p.user === game.user.id) ?? s.participants.find(p => fromUuidSync(p.actor)?.isOwner);
-  return mine?.actor ?? null;
+  return participantsOf(game.user, s)[0]?.actor ?? null;
 }
 
 function createApi() {
@@ -606,10 +734,10 @@ function createApi() {
     removeNpc: actor => ask("removeNpc", { actor: actor.uuid ?? actor }),
     addSelectedNpcs,
     setSpeaker, end, setAudience, setMode, talk, speak, isSpeaking, state, talkData, voiceOf, VOICES, poseOf, canView,
-    currentSpeaker, heardLog, baseImage, setPortrait, openPortrait: openPortraitDialog,
+    currentSpeaker, heardLog, lineView, sayAs, understoodBy, languages: Lang, joinable, baseImage, setPortrait, openPortrait: openPortraitDialog,
     VOLUMES, VOLUME_ICONS, setVolume, getVolume: () => volume,
     setVoice, getVoice: () => gmVoice,
-    hearers: (origin, vol) => [...hearers(origin?.object ?? origin, vol)],
+    hearers: (origin, vol) => [...hearers(origin?.document ?? origin, vol)],
     npcs: s => npcUuids(s),
     myActor: myActorInConversation,
     openPoseEditor: actor => new PoseEditor({ actor }).render({ force: true }),
@@ -659,6 +787,7 @@ function onConversationChange(s) {
   if (opened) Hooks.callAll("afti.talkto.open", s);
   if (was === "open" && lastStatus !== "open") {
     speaking.clear();
+    clearBubbles({ dots: true });
     gmVoice = null;
     if (game.user.isGM) chatAsCharacter(false);
     volume = "normal";
@@ -667,12 +796,24 @@ function onConversationChange(s) {
   Hooks.callAll("afti.talkto.changed", s);
 }
 
-function onSpeaking({ actor, on }) {
+function onSpeaking({ actor, on, volume: vol = "normal" }) {
   const now = Date.now();
   if (on) speaking.set(actor, { since: isSpeaking(actor) ? speaking.get(actor).since : now, at: now });
   else speaking.delete(actor);
+  // En el mapa, unos puntos sobre quien habla, para quien puede oírlo.
+  const s = state(), token = isOpen(s) && participantActors(s).includes(actor) ? tokenOn(actor) : null;
+  if (token && on && vol !== "whisper" && hearers(token.document, vol, s).has(game.user.id)) showDots(token);
+  else if (token) hideDots(token.id);
   overlay?.refreshSpeaking();
   Hooks.callAll("afti.talkto.speaker", actor, on);
+}
+
+/** Lo que dice un mensaje: texto sin etiquetas, idioma y si lo entiende todo el mundo (Don de lenguas). */
+function spoken(message) {
+  const html = message.content.replace(/<[^>]+>/g, " ");
+  const text = new DOMParser().parseFromString(html, "text/html").body.textContent.replace(/\s+/g, " ").trim();
+  const lang = message.flags?.polyglot?.language, through = message.flags?.[MODULE_ID]?.language;
+  return { text, lang: lang || through || "", clear: !lang && !!through };
 }
 
 /** Mensajes de chat de los participantes → caja de diálogo (lo hace el GM activo). */
@@ -685,9 +826,8 @@ function onChatMessage(message) {
   const vol = message.flags?.[MODULE_ID]?.volume;
   // Un susurro privado (p. ej. solo al GM) no entra en la escena.
   if (message.whisper.length && !vol) return;
-  const text = foundry.utils.cleanHTML?.(message.content) ?? message.content;
-  const plain = text.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-  if (plain) gmSay({ actor: uuid, text: plain, volume: vol ?? "normal", heard: message.whisper.length ? message.whisper : null });
+  const said = spoken(message);
+  if (said.text) gmSay({ ...said, actor: uuid, volume: vol ?? "normal", heard: message.whisper.length ? message.whisper : null });
 }
 
 /* ------------------------------------------------------------------ */
@@ -721,22 +861,25 @@ Hooks.once("init", () => {
     if (gmVoice && game.user?.isGM && !opts.actor && !opts.token && !canvas?.tokens?.controlled?.length) {
       const s = state();
       const a = isOpen(s) && participantActors(s).includes(gmVoice) ? fromUuidSync(gmVoice) : null;
-      if (a) return getSpeaker.call(this, { ...opts, actor: a, token: tokenOn(gmVoice)?.document, alias: opts.alias ?? talkData(a).displayName });
+      if (a) return getSpeaker.call(this, { ...opts, actor: a, token: tokenDocOf(gmVoice, s), alias: opts.alias ?? talkData(a).displayName });
     }
     return getSpeaker.call(this, opts);
   };
 
-  // Las burbujas de chat solo para quien puede ver el mensaje, con estilo de susurro o grito.
+  initBubbles();
+  Lang.initLanguages(() => overlay?.rendered && overlay.render());
+
+  // Los globos del mapa, solo para quien puede ver el mensaje. Lo que se susurra no sale.
   const Messages = foundry.documents.collections.ChatMessages;
   const sayBubble = Messages.prototype.sayBubble;
   Messages.prototype.sayBubble = function (message) {
     if (!message.visible) return;
     const vol = message.flags?.[MODULE_ID]?.volume;
-    if (!vol || vol === "normal") return sayBubble.call(this, message);
-    const { speaker, content } = message;
-    if (speaker.scene !== canvas.scene?.id) return;
-    const token = canvas.tokens.get(speaker.token);
-    if (token) canvas.hud.bubbles.say(token, content, { cssClasses: [`afti-vol-${vol}`] });
+    if (!vol) return sayBubble.call(this, message);
+    const { scene, token } = message.speaker;
+    if (canvas.ready && scene === canvas.scene?.id) {
+      showText(canvas.tokens.get(token), lineView({ ...spoken(message), time: message.timestamp }), { vol, inside: memberUsers().has(game.user.id) });
+    }
   };
 });
 
@@ -754,7 +897,8 @@ Hooks.once("ready", () => {
   // Doble clic de un jugador sobre un PNJ con conversación → hablar con él.
   AFTI.core.tokenActions.register("talk", {
     label: "AFTI.TALKTO.Talk", icon: "fa-solid fa-comments", priority: 60, gm: false,
-    test: (token, user) => !!token.actor && !token.actor.testUserPermission(user, "OWNER") && talkData(token.actor).enabled,
+    // También un PNJ o un compañero que ya está hablando: así se une quien se acerca.
+    test: (token, user) => joinable(token, user) || (!!token.actor && !token.actor.testUserPermission(user, "OWNER") && talkData(token.actor).enabled),
     run: token => talk(token, { mode: "talk" })   // elegir «Hablar» abre la charla aunque tenga tienda
   });
   Hooks.callAll("afti.talkto.ready", AFTI.talkto);

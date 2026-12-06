@@ -1,4 +1,6 @@
 import { ClockWidget, widgetMode } from "./apps/widget.js";
+import { rest, restDialog, restMinutes } from "./apps/rest.js";
+import { dateDialog, dateToTime } from "./apps/date.js";
 
 const MODULE_ID = "afti-wclock";
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
@@ -35,6 +37,7 @@ function registerSettings() {
   reg("showWidget", { scope: "client", config: false, type: Boolean, default: true });   // antiguo
   reg("widgetCollapsed", { scope: "client", config: false, type: Boolean, default: false });
   reg("widgetPosition", { scope: "client", config: false, type: Object, default: { top: 8, right: 330 } });
+  game.settings.register(MODULE_ID, "restPrefs", { scope: "client", config: false, type: Object, default: { hitDice: true, advance: true } });
   game.settings.register(MODULE_ID, "running", { scope: "world", config: false, type: Boolean, default: false, onChange: () => { syncRealtime(); refreshAll(); } });
 }
 
@@ -92,7 +95,7 @@ function now(worldTime = game.time.worldTime) {
   const month = cal.months?.values?.[c.month];
   const weekday = cal.days?.values?.[c.dayOfWeek];
   return {
-    worldTime, year: c.year, month: c.month, day: c.dayOfMonth + 1, dayOfYear: c.day,
+    worldTime, year: c.year, displayYear: c.year + (cal.years?.yearZero ?? 0), month: c.month, day: c.dayOfMonth + 1, dayOfYear: c.day,
     hour: c.hour, minute: c.minute, second: c.second,
     monthName: month ? game.i18n.localize(month.name) : "", weekday: weekday ? game.i18n.localize(weekday.name) : "",
     phase: phaseAt(worldTime), daylight: daylight(worldTime)
@@ -103,7 +106,7 @@ function timeText(n = now()) {
   return `${String(n.hour).padStart(2, "0")}:${String(n.minute).padStart(2, "0")}`;
 }
 function dateText(n = now()) {
-  return L("AFTI.WCLOCK.DateFormat", { weekday: n.weekday, day: n.day, month: n.monthName, year: n.year });
+  return L("AFTI.WCLOCK.DateFormat", { weekday: n.weekday, day: n.day, month: n.monthName, year: n.displayYear });
 }
 
 /* ------------------------------------------------------------------ */
@@ -127,6 +130,12 @@ async function setTime(hhmm) {
   let delta = (target - cur + perDay) % perDay;
   const seconds = delta * spm - n.second;
   return advance(seconds > 0 ? seconds : seconds + perDay * spm);
+}
+
+/** Pone una fecha: {year, month (desde 0), day (desde 1), hour, minute}. Lo que falte se queda como está. */
+async function setDate(date = {}) {
+  const n = now();
+  return advance(dateToTime({ year: n.displayYear, month: n.month, day: n.day, hour: n.hour, minute: n.minute, ...date }) - game.time.worldTime);
 }
 
 const minutes = m => m * dayConfig().spm;
@@ -204,7 +213,8 @@ function showWidget() {
 
 function createApi() {
   return {
-    now, phaseAt, daylight, sunAngle, advance, setTime, start, stop, minutes, hours,
+    now, phaseAt, daylight, sunAngle, advance, setTime, setDate, start, stop, minutes, hours,
+    rest, restDialog, restMinutes, dateDialog,
     timeText, dateText, PHASES, PHASE_ICONS,
     isRunning: () => get("mode") === "realtime" && get("running"),
     pausedReason,

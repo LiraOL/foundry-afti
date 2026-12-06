@@ -29,7 +29,7 @@ export class RepApp extends ApplicationV2 {
 
   constructor(options = {}) {
     super({ id: "afti-rep-panel", ...options });
-    this.applyTo = "";          // "" = grupo, o id de actor
+    this.applyTo = "";          // "" = grupo en juego, "party:<id>" = otro grupo, o id de actor
     this.expanded = new Set();
   }
 
@@ -40,7 +40,7 @@ export class RepApp extends ApplicationV2 {
     actions: {
       delta: RepApp.#onDelta, expand: RepApp.#onExpand, addFaction: RepApp.#onAddFaction,
       editFaction: RepApp.#onEditFaction, deleteFaction: RepApp.#onDeleteFaction, reset: RepApp.#onReset,
-      setValue: RepApp.#onSetValue
+      setValue: RepApp.#onSetValue, view: RepApp.#onView
     }
   };
 
@@ -67,13 +67,21 @@ export class RepApp extends ApplicationV2 {
       return div;
     }
     const scope = R.setting("scope");
-    const party = AFTI.core.utils.party();
-    const viewer = gm ? (this.applyTo ? game.actors.get(this.applyTo) : null) : AFTI.core.utils.targetActor();
+    const groups = AFTI.core.parties.list();
+    const { actor: chosen, party: chosenParty } = this.#target();
+    const viewer = gm ? chosen : AFTI.core.utils.targetActor();
+    const group = R.partyFor({ actorId: viewer?.id, party: chosenParty });
+    const party = group ? AFTI.core.parties.members(group) : AFTI.core.utils.party();
+    // Jugador: la del grupo o solo la suya. Los precios y las reacciones usan la suma.
+    const toggle = !gm && viewer && scope !== "party";
+    const part = toggle ? (R.setting("view") === "own" ? "own" : "party") : "all";
     const { factions, npcs } = this.#rows();
 
     const row = key => {
-      const value = R.get(key, viewer);
+      const value = R.get(key, viewer, { party: chosenParty, part });
+      const total = toggle ? R.get(key, viewer) : value;
       const e = R.entry(key);
+      e.log = e.log.filter(l => (gm ? !l.party || !group || l.party === group.id : R.concerns(l) && (part !== "own" || l.actor) && (part !== "party" || scope === "actor" || !l.actor)));
       const open = this.expanded.has(key);
       const isFaction = key.startsWith("faction:");
       const f = isFaction ? R.factions().find(x => x.id === key.slice(8)) : null;
@@ -95,6 +103,7 @@ export class RepApp extends ApplicationV2 {
           <div class="afti-grow afti-col afti-rep-main">
             <div class="afti-row"><strong>${esc(R.labelOf(key))}</strong>${sub}<span class="afti-grow"></span>${tierBadge(value)}<strong class="afti-rep-num">${value}</strong></div>
             ${barHTML(value)}
+            ${toggle && scope === "both" ? `<span class="afti-muted">${L("AFTI.REP.Total", { n: total, tier: esc(R.tierLabel(R.tier(total))) })}</span>` : ""}
           </div>
           <button type="button" class="afti-btn small" data-action="expand" aria-label="${L("AFTI.REP.Details")}"><i class="fa-solid fa-chevron-${open ? "up" : "down"}"></i></button>
         </div>
@@ -116,13 +125,16 @@ export class RepApp extends ApplicationV2 {
       <div class="afti-col afti-rep-top">
         <div class="afti-row">
           <label class="afti-row">${L("AFTI.REP.ApplyTo")}
-            <select name="applyTo">${scope !== "actor" ? `<option value="">${L("AFTI.REP.Party")}</option>` : `<option value="">${L("AFTI.REP.EachMember")}</option>`}
-            ${scope !== "party" ? party.map(a => `<option value="${a.id}" ${this.applyTo === a.id ? "selected" : ""}>${esc(a.name)}</option>`).join("") : ""}</select></label>
+            <select name="applyTo">${this.#options(groups, scope)}</select></label>
           <span class="afti-grow"></span>
           <span class="afti-muted">${L(`AFTI.REP.Scope.${scope}`)}</span>
         </div>
         <input type="text" name="reason" placeholder="${L("AFTI.REP.ReasonHint")}" value="${esc(this.reason ?? "")}">
-      </div>` : (viewer ? `<p class="afti-muted">${L("AFTI.REP.ViewingAs", { name: esc(viewer.name) })}</p>` : "");
+      </div>` : `
+      ${toggle ? `<div class="afti-row afti-rep-view">
+        <button type="button" class="afti-btn ${part === "party" ? "primary" : ""}" data-action="view" data-view="party"><i class="fa-solid fa-people-group"></i> ${group ? esc(group.name) : L("AFTI.REP.OfParty")}</button>
+        <button type="button" class="afti-btn ${part === "own" ? "primary" : ""}" data-action="view" data-view="own"><i class="fa-solid fa-user"></i> ${L("AFTI.REP.OnlyMine", { name: esc(viewer.name) })}</button></div>` : ""}
+      ${viewer && !toggle ? `<p class="afti-muted">${L("AFTI.REP.ViewingAs", { name: esc(viewer.name) })}</p>` : ""}`;
 
     div.innerHTML = `${top}
       <h3 class="afti-rep-h"><i class="fa-solid fa-flag"></i> ${L("AFTI.REP.Factions")}</h3>
@@ -160,25 +172,48 @@ export class RepApp extends ApplicationV2 {
     }
   }
 
+  /** A quién se aplica (GM): un personaje, un grupo concreto o el que está en juego. */
+  #target() {
+    const v = game.user.isGM ? this.applyTo : "";
+    if (v.startsWith("party:")) return { actor: null, party: AFTI.core.parties.get(v.slice(6))?.id ?? null };
+    return { actor: v ? game.actors.get(v) ?? null : null, party: null };
+  }
+
+  #options(groups, scope) {
+    const esc = AFTI.core.utils.escape;
+    const opt = (value, label) => `<option value="${value}" ${this.applyTo === value ? "selected" : ""}>${esc(label)}</option>`;
+    const people = list => (scope === "party" ? "" : list.map(a => opt(a.id, a.name)).join(""));
+    const whole = L(scope === "actor" ? "AFTI.REP.EachMember" : "AFTI.REP.Party");
+    if (!groups.length) return opt("", whole) + people(AFTI.core.utils.party());
+    const active = AFTI.core.parties.active();
+    return [...groups].sort((a, b) => (b.id === active?.id) - (a.id === active?.id)).map(g => `<optgroup label="${esc(g.name)}">
+      ${opt(g.id === active?.id ? "" : `party:${g.id}`, `${g.name}${scope === "actor" ? ` (${whole.toLowerCase()})` : ""}`)}${people(AFTI.core.parties.members(g))}</optgroup>`).join("");
+  }
+
+  static async #onView(event, target) {
+    await game.settings.set(R.MODULE_ID, "view", target.dataset.view);
+    this.render();
+  }
+
   #key(target) { return target.closest("[data-key]")?.dataset.key; }
 
   static async #onDelta(event, target) {
     const key = this.#key(target);
     try {
-      await R.change(key, Number(target.dataset.delta), { reason: this.reason ?? "", actor: this.applyTo || null });
+      await R.change(key, Number(target.dataset.delta), { reason: this.reason ?? "", ...this.#target() });
     } catch (err) { ui.notifications.error(err.message); }
   }
 
   static async #onSetValue(event, target) {
     const key = this.#key(target);
-    const actor = this.applyTo ? game.actors.get(this.applyTo) : null;
+    const { actor, party } = this.#target();
     const value = await DialogV2.prompt({
       window: { title: `${R.labelOf(key)}${actor ? ` (${actor.name})` : ""}` }, classes: ["afti-app"], rejectClose: false,
-      content: `<label class="afti-row">${L("AFTI.REP.Value")} <input type="number" name="v" min="${R.MIN}" max="${R.MAX}" value="${R.get(key, actor)}" autofocus></label>`,
+      content: `<label class="afti-row">${L("AFTI.REP.Value")} <input type="number" name="v" min="${R.MIN}" max="${R.MAX}" value="${actor && R.setting("scope") !== "party" ? R.ownValue(key, actor.id) : R.entryValue(key, null, { party })}" autofocus></label>`,
       ok: { label: L("AFTI.CORE.Save"), callback: (ev, button) => Number(button.form.elements.v.value) }
     });
     if (value === null || value === undefined || !Number.isFinite(value)) return;
-    await R.set(key, value, { reason: this.reason ?? "", actor });
+    await R.set(key, value, { reason: this.reason ?? "", actor, party });
   }
 
   static #onExpand(event, target) {

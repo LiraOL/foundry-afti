@@ -35,5 +35,22 @@
   "AFTI.WLIGHT.Settings.flicker.name": "Torch flicker",
   "AFTI.WLIGHT.Settings.flicker.hint": "Gently animates lights marked with flicker, only on this device.",
   "AFTI.WLIGHT.Settings.weatherDarkness.name": "Weather darkness",
-  "AFTI.WLIGHT.Settings.weatherDarkness.hint": "Adds W.Weather's extra darkness (rain, storm…)."
+  "AFTI.WLIGHT.Settings.weatherDarkness.hint": "Adds W.Weather's extra darkness (rain, storm…).",
+  "AFTI.WLIGHT.Night.toggle": "The sheet rules at night",
+  "AFTI.WLIGHT.Night.hint": "In the dark, anyone without darkvision only sees what is lit; anyone with it sees up to its range, in black and white.",
+  "AFTI.WLIGHT.Night.daylight": "Daylight",
+  "AFTI.WLIGHT.Night.daylightHint": "With enough light, everything in line of sight is visible (the scene's global light). Without it, each character only sees up to their token's range.",
+  "AFTI.WLIGHT.Night.noTokenVision": "The scene does not use token vision: players see everything.",
+  "AFTI.WLIGHT.Night.enableVision": "Turn it on",
+  "AFTI.WLIGHT.Night.now": "It is dark now. Who sees what:",
+  "AFTI.WLIGHT.Night.later": "From {pct}% darkness, who sees what:",
+  "AFTI.WLIGHT.Night.nobody": "There are no player characters in the scene.",
+  "AFTI.WLIGHT.Night.sees.none": "only what is lit",
+  "AFTI.WLIGHT.Night.sees.gray": "{range}, in black and white",
+  "AFTI.WLIGHT.Night.sees.color": "{range}, in colour",
+  "AFTI.WLIGHT.Night.sees.off": "their token has vision turned off",
+  "AFTI.WLIGHT.Settings.night.name": "The sheet rules at night",
+  "AFTI.WLIGHT.Settings.night.hint": "When the scene is dark, anyone without darkvision only sees what is lit, and anyone with it sees in black and white up to its range. Each scene can change it.",
+  "AFTI.WLIGHT.Settings.nightFrom.name": "Darkness from which it is night",
+  "AFTI.WLIGHT.Settings.nightFrom.hint": "From 0 (full day) to 1 (pitch dark). With the default curve, 0.7 goes from 20:30 to 4:30."
 }

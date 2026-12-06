@@ -3,7 +3,7 @@ export const TYPES = ["examine", "container", "lever", "trap", "hideSpot"];
 export const ICONS = {
   examine: "fa-solid fa-magnifying-glass", container: "fa-solid fa-box-open", lever: "fa-solid fa-toggle-on",
   trap: "fa-solid fa-triangle-exclamation", hideSpot: "fa-solid fa-user-ninja",
-  plate: "fa-solid fa-shoe-prints", zone: "fa-solid fa-vector-square", door: "fa-solid fa-door-open"
+  plate: "fa-solid fa-shoe-prints", zone: "fa-solid fa-vector-square", pass: "fa-solid fa-person-walking-arrow-right", door: "fa-solid fa-door-open"
 };
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
 const SRC = { afti: { source: MODULE_ID } };
@@ -141,10 +141,10 @@ export async function gmUse({ target, token, roll = null, userId }) {
   });
   if (success) {
     if (d.text) await showText(d.text, [userId], label);
-    if (d.onSuccess?.length) await AFTI.core.actions.run(d.onSuccess, context);
+    if (d.onSuccess?.length) AFTI.core.actions.run(d.onSuccess, context);          // sin esperar: pueden tardar o usar esta misma cola
     if (d.type === "container" && AFTI.core.has("afti-loot")) AFTI.core.broadcast(`${MODULE_ID}.openLoot`, { target: tile.uuid, users: [userId] });
   } else {
-    if (d.onFail?.length) await AFTI.core.actions.run(d.onFail, context);
+    if (d.onFail?.length) AFTI.core.actions.run(d.onFail, context);
     if (d.type === "trap") Hooks.callAll("afti.binteract.triggered", tile, tokenDoc);
     if (!d.onFail?.length) await showText(L("AFTI.BINTERACT.NothingHappens"), [userId], label);
   }

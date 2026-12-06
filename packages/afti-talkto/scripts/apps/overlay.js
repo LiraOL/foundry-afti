@@ -9,7 +9,7 @@ export class TalkOverlay extends HandlebarsApplicationMixin(ApplicationV2) {
     classes: ["afti-talkto-overlay"],
     window: { frame: false, positioned: false },
     actions: {
-      say: TalkOverlay.#onSay, speakBtn: TalkOverlay.#onSpeakBtn, pose: TalkOverlay.#onPose,
+      say: TalkOverlay.#onSay, pose: TalkOverlay.#onPose,
       leave: TalkOverlay.#onLeave, end: TalkOverlay.#onEnd, speaker: TalkOverlay.#onSpeaker,
       audience: TalkOverlay.#onAudience, minimize: TalkOverlay.#onMinimize, reply: TalkOverlay.#onReply,
       mode: TalkOverlay.#onMode, volume: TalkOverlay.#onVolume, addNpc: TalkOverlay.#onAddNpc,
@@ -24,7 +24,7 @@ export class TalkOverlay extends HandlebarsApplicationMixin(ApplicationV2) {
   #speakTimer = null;
   #speakSent = 0;
   #speakWho = null;     // a quién pertenece la última señal (el GM cambia de personaje)
-  #hold = null;         // «Hablo yo» pulsado: repite la señal hasta soltarlo
+  #hold = null;         // «Hablo yo» mantenido: repite la señal hasta soltarlo
   #front = null;        // quién estaba delante en el último dibujado
   #draft = "";          // texto a medio escribir (se conserva al redibujar)
 
@@ -65,7 +65,7 @@ export class TalkOverlay extends HandlebarsApplicationMixin(ApplicationV2) {
     const names = Object.fromEntries([...left, ...right].map(x => [x.uuid, x.name]));
     // Cada uno solo ve las líneas que oyó (susurros y distancia).
     const log = this.api.heardLog(s).slice(-6).map((l, i, arr) => ({
-      ...l, name: names[l.actor] ?? fromUuidSync(l.actor)?.name ?? "?", last: i === arr.length - 1,
+      ...l, ...this.api.lineView(l, s), name: names[l.actor] ?? fromUuidSync(l.actor)?.name ?? "?", last: i === arr.length - 1,
       volIcon: l.volume && l.volume !== "normal" ? this.api.VOLUME_ICONS[l.volume] : null,
       volLabel: l.volume && l.volume !== "normal" ? L(`AFTI.TALKTO.Volume.${l.volume}`) : ""
     }));
@@ -81,8 +81,10 @@ export class TalkOverlay extends HandlebarsApplicationMixin(ApplicationV2) {
     const focusNpc = [voice, s.speaker].find(u => u && npcList.includes(u)) ?? npcList[0];
     const focusData = this.api.talkData(fromUuidSync(focusNpc));
     const vol = this.api.getVolume();
+    const tongue = this.api.languages.active() ? this.#languageContext(game.user.isGM ? (voice ?? focusNpc) : myActor) : null;
 
     return {
+      tongue,
       s, npcData, left, right, log, dim, front, collapsed: this.collapsed,
       // Todos los retratos miden lo mismo: el tamaño depende del lado con más gente.
       count: Math.max(1, left.length, right.length),
@@ -108,6 +110,36 @@ export class TalkOverlay extends HandlebarsApplicationMixin(ApplicationV2) {
     };
   }
 
+  /** Idiomas del personaje que habla y, para el GM, quién los entiende. */
+  #languageContext(uuid) {
+    const actor = uuid ? fromUuidSync(uuid) : null;
+    return actor ? { options: this.api.languages.optionsHTML(actor), hint: this.#languageHint(actor) } : null;
+  }
+
+  #languageHint(actor) {
+    const lang = this.api.languages.current(actor), esc = AFTI.core.utils.escape;
+    const { yes, no } = this.api.understoodBy(lang, actor.uuid);
+    if (this.api.languages.magic(actor).understood) return L("AFTI.TALKTO.Lang.Tongues");
+    if (!game.user.isGM) return this.api.languages.magic(actor).understands ? L("AFTI.TALKTO.Lang.Comprehends") : "";
+    if (!no.length || !yes.length) return L(no.length ? "AFTI.TALKTO.Lang.Nobody" : "AFTI.TALKTO.Lang.Everybody");
+    return L("AFTI.TALKTO.Lang.NotBy", { names: esc(no.join(", ")) });
+  }
+
+  /** Actor por el que habla este usuario ahora (el GM, el de «Hablar como»). */
+  #speakingActor() {
+    const s = this.api.state();
+    const uuid = game.user.isGM ? (this.element.querySelector("[name=sayAs]")?.value || s.npcs?.[0]?.actor) : this.api.myActor(s);
+    return uuid ? fromUuidSync(uuid) : null;
+  }
+
+  /** El selector de idiomas sigue a quien habla. */
+  #syncLanguage({ options = true } = {}) {
+    const sel = this.element?.querySelector("[name=language]"), actor = sel ? this.#speakingActor() : null;
+    if (!actor) return;
+    if (options) sel.innerHTML = this.api.languages.optionsHTML(actor);
+    this.element.querySelector(".afti-talkto-tongue .hint").innerHTML = this.#languageHint(actor);
+  }
+
   #currentPose(s, uuid) {
     const n = (s.npcs ?? []).find(x => x.actor === uuid);
     if (n) return n.pose;
@@ -120,6 +152,7 @@ export class TalkOverlay extends HandlebarsApplicationMixin(ApplicationV2) {
     const v = this.api.getVoice();
     const sel = this.element.querySelector("[name=sayAs]");
     if (sel && v && [...sel.options].some(o => o.value === v)) sel.value = v;
+    this.#syncLanguage();
   }
 
   /** Marca el volumen activo sin redibujar. */
@@ -137,6 +170,11 @@ export class TalkOverlay extends HandlebarsApplicationMixin(ApplicationV2) {
 
     // GM: cambiar «hablar como» también cambia su voz en el chat.
     el.querySelector("[name=sayAs]")?.addEventListener("change", ev => this.api.setVoice(ev.target.value, { notify: false }));
+    el.querySelector("[name=language]")?.addEventListener("change", ev => {
+      const actor = this.#speakingActor();
+      if (actor) this.api.languages.choose(actor, ev.target.value);
+      this.#syncLanguage({ options: false });
+    });
     this.syncVolume();
 
     // Quien pasa a tener la palabra sale al frente con una animación corta.
@@ -166,6 +204,12 @@ export class TalkOverlay extends HandlebarsApplicationMixin(ApplicationV2) {
         this.#speakTimer = setTimeout(() => { this.api.speak(who, false); this.#speakTimer = null; }, 2500);
       });
     }
+
+    // «Hablo yo»: se mantiene pulsado (ratón, dedo, o Espacio con el botón enfocado).
+    const talkBtn = el.querySelector(".afti-talkto-hold");
+    talkBtn?.addEventListener("pointerdown", ev => { if (ev.button === 0) { ev.preventDefault(); this.#startHold(); } });
+    talkBtn?.addEventListener("contextmenu", ev => ev.preventDefault());       // pulsación larga en la tablet
+    talkBtn?.addEventListener("keydown", ev => { if (ev.key === " " || ev.key === "Enter") { ev.preventDefault(); if (!ev.repeat) this.#startHold(); } });
 
     // La caja muestra siempre la última línea.
     const lines = el.querySelector(".afti-talkto-lines");
@@ -207,18 +251,12 @@ export class TalkOverlay extends HandlebarsApplicationMixin(ApplicationV2) {
   async #send(input) {
     const text = input.value.trim();
     if (!text) return;
-    const s = this.api.state();
-    const uuid = game.user.isGM ? (this.element.querySelector("[name=sayAs]")?.value || s.npcs?.[0]?.actor) : this.api.myActor(s);
-    if (!uuid) return;
+    const actor = this.#speakingActor(), uuid = actor?.uuid;
+    if (!actor) return;
     input.value = this.#draft = "";
-    const actor = fromUuidSync(uuid);
     // El mensaje va al chat como diálogo del personaje; el GM activo lo pasa a la caja.
     // El volumen (susurro, normal, grito) y los destinatarios los pone TalkTo al crear el mensaje.
-    await ChatMessage.create({
-      content: AFTI.core.utils.escape(text),
-      speaker: ChatMessage.getSpeaker({ actor, alias: this.api.talkData(actor).displayName }),
-      style: CONST.CHAT_MESSAGE_STYLES.IC
-    }, { chatBubble: true });
+    await this.api.sayAs(actor, text);
     // Se apaga un poco después, cuando la línea ya está en la caja (así el retrato no parpadea).
     if (this.#speakTimer) {
       clearTimeout(this.#speakTimer);
@@ -242,16 +280,30 @@ export class TalkOverlay extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   static #onSay() { this.#send(this.element.querySelector("[name=say]")); }
-  static #onSpeakBtn(event, target) {
+
+  #startHold() {
     const me = this.api.myActor();
-    if (!me) return;
-    const on = !this.#hold;
-    this.#release();
-    this.api.speak(me, on);
-    if (on) this.#hold = setInterval(() => this.api.speak(me, true), 3000);
-    target.classList.toggle("active", on);
+    if (!me || this.#hold) return;
+    const win = this.element.ownerDocument.defaultView;
+    const stop = new AbortController();
+    const end = () => this.#release();
+    // Se suelta esté donde esté el puntero, y también si se cambia de ventana.
+    for (const type of ["pointerup", "pointercancel", "blur"]) win.addEventListener(type, end, { signal: stop.signal, capture: true });
+    win.addEventListener("keyup", ev => { if (ev.key === " " || ev.key === "Enter") end(); }, { signal: stop.signal, capture: true });
+    this.#hold = { me, stop, timer: setInterval(() => this.api.speak(me, true), 3000) };      // la señal caduca a los 6 s
+    this.api.speak(me, true);
+    this.element.querySelector(".afti-talkto-hold")?.classList.add("active");
   }
-  #release() { clearInterval(this.#hold); this.#hold = null; }
+
+  #release() {
+    if (!this.#hold) return;
+    const { me, stop, timer } = this.#hold;
+    this.#hold = null;
+    clearInterval(timer);
+    stop.abort();
+    this.api.speak(me, false);
+    this.element?.querySelector(".afti-talkto-hold")?.classList.remove("active");
+  }
 
   _onClose(options) {
     this.#release();
@@ -278,11 +330,7 @@ export class TalkOverlay extends HandlebarsApplicationMixin(ApplicationV2) {
     const s = this.api.state();
     const uuid = this.element.querySelector("[name=sayAs]")?.value;
     const actor = fromUuidSync((s.npcs ?? []).some(n => n.actor === uuid) ? uuid : s.npcs?.[0]?.actor);
-    await ChatMessage.create({
-      content: AFTI.core.utils.escape(target.dataset.text),
-      speaker: ChatMessage.getSpeaker({ actor, alias: this.api.talkData(actor).displayName }),
-      style: CONST.CHAT_MESSAGE_STYLES.IC
-    }, { chatBubble: true });
+    await this.api.sayAs(actor, target.dataset.text);
   }
   static #onMode(event, target) { this.api.setMode(target.dataset.mode); }
   static #onVolume(event, target) { this.api.setVolume(target.dataset.volume); }

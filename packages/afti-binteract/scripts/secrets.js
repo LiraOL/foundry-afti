@@ -15,7 +15,7 @@ function points(doc) {
 
 /** Todo lo que tiene CD para descubrirse. */
 export function list(scene = canvas.scene) {
-  const party = AFTI.core.utils.party();
+  const party = AFTI.core.parties.everyone();
   const docs = [
     ...(scene?.tiles ?? []).filter(t => I.detectDC(t)),
     ...Z.list(scene).filter(b => b.system.kind !== "zone" && I.detectDC(b))
@@ -39,13 +39,13 @@ export async function setDC(doc, dc) {
 /** Lo esconde (GM): nadie lo ha descubierto todavía. Una loseta cualquiera pasa a ser un objeto que se puede examinar. */
 export async function conceal(doc, dc) {
   const n = Math.max(1, Math.round(Number(dc) || 15));
-  if (isZone(doc)) await doc.update({ "system.detectDC": n, [`flags.${MODULE_ID}.detectedBy`]: [] }, SRC);
-  else await doc.update({ [`flags.${MODULE_ID}`]: { ...(I.dataOf(doc) ?? I.defaults()), detect: { passive: n }, detectedBy: [] } }, SRC);
+  if (isZone(doc)) await doc.update({ "system.detectDC": n, [`flags.${MODULE_ID}.detectedBy`]: [], ...AFTI.core.search.tries.cleared(doc) }, SRC);
+  else await doc.update({ [`flags.${MODULE_ID}`]: { ...(I.dataOf(doc) ?? I.defaults()), detect: { passive: n }, detectedBy: [] }, ...AFTI.core.search.tries.cleared(doc) }, SRC);
   AFTI.core.search.forget(doc.uuid);
 }
 
-/** Lo enseña a todo el grupo (GM). */
-export const show = doc => I.markDetected(doc, AFTI.core.utils.party());
+/** Lo enseña a todos los personajes (GM). */
+export const show = doc => I.markDetected(doc, AFTI.core.parties.everyone());
 
 /** El GM elige en el mapa una loseta, una placa o una trampa. */
 export async function pickAndConceal(dc) {

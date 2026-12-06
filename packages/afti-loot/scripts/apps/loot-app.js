@@ -17,7 +17,14 @@ export class LootApp extends ApplicationV2 {
   }
 
   static refreshAll() {
-    for (const app of LootApp.instances.values()) if (app.rendered) app.render();
+    for (const app of LootApp.instances.values()) {
+      if (!app.rendered) continue;
+      // La criatura se ha recuperado: al jugador se le cierra en las manos.
+      if (!game.user.isGM && Lt.isAlive(app.doc)) {
+        ui.notifications.warn(L("AFTI.LOOT.Recovered", { name: Lt.nameOf(app.doc) }));
+        app.close();
+      } else app.render();
+    }
   }
 
   constructor({ doc, ...options } = {}) {
@@ -70,8 +77,9 @@ export class LootApp extends ApplicationV2 {
     div.className = "afti-col";
 
     if (!lootable) {
-      div.innerHTML = `<p class="afti-empty">${L("AFTI.LOOT.NotLootable")}</p>
-        ${gm ? `<button type="button" class="afti-btn primary" data-action="makeLoot"><i class="fa-solid fa-sack-dollar"></i> ${L("AFTI.LOOT.MakeLootable")}</button>` : ""}`;
+      const alive = Lt.isAlive(doc);
+      div.innerHTML = `<p class="afti-empty">${alive ? L("AFTI.LOOT.StillAlive", { name: esc(Lt.nameOf(doc)) }) : L("AFTI.LOOT.NotLootable")}</p>
+        ${gm && !alive ? `<button type="button" class="afti-btn primary" data-action="makeLoot"><i class="fa-solid fa-sack-dollar"></i> ${L("AFTI.LOOT.MakeLootable")}</button>` : ""}`;
       return div;
     }
 

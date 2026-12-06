@@ -38,7 +38,7 @@
       <div class="afti-talkto-name">{{speakerName}}</div>
       <div class="afti-talkto-lines">
         {{#each log}}
-        <div class="afti-talkto-line {{#if last}}last{{/if}} vol-{{volume}}"><span class="who">{{name}}{{#if volIcon}} <i class="{{volIcon}}" title="{{volLabel}}"></i>{{/if}}:</span> <span class="afti-talkto-text">{{text}}</span></div>
+        <div class="afti-talkto-line {{#if last}}last{{/if}} vol-{{volume}}"><span class="who">{{name}}{{#if volIcon}} <i class="{{volIcon}}" title="{{volLabel}}"></i>{{/if}}{{#if unknown}} <span class="afti-talkto-lang unknown">{{localize "AFTI.TALKTO.Lang.Unknown"}}</span>{{else if lang}} <span class="afti-talkto-lang">{{lang}}</span>{{/if}}:</span> <span class="afti-talkto-text" {{#if fontStyle}}style="{{fontStyle}}"{{/if}}>{{text}}</span>{{#if lost}} <span class="afti-talkto-lost">{{localize "AFTI.TALKTO.Lang.Lost" names=lost}}</span>{{/if}}</div>
         {{else}}
         <div class="afti-talkto-line afti-muted">{{localize "AFTI.TALKTO.Empty"}}</div>
         {{/each}}
@@ -60,8 +60,14 @@
         </div>
         {{/unless}}{{/if}}
         {{#if showVolume}}
-        <div class="afti-row afti-talkto-volume" title="{{localize "AFTI.TALKTO.VolumeHint"}}">
-          {{#each volumes}}<button type="button" class="afti-btn small {{#if active}}active{{/if}}" data-action="volume" data-volume="{{id}}"><i class="{{icon}}"></i> {{label}}</button>{{/each}}
+        <div class="afti-row">
+          <div class="afti-row afti-talkto-volume" title="{{localize "AFTI.TALKTO.VolumeHint"}}">
+            {{#each volumes}}<button type="button" class="afti-btn small {{#if active}}active{{/if}}" data-action="volume" data-volume="{{id}}"><i class="{{icon}}"></i> {{label}}</button>{{/each}}
+          </div>
+          {{#if tongue}}
+          <label class="afti-row afti-talkto-tongue" title="{{localize "AFTI.TALKTO.Lang.Choose"}}"><i class="fa-solid fa-language"></i>
+            <select name="language" aria-label="{{localize "AFTI.TALKTO.Lang.Choose"}}">{{{tongue.options}}}</select> <span class="hint">{{{tongue.hint}}}</span></label>
+          {{/if}}
         </div>
         {{/if}}
         <div class="afti-row">
@@ -70,7 +76,7 @@
           {{/if}}
           <input type="text" name="say" class="afti-grow" placeholder="{{localize "AFTI.TALKTO.SayHint"}}" autocomplete="off">
           <button type="button" class="afti-btn primary" data-action="say"><i class="fa-solid fa-paper-plane"></i></button>
-          {{#if showSpeakBtn}}<button type="button" class="afti-btn {{#if holding}}active{{/if}}" data-action="speakBtn"><i class="fa-solid fa-microphone"></i> {{localize "AFTI.TALKTO.ISpeak"}}</button>{{/if}}
+          {{#if showSpeakBtn}}<button type="button" class="afti-btn afti-talkto-hold {{#if holding}}active{{/if}}" title="{{localize "AFTI.TALKTO.HoldHint"}}"><i class="fa-solid fa-microphone"></i> {{localize "AFTI.TALKTO.ISpeak"}}</button>{{/if}}
         </div>
       </div>
     </div>

@@ -1,12 +1,49 @@
 # Cambios
 
+## Sin publicar
+
+### Conversaciones
+
+- **Participantes:** la ventana se abre solo al GM y a quienes empiezan a hablar, aunque los jugadores compartan la propiedad de los personajes. Otro jugador se une si se acerca e interactúa con cualquiera de los que hablan, y no ve lo que se dijo antes.
+- **Participantes:** cuando empieza el GM, vienen marcados solo los jugadores que están cerca.
+- **Saludos:** frases que el PNJ dice solo al empezar a hablar con él, una al azar o todas en orden.
+- **Globos en el mapa:** lo que se dice sale en un globo pequeño sobre el token de quien habla, y unos puntos mientras escribe. Los susurros no salen. Cada jugador puede quitarlos.
+- **Idiomas, con Polyglot:** cada personaje habla los idiomas de su ficha y solo entiende los que sabe, en la ventana, en el chat y en los globos. El GM ve quién no entiende cada frase y puede fijar el idioma de cada PNJ.
+- **Idiomas, hechizos:** *Comprender idiomas* y *Don de lenguas* permiten entenderlo todo. En D&D 5e su efecto se pone solo al lanzarlos.
+- Si dos personas hablan a la vez, o alguien habla mientras el GM aprueba a otro, ya no se pierde ninguna frase.
+- Los signos como «&» se leen bien en la ventana.
+- El editor de poses se llama ahora *Poses y conversación*.
+
+### Grupos, mundo y exploración
+
+- **Grupos (Núcleo):** varias partys en el mismo mundo. Monedas, descansos, viajes, reputación y búsquedas usan el grupo que toca.
+- **W.Clock:** los descansos corto y largo abren una lista para elegir quién descansa. Cada personaje lo hace solo y el reloj avanza una vez.
+- **W.Clock:** se puede poner día, mes, año y hora.
+- **W.Control:** las secciones se ordenan arrastrando y se pliegan con un clic en el nombre. Una sección o el panel entero se sacan a otra ventana, para otro monitor.
+- **W.Light:** de noche, quien no tiene visión en la oscuridad solo ve lo iluminado, y quien la tiene ve en blanco y negro hasta su alcance. Se ajusta en el mundo y en cada escena.
+- **B.Interact:** nuevo evento **paso**, que lleva al personaje (o a todo su grupo) a otra escena, con su jugador detrás. También como acción de cualquier evento.
+- **B.Interact:** puertas que necesitan una llave concreta.
+- **B.Interact:** compendio de trampas, con 12 ya hechas y las que guardes. Se exporta y se importa.
+- **B.Interact:** una palanca u objeto con una acción de reputación ya no deja bloqueados los eventos siguientes.
+- **B.Hide:** límite de intentos por personaje y por grupo para cada cosa escondida.
+- **Loot:** solo se puede saquear a una criatura mientras está muerta y le queda algo. Si se recupera, se cierra el botín.
+- **Rep:** el jugador cambia entre la reputación del grupo y la suya. Cada grupo lleva la propia.
+- **Shopy:** arreglado añadir objetos a la tienda. Ahora se prepara en dos pestañas de la ficha del PNJ, *Tienda* y *Botín*, con un buscador de objetos y las existencias compartidas entre las dos.
+- **Shopy:** el regateo cambia de verdad los precios, y cada tienda elige cuántos intentos hay al día.
+- **TalkTo:** *Hablo* es un botón que se mantiene pulsado mientras hablas.
+
+### Venta en las tiendas
+
+- **Shopy:** venta rehecha. Pestañas grandes *Comprar* y *Vender*; se eligen varios objetos y cantidades y se venden juntos, con el total a la vista antes de confirmar.
+- **Shopy:** cada tienda decide si compra a los jugadores, qué tipos de objetos y qué porcentaje paga.
+- **Shopy:** no compra objetos sin identificar ni contenedores con algo dentro, y nunca paga más de lo que cobra por lo mismo.
+- **Shopy:** el total y el botón de comprar o vender quedan siempre a la vista, y la lista ya no vuelve arriba al cambiar una cantidad.
+
 ## 0.1.2 — 2026-12-06
 
 - **Instalación:** el manifiesto de Afti Tools (`afti-gallery.json`) instala los 18 módulos con un solo enlace.
 
 ## 0.1.1 — 2026-12-06
-
-Segunda y tercera ronda de pruebas:
 
 - **TalkTo:** todos los retratos miden lo mismo, tenga la imagen la resolución que tenga. El GM elige si la imagen llena el marco o se ve entera (*Ajustes → Afti Tools*).
 - **TalkTo:** quien habla sale al frente, más grande y por encima de los demás, que se oscurecen. Sigue delante después de enviar la frase, hasta que hable otro.
@@ -28,7 +65,7 @@ Segunda y tercera ronda de pruebas:
 
 ## 0.1.0 — 2026-12-06
 
-Primera versión de los 18 módulos. Incluye ya las correcciones de la primera ronda de pruebas:
+Primera versión de los 18 módulos:
 
 - **Wallet:** aviso animado al ganar o gastar monedas (diferencia durante un segundo y después el total contando), con sonido suave sintetizado. Preferencias por jugador: ver el mío, todos o ninguno, y volumen.
 - **B.Fog:** modo de exploración en la configuración de la escena, diagnóstico con arreglos de un clic y «Ver como el grupo» para el GM.

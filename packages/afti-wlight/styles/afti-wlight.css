@@ -5,3 +5,6 @@
 .afti-wlight-curve { width: 100%; }
 .afti-wlight-curve input[type=number] { width: 5rem; }
 .afti-wlight-open { margin-bottom: 0.5rem; }
+.afti-wlight-night summary { cursor: pointer; min-height: 1.8rem; display: list-item; }
+.afti-wlight-night ul { list-style: none; margin: 0.25rem 0 0; padding: 0; }
+.afti-wlight-night li { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.15rem 0; }

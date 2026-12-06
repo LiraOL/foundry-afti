@@ -6,13 +6,76 @@ export const SELLABLE = ["weapon", "equipment", "consumable", "tool", "loot", "c
 export function defaultShop(npc) {
   return {
     enabled: false, name: npc?.name ?? "", icon: "", priceMultiplier: 1, sellRatio: game.settings.get(MODULE_ID, "defaultSellRatio"),
+    buys: true, buyTypes: null,        // qué compra a los jugadores: null = todo; si no, lista de tipos
+    haggleTries: 1,                    // intentos de regateo por personaje y día (0 = no se regatea)
+    lootStock: true,                   // si muere, lo que tiene a la venta también es botín
+    own: false,                        // token sin enlazar con su propia tienda (si no, la comparte con su ficha)
     hours: null, restockDays: null, lastRestock: 0, closed: false, items: []
   };
 }
 
+const rawShop = actor => actor?.flags?.[MODULE_ID]?.shop;
+const deltaShop = npc => npc?.token?.delta?._source?.flags?.[MODULE_ID]?.shop;
+
+/**
+ * Dónde se guarda la tienda de un PNJ. Un token sin enlazar lleva una copia de su actor: si cada uno guardara
+ * la suya, lo que el GM añade en la ficha no llegaría al token. Por eso todos usan la de la ficha,
+ * salvo el token marcado con tienda propia o cuya ficha no tiene ninguna.
+ */
+export function keeper(npc) {
+  if (!npc?.isToken) return npc;
+  const base = game.actors.get(npc.token.actorId);
+  return !rawShop(base) || deltaShop(npc)?.own ? npc : base;
+}
+
 export function getShop(npc) {
-  const s = npc?.getFlag?.(MODULE_ID, "shop");
+  const s = rawShop(keeper(npc));
   return s ? { ...defaultShop(npc), ...s, items: Array.isArray(s.items) ? s.items : [] } : null;
+}
+
+/** Guarda la tienda entera (sustituye: así no quedan restos de datos viejos). */
+export async function saveShop(npc, shop) {
+  await keeper(npc).update({ flags: { [MODULE_ID]: { shop: foundry.data.operators.ForcedReplacement.create(shop) } } }, SRC);
+  AFTI.core.broadcast("afti-shopy.changed", { shop: npc.uuid });
+}
+
+/** Cambia la tienda a partir de lo que hay guardado ahora mismo. */
+export async function editShop(npc, fn) {
+  const shop = foundry.utils.deepClone(getShop(npc) ?? defaultShop(npc));
+  if (fn(shop) === false) return;
+  await saveShop(npc, shop);
+}
+
+/** Token sin enlazar: tienda propia (copia la actual) o la compartida con su ficha. */
+export async function setOwn(npc, own) {
+  if (!npc.isToken) return;
+  if (own) {
+    const shop = { ...(getShop(npc) ?? defaultShop(npc)), own: true };
+    await npc.update({ flags: { [MODULE_ID]: { shop: foundry.data.operators.ForcedReplacement.create(shop) } } }, SRC);
+  } else await dropDelta(npc);
+  AFTI.core.broadcast("afti-shopy.changed", { shop: npc.uuid });
+}
+
+/** Quita del token su copia de la tienda: vuelve a verse la de la ficha. */
+async function dropDelta(npc) {
+  await npc.update({ flags: { [MODULE_ID]: { shop: new foundry.data.operators.ForcedDeletion() } } }, SRC);
+}
+
+/**
+ * Hasta la 0.1.2, comprar en un token sin enlazar le dejaba una copia de la tienda que ya no seguía a la ficha.
+ * Se juntan: lo que solo tuviera la copia pasa a la ficha. Si la tienda tiene otro nombre, se respeta como propia.
+ */
+export async function mergeCopies() {
+  if (!game.user.isActiveGM) return;
+  for (const scene of game.scenes) for (const token of scene.tokens) {
+    const copy = token.actorLink ? null : token._source.delta?.flags?.[MODULE_ID]?.shop;
+    const base = rawShop(game.actors.get(token.actorId));
+    if (!copy || !base || copy.own || !token.actor) continue;
+    if (copy.name !== undefined && copy.name !== base.name) { await token.actor.update({ flags: { [MODULE_ID]: { shop: { own: true } } } }, SRC); continue; }
+    const missing = (copy.items ?? []).filter(e => !(base.items ?? []).some(b => b.uuid === e.uuid));
+    if (missing.length) await editShop(game.actors.get(token.actorId), shop => { shop.items.push(...foundry.utils.deepClone(missing)); });
+    await dropDelta(token.actor);
+  }
 }
 
 export const isShop = npc => !!getShop(npc)?.enabled;
@@ -40,28 +103,75 @@ export function repModifier(npc, actor) {
 
 /** Precio final en cobre de una entrada de la tienda para un comprador. */
 export async function priceCp(npc, entry, actor) {
+  return entryPriceCp(npc, entry, await fromUuid(entry.uuid), actor);
+}
+
+function entryPriceCp(npc, entry, item, actor) {
   const shop = getShop(npc);
-  const item = await fromUuid(entry.uuid);
   const base = entry.price !== null && entry.price !== undefined && entry.price !== ""
     ? Math.round(Number(entry.price) * coinCp("gp")) : basePriceCp(item);
   const rep = repModifier(npc, actor);
   if (rep === null) return null;
-  const haggle = actor ? (shop?.haggle?.[actor.uuid]?.discount ?? 0) : 0;
-  const v = base * (shop?.priceMultiplier ?? 1) * rep * (1 - haggle);
+  const v = base * (shop?.priceMultiplier ?? 1) * rep * (1 - discountOf(shop, actor));
   return base > 0 ? Math.max(1, Math.round(v)) : 0;
 }
 
-/** Precio de venta (lo que paga la tienda) en cobre. */
-export function sellPriceCp(npc, item, qty = 1) {
+/* Regateo: se guarda por id de personaje (un uuid lleva puntos y Foundry lo partiría). Dura hasta el día siguiente. */
+const today = () => Math.floor(game.time.worldTime / 86400);
+export function haggleOf(shop, actor) {
+  const h = actor ? shop?.haggle?.[actor.id] : null;
+  const ok = h && h.day === today();
+  const tries = Math.max(0, Math.floor(Number(shop?.haggleTries ?? 1)));
+  return { discount: ok ? h.discount : 0, used: ok ? h.used : 0, left: Math.max(0, tries - (ok ? h.used : 0)), tries };
+}
+const discountOf = (shop, actor) => haggleOf(shop, actor).discount;
+
+/** Precio sin el regateo (para enseñar el tachado), o null si no cambia. */
+export function fullPriceCp(npc, entry, item, price, actor) {
+  const d = discountOf(getShop(npc), actor);
+  return d && price ? Math.round(price / (1 - d)) : null;
+}
+
+/** Redondeo hacia abajo sin los errores de los decimales (0,29 × 100 = 28,999…). */
+export const floorCp = v => Math.floor(v + 1e-6);
+
+/** Entrada de la tienda que corresponde a un objeto de un personaje. */
+function entryFor(shop, item) {
+  const source = item._stats?.compendiumSource ?? item.flags?.core?.sourceId;
+  return source ? shop.items.find(e => e.uuid === source) : undefined;
+}
+
+/** ¿Hay algo dentro de este contenedor? (objetos o monedas) */
+function isFull(item) {
+  return item.type === "container" && (item.actor?.items.some(i => i.system.container === item.id)
+    || Object.values(item.system.currency ?? {}).some(v => v > 0));
+}
+
+/** Objetos que un personaje puede ofrecer (las armas naturales no son objetos de verdad). */
+export const sellable = actor => actor.items.filter(i => SELLABLE.includes(i.type) && i.system.type?.value !== "natural");
+
+/**
+ * Lo que paga la tienda por un objeto de un personaje.
+ * @returns {{unit: number}|{reason: string}} cobre por unidad (puede tener decimales), o por qué no lo quiere (AFTI.SHOPY.No.*)
+ */
+export function offer(npc, item) {
   const shop = getShop(npc);
-  const ratio = shop?.sellRatio ?? game.settings.get(MODULE_ID, "defaultSellRatio");
-  return Math.floor(basePriceCp(item) * ratio * qty);
+  if (!shop?.buys || !sellable(item.actor).includes(item)) return { reason: "Type" };
+  if (shop.buyTypes && !shop.buyTypes.includes(item.type)) return { reason: "Type" };
+  if (item.system.identified === false) return { reason: "Unidentified" };
+  if (isFull(item)) return { reason: "Full" };
+  let unit = basePriceCp(item) * shop.sellRatio * (1 + discountOf(shop, item.actor));      // el regateo también vale al vender
+  // Nunca paga más de lo que cobra por lo mismo: si no, comprar y revender daría dinero sin fin.
+  const entry = entryFor(shop, item);
+  const price = entry ? entryPriceCp(npc, entry, item, item.actor) : null;
+  if (price !== null) unit = Math.min(unit, price);
+  return floorCp(unit * (item.system.quantity ?? 1)) < 1 ? { reason: "Price" } : { unit };
 }
 
 /** ¿Está abierta? Horario con W.Clock y cierre manual (acción "shop"). */
 export function isOpenNow(npc) {
   const shop = getShop(npc);
-  if (!shop?.enabled || shop.closed) return false;
+  if (!shop?.enabled || shop.closed || AFTI.core.utils.isDead(npc)) return false;
   if (!shop.hours?.open || !shop.hours?.close || !AFTI.core.has("afti-wclock")) return true;
   const now = AFTI.wclock.now();
   const m = now.hour * 60 + now.minute;
@@ -143,7 +253,7 @@ export async function gmBuy({ shop: shopUuid, buyer: buyerUuid, cart }, { user }
       const e = items.find(x => x.uuid === l.entry.uuid);
       if (e && e.stock !== -1) e.stock = Math.max(0, e.stock - l.qty);
     }
-    await npc.setFlag(MODULE_ID, "shop", { ...shop, items });
+    await saveShop(npc, { ...shop, items });
     const list = lines.map(l => `<li>${l.qty}× ${l.item.name} <span class="afti-muted">(${formatCp(l.price * l.qty)})</span></li>`).join("");
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: buyer }),
@@ -156,8 +266,8 @@ export async function gmBuy({ shop: shopUuid, buyer: buyerUuid, cart }, { user }
   });
 }
 
-/** Venta de un objeto del jugador a la tienda. */
-export async function gmSell({ shop: shopUuid, seller: sellerUuid, itemId, qty = 1 }, { user } = {}) {
+/** Venta de objetos del personaje a la tienda, en el GM activo. cart: [{itemId, qty}]. */
+export async function gmSell({ shop: shopUuid, seller: sellerUuid, cart }, { user } = {}) {
   return AFTI.core.gmQueue(async () => {
     const npc = await fromUuid(shopUuid);
     const seller = await fromUuid(sellerUuid);
@@ -166,65 +276,138 @@ export async function gmSell({ shop: shopUuid, seller: sellerUuid, itemId, qty =
     const shop = getShop(npc);
     if (!shop?.enabled) return { ok: false, reason: L("AFTI.SHOPY.Err.NoShop") };
     if (!isOpenNow(npc)) return { ok: false, reason: L("AFTI.SHOPY.Err.Closed") };
-    const item = seller.items.get(itemId);
-    if (!item || !SELLABLE.includes(item.type)) return { ok: false, reason: L("AFTI.SHOPY.Err.CantSell") };
-    const have = item.system.quantity ?? 1;
-    const n = Math.min(have, Math.max(1, Math.floor(Number(qty))));
-    const cp = sellPriceCp(npc, item, n);
+    if (!shop.buys) return { ok: false, reason: L("AFTI.SHOPY.Err.NoBuying") };
     if (repModifier(npc, seller) === null) return { ok: false, reason: L("AFTI.SHOPY.Err.RepRefuses") };
-    if (n >= have) await item.delete(SRC);
-    else await item.update({ "system.quantity": have - n }, SRC);
-    if (cp > 0) await AFTI.wallet.earn(seller, AFTI.wallet.fromCopper(cp), { reason: `${shop.name}: ${n}× ${item.name}`, silent: true });
-    // Si la tienda ya vende ese objeto, suma existencias.
-    const source = item._stats?.compendiumSource ?? item.flags?.core?.sourceId;
+
+    // 1) Comprobaciones sin tocar nada.
+    const wanted = new Map();
+    for (const c of Array.isArray(cart) ? cart : []) {
+      const n = Math.floor(Number(c.qty));
+      if (!(n > 0)) return { ok: false, reason: L("AFTI.SHOPY.Err.BadQty") };
+      wanted.set(c.itemId, (wanted.get(c.itemId) ?? 0) + n);
+    }
+    if (!wanted.size) return { ok: false, reason: L("AFTI.SHOPY.Err.EmptyCart") };
+    const lines = [];
+    for (const [id, n] of wanted) {
+      const item = seller.items.get(id);
+      if (!item) return { ok: false, reason: L("AFTI.SHOPY.Err.CantSell") };
+      const have = item.system.quantity ?? 1;
+      if (n > have) return { ok: false, reason: L("AFTI.SHOPY.Err.NotSoMany", { item: item.name, n: have }) };
+      const o = offer(npc, item);
+      if (o.reason) return { ok: false, reason: `${item.name}: ${L(`AFTI.SHOPY.No.${o.reason}`)}` };
+      const cp = floorCp(o.unit * n);
+      if (cp < 1) return { ok: false, reason: L("AFTI.SHOPY.Err.TooFew", { item: item.name }) };
+      lines.push({ id, n, have, cp, name: item.name, entry: entryFor(shop, item)?.uuid });
+    }
+    const total = lines.reduce((t, l) => t + l.cp, 0);
+
+    // 2) Objetos, dinero y existencias (si la tienda ya vende ese objeto).
+    const gone = lines.filter(l => l.n >= l.have).map(l => l.id);
+    const left = lines.filter(l => l.n < l.have).map(l => ({ _id: l.id, "system.quantity": l.have - l.n }));
+    if (left.length) await seller.updateEmbeddedDocuments("Item", left, SRC);
+    if (gone.length) await seller.deleteEmbeddedDocuments("Item", gone, SRC);
+    await AFTI.wallet.earn(seller, AFTI.wallet.fromCopper(total), { reason: `${shop.name}: ${lines.map(l => `${l.n}× ${l.name}`).join(", ")}`, silent: true });
     const items = foundry.utils.deepClone(shop.items);
-    const e = source ? items.find(x => x.uuid === source) : null;
-    if (e && e.stock !== -1) { e.stock += n; await npc.setFlag(MODULE_ID, "shop", { ...shop, items }); }
+    let stocked = false;
+    for (const l of lines) {
+      const e = items.find(x => x.uuid === l.entry);
+      if (e && e.stock !== -1) { e.stock += l.n; stocked = true; }
+    }
+    if (stocked) await saveShop(npc, { ...shop, items });
+    const esc = AFTI.core.utils.escape;
+    const list = lines.map(l => `<li>${l.n}× ${esc(l.name)} <span class="afti-muted">(${formatCp(l.cp)})</span></li>`).join("");
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: seller }),
-      content: `<div class="afti-shopy-msg"><i class="fa-solid fa-hand-holding-dollar"></i> ${L("AFTI.SHOPY.Msg.sold", { seller: seller.name, n, item: item.name, shop: shop.name, total: formatCp(cp) })}</div>`
+      content: `<div class="afti-shopy-msg"><i class="fa-solid fa-hand-holding-dollar"></i> ${L("AFTI.SHOPY.Msg.sold", { seller: esc(seller.name), shop: esc(shop.name || npc.name), total: formatCp(total) })}<ul>${list}</ul></div>`
     });
-    const result = { ok: true, total: cp, qty: n };
+    const result = { ok: true, total, qty: lines.reduce((t, l) => t + l.n, 0), lines: lines.map(l => ({ name: l.name, qty: l.n, total: l.cp })) };
     Hooks.callAll("afti.shopy.sale", npc, seller, result);
     AFTI.core.broadcast("afti-shopy.changed", { shop: shopUuid });
     return result;
   });
 }
 
-/** Regateo (extra): el jugador tira Persuasión; con 15+ obtiene descuento. */
+/** Regateo: el jugador tira Persuasión. El resultado sustituye al del intento anterior. */
 export async function gmHaggle({ shop: shopUuid, actor: actorUuid, total }, { user } = {}) {
-  const npc = await fromUuid(shopUuid);
-  const actor = await fromUuid(actorUuid);
-  if (!npc || !actor) return { ok: false };
-  if (user && !user.isGM && !actor.testUserPermission(user, "OWNER")) return { ok: false };
-  const shop = getShop(npc);
-  const haggle = { ...(shop.haggle ?? {}) };
-  if (haggle[actorUuid]?.conversation && haggle[actorUuid].conversation === AFTI.talkto?.state()?.id) {
-    return { ok: false, reason: L("AFTI.SHOPY.Err.AlreadyHaggled") };
-  }
-  const t = Number(total) || 0;
-  const discount = t >= 25 ? 0.2 : t >= 20 ? 0.15 : t >= 15 ? 0.1 : t < 8 ? -0.1 : 0;
-  haggle[actorUuid] = { discount, roll: t, conversation: AFTI.talkto?.state()?.id ?? null };
-  await npc.setFlag(MODULE_ID, "shop", { ...shop, haggle });
-  AFTI.core.broadcast("afti-shopy.changed", { shop: shopUuid });
-  return { ok: true, discount };
+  return AFTI.core.gmQueue(async () => {
+    const npc = await fromUuid(shopUuid);
+    const actor = await fromUuid(actorUuid);
+    const shop = getShop(npc);
+    if (!shop?.enabled || !actor) return { ok: false, reason: L("AFTI.SHOPY.Err.NotFound") };
+    if (user && !user.isGM && !actor.testUserPermission(user, "OWNER")) return { ok: false, reason: L("AFTI.SHOPY.Err.NotOwner") };
+    const h = haggleOf(shop, actor);
+    if (h.left < 1) return { ok: false, reason: L(h.tries ? "AFTI.SHOPY.Err.AlreadyHaggled" : "AFTI.SHOPY.Err.NoHaggle") };
+    const t = Number(total) || 0;
+    const discount = t >= 25 ? 0.2 : t >= 20 ? 0.15 : t >= 15 ? 0.1 : t < 8 ? -0.1 : 0;
+    const haggle = { ...(shop.haggle ?? {}), [actor.id]: { discount, roll: t, used: h.used + 1, day: today() } };
+    delete haggle.Actor;         // restos de las versiones que guardaban por uuid
+    delete haggle.Scene;
+    await saveShop(npc, { ...shop, haggle });
+    Hooks.callAll("afti.shopy.haggle", npc, actor, { discount, roll: t });
+    return { ok: true, discount, left: h.left - 1 };
+  });
 }
 
 export async function restock(npc) {
   const shop = getShop(npc);
   if (!shop) return;
   const items = shop.items.map(e => ({ ...e, stock: e.stock === -1 ? -1 : Math.max(e.stock, e.maxStock ?? e.stock) }));
-  await npc.setFlag(MODULE_ID, "shop", { ...shop, items, lastRestock: game.time.worldTime, haggle: null });
-  AFTI.core.broadcast("afti-shopy.changed", { shop: npc.uuid });
+  await saveShop(npc, { ...shop, items, lastRestock: game.time.worldTime });
+}
+
+/** Todos los PNJ con datos de tienda: las fichas y los tokens que tienen la suya. */
+export function keepers(scenes = game.scenes) {
+  const out = game.actors.filter(a => rawShop(a));
+  for (const scene of scenes) for (const t of scene?.tokens ?? []) {
+    if (!t.actorLink && t._source.delta?.flags?.[MODULE_ID]?.shop && t.actor && keeper(t.actor) === t.actor) out.push(t.actor);
+  }
+  return out;
 }
 
 /** Reposición automática (GM activo, en afti.wclock.day). */
 export async function autoRestock() {
   if (!game.user.isActiveGM) return;
-  for (const npc of game.actors) {
+  for (const npc of keepers()) {
     const shop = getShop(npc);
     if (!shop?.enabled || !shop.restockDays) continue;
     const days = (game.time.worldTime - (shop.lastRestock || 0)) / 86400;
     if (days >= shop.restockDays) await restock(npc);
   }
 }
+
+/* ------------------------------------------------------------------ */
+/*  Botín: si muere el tendero, lo que tiene a la venta se puede saquear */
+/* ------------------------------------------------------------------ */
+
+/** Cuántas unidades se pueden saquear: las que hay, o las que diga el GM si son ilimitadas. */
+export const lootQty = e => (e.stock === -1 ? Math.max(0, Math.floor(Number(e.lootQty ?? 1))) : Math.max(0, e.stock));
+
+/** Fuente para Loot: son las mismas existencias de la tienda, así que siempre van a la par. */
+export const lootSource = {
+  /** ¿Ya sale como existencias? (objeto de su inventario puesto a la venta) */
+  covers: (actor, item) => lootSource.items(actor).some(i => i.id.endsWith(`.Item.${item.id}`) && i.id.includes(actor.id)),
+  items(actor) {
+    const shop = getShop(actor);
+    if (!shop?.enabled || !shop.lootStock) return [];
+    return shop.items.map(e => {
+      let doc = null;
+      try { doc = fromUuidSync(e.uuid, { strict: false }); } catch { /* compendio sin activar */ }
+      return doc ? { id: e.uuid, name: doc.name, img: doc.img, type: doc.type, qty: lootQty(e), price: "" } : null;
+    }).filter(i => i?.qty > 0);
+  },
+  async data(actor, uuid) {
+    const entry = getShop(actor)?.items.find(e => e.uuid === uuid);
+    const item = entry ? await fromUuid(uuid) : null;
+    if (!item) return null;
+    const data = item.toObject();
+    foundry.utils.setProperty(data, "system.quantity", lootQty(entry));
+    foundry.utils.setProperty(data, "_stats.compendiumSource", uuid);
+    return data;
+  },
+  remove: (actor, uuid, qty) => editShop(actor, shop => {
+    const e = shop.items.find(x => x.uuid === uuid);
+    if (!e) return false;
+    if (e.stock === -1) e.lootQty = Math.max(0, lootQty(e) - qty);
+    else e.stock = Math.max(0, e.stock - qty);
+  })
+};

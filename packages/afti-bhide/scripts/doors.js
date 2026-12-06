@@ -20,7 +20,7 @@ export function list(scene = canvas.scene) {
 
 /** Esconde una puerta (GM). */
 export async function conceal(wall, dc = dcOf(wall) ?? setting("objectDC")) {
-  await wall.update({ door: T().SECRET, [`flags.${MODULE_ID}`]: { dc: Math.max(1, Math.round(Number(dc) || 15)), found: false } }, SRC);
+  await wall.update({ door: T().SECRET, [`flags.${MODULE_ID}`]: { dc: Math.max(1, Math.round(Number(dc) || 15)), found: false }, ...AFTI.core.search.tries.cleared(wall) }, SRC);
   AFTI.core.search.forget(wall.uuid);
 }
 

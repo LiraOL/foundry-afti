@@ -26,7 +26,29 @@
   display: flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0.6rem;
   font-size: 1.1rem; font-weight: 700; border-bottom: 1px solid var(--afti-border);
 }
-.afti-wcontrol-section > header > i { color: var(--afti-accent); }
+.afti-wcontrol-section.collapsed > header { border-bottom: none; }
+.afti-wcontrol-section.collapsed > .afti-wcontrol-body { display: none; }
+.afti-wcontrol-grip { color: var(--afti-muted); cursor: grab; touch-action: none; padding: 0.5rem 0.25rem; }
+.afti-wcontrol-name {
+  flex: 1; display: flex; align-items: center; gap: 0.5rem; min-width: 0; min-height: 40px; padding: 0; text-align: left;
+  border: none; background: none; color: inherit; font: inherit; cursor: pointer; justify-content: flex-start;
+}
+.afti-wcontrol-name:hover, .afti-wcontrol-name:focus-visible { color: var(--afti-accent); background: none; box-shadow: none; }
+.afti-wcontrol-name > i:first-child { color: var(--afti-accent); }
+.afti-wcontrol-name > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.afti-wcontrol-caret { font-size: 0.75em; color: var(--afti-muted); transition: transform 0.15s; }
+.collapsed .afti-wcontrol-caret { transform: rotate(-90deg); }
+.is-focused .afti-wcontrol-grip { display: none; }
+.afti-wcontrol-section.dragging, .afti-wcontrol-nav .dragging { opacity: 0.35; }
+.afti-wcontrol-section.drop-before { box-shadow: 0 -4px 0 0 var(--afti-accent); }
+.afti-wcontrol-section.drop-after { box-shadow: 0 4px 0 0 var(--afti-accent); }
+.afti-wcontrol-nav .drop-before { box-shadow: -4px 0 0 0 var(--afti-accent); }
+.afti-wcontrol-nav .drop-after { box-shadow: 4px 0 0 0 var(--afti-accent); }
+body.afti-wcontrol-dragging, body.afti-wcontrol-dragging * { cursor: grabbing !important; user-select: none; }
+.afti-wcontrol-out { flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.afti-wcontrol-out p { margin: 0; }
+.afti-wcontrol-window .window-content { overflow-y: auto; }
+.afti-wcontrol-window .afti-wcontrol-body { padding: 0; }
 .afti-wcontrol-body { padding: 0.6rem; display: flex; flex-direction: column; gap: 0.5rem; }
 .afti-wcontrol-body select, .afti-wcontrol-body input { min-height: 40px; font-size: 1rem; }
 .afti-wcontrol-scenes img { width: 64px; height: 40px; object-fit: cover; border-radius: 6px; border: none; }

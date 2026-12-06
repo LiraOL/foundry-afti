@@ -3,6 +3,7 @@
  * Cada tipo describe sus controles al registrarse (ver actions.js); los que no, se editan a mano.
  */
 import { pick, pickPoint } from "./map-tools.js";
+import { pickPlace, placeName } from "./travel.js";
 
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
 const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
@@ -104,6 +105,7 @@ function fieldHTML(f, value) {
     case "checkbox": return `<label class="afti-field check"><input type="checkbox" data-v="${f.name}" ${v ? "checked" : ""}>${label}</label>`;
     case "range": return `<label class="afti-field">${label}<input type="range" data-v="${f.name}" value="${v}" ${attrs}></label>`;
     case "number": return `<label class="afti-field">${label}<input type="number" data-v="${f.name}" value="${v}" ${attrs}></label>`;
+    case "place": return `<button type="button" class="afti-btn small ${placeName(v) ? "" : "primary"}" data-place="${f.name}"><i class="fa-solid fa-map-location-dot"></i> ${esc(placeName(v) || L("AFTI.CORE.Travel.Pick"))}</button>`;
     case "sound": {
       const list = f.options();
       const custom = v && !list.some(o => o.value === v);
@@ -237,6 +239,11 @@ export function renderActionList(el, list, { onChange } = {}) {
       setField(f.name, value);
       changed(f.type === "select");          // algunos campos dependen de otros
     }));
+    row.querySelector("[data-place]")?.addEventListener("click", async ev => {
+      const name = ev.currentTarget.dataset.place;
+      const place = await pickPlace(a.value?.[name]);
+      if (place) { setField(name, place); changed(true); }
+    });
     row.querySelector("[data-sound]")?.addEventListener("change", ev => {
       ev.stopPropagation();
       const custom = ev.currentTarget.value === "custom";

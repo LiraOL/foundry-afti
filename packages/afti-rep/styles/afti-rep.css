@@ -42,3 +42,4 @@
 .afti-rep-talk-faction { color: #f2eadb; font-size: 0.85rem; background: rgba(0, 0, 0, 0.55); padding: 0 0.4rem; border-radius: 6px; }
 .afti-rep-talk-num { color: #d9a441; font-weight: 700; }
 .afti-tools-section .afti-rep-open { width: 100%; }
+.afti-rep-view .afti-btn { flex: 1; white-space: normal; }

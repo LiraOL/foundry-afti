@@ -94,5 +94,12 @@
   "AFTI.BHIDE.Settings.objectDC.hint": "CD inicial al esconder una puerta o un mecanismo. Se puede cambiar en cada uno.",
   "AFTI.BHIDE.Settings.passiveDoors.name": "La percepción pasiva descubre puertas",
   "AFTI.BHIDE.Settings.passiveDoors.hint": "Si está desactivado, las puertas secretas solo se descubren con una tirada.",
-  "AFTI.BHIDE.FixedMods": "valor puesto a mano; el entorno no lo cambia."
+  "AFTI.BHIDE.FixedMods": "valor puesto a mano; el entorno no lo cambia.",
+  "AFTI.BHIDE.Tries.title": "Intentos para encontrarlo",
+  "AFTI.BHIDE.Tries.limit": "Limitar los intentos",
+  "AFTI.BHIDE.Tries.person": "Cada personaje",
+  "AFTI.BHIDE.Tries.party": "Todo el grupo",
+  "AFTI.BHIDE.Tries.used": "Gastados: {list}",
+  "AFTI.BHIDE.Tries.none": "Nadie ha buscado aquí todavía.",
+  "AFTI.BHIDE.Tries.reset": "Devolver los intentos"
 }

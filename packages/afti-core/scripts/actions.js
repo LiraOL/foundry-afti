@@ -1,6 +1,6 @@
 /**
  * Acciones reutilizables: {type, target?, value?}. Las ejecuta un GM.
- * Tipos base: playSound, door, light, sound, token, text, chat, journal, wait, pause, macro.
+ * Tipos base: playSound, door, light, sound, token, travel, text, chat, journal, wait, pause, macro.
  *
  * Al registrar un tipo se describe cómo se edita (lo usa action-editor.js):
  *   target: {pick: "door"}            se elige en el mapa (trigger: true admite «quien lo activa»)
@@ -11,6 +11,7 @@
  *           {fields: [...]}           formulario; el valor es un objeto
  */
 import { playEffect, PRESETS, DEFAULT_SOUND, HEAR } from "./effects.js";
+import { travel, companions, placeName } from "./travel.js";
 
 const opts = (prefix, values) => () => values.map(v => ({ value: v, label: game.i18n.localize(`${prefix}.${v}`) }));
 const TO = opts("AFTI.CORE.To", ["all", "trigger", "gm"]);
@@ -142,6 +143,20 @@ export function createActions() {
   }, {
     label: "AFTI.CORE.Action.token", icon: "fa-solid fa-user", target: { pick: "token", trigger: true },
     value: { options: opts("AFTI.CORE.TokenDo", ["show", "hide"]), point: "AFTI.CORE.TokenDo.move" }
+  });
+
+  // Quien lo activa pasa a otra escena, solo o con su grupo. Las acciones siguientes cuentan con el token que ha llegado.
+  actions.register("travel", async ({ value }, context) => {
+    const token = await doc(context?.token, "Token");
+    const [first] = await travel(value?.party ? companions(token) : [token], value?.place, { userId: context?.userId });
+    if (first && context) Object.assign(context, { token: first.uuid, scene: first.parent.uuid, point: undefined });
+    return true;
+  }, {
+    label: "AFTI.CORE.Action.travel", icon: "fa-solid fa-person-walking-arrow-right", summary: a => (placeName(a.value?.place) ? `→ ${placeName(a.value.place)}` : ""),
+    value: { fields: [
+      { name: "place", type: "place" },
+      { name: "party", type: "checkbox", label: "AFTI.CORE.Travel.Party", initial: false }
+    ] }
   });
 
   actions.register("text", async ({ value }, context) => {

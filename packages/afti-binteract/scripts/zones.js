@@ -1,5 +1,5 @@
 /**
- * Zonas que reaccionan al pisarlas: placa de presión, trampa o zona invisible.
+ * Zonas que reaccionan al pisarlas: placa de presión, trampa, paso a otra escena o zona invisible.
  * Son un comportamiento de región; las acciones se guardan en JSON (campos actions y actionsOut).
  */
 import * as I from "./api.js";
@@ -7,7 +7,7 @@ import { guard, who as whoMatches } from "./rules.js";
 
 const { MODULE_ID } = I;
 export const TYPE = `${MODULE_ID}.trap`;
-export const KINDS = ["plate", "trap", "zone"];
+export const KINDS = ["plate", "trap", "pass", "zone"];
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
 const sound = name => [{ type: "playSound", value: { src: `modules/afti-core/sounds/${name}.wav`, volume: 0.8, hear: "near", range: 12 } }];
 
@@ -15,6 +15,7 @@ const sound = name => [{ type: "playSound", value: { src: `modules/afti-core/sou
 export const TEMPLATES = {
   plate: { kind: "plate", detectDC: null, avoid: false, saveAbility: "", damage: "", damageType: "", stop: false, announce: false, once: false, actions: sound("click") },
   trap: { kind: "trap", detectDC: 15, avoid: true, saveAbility: "dex", saveDC: 13, damage: "2d6", damageType: "piercing", stop: true, announce: true, once: true, actions: sound("dart") },
+  pass: { kind: "pass", detectDC: null, avoid: false, saveAbility: "", damage: "", damageType: "", stop: true, announce: false, once: false, who: "players", party: false, ask: false, marker: true, actions: [] },
   zone: { kind: "zone", detectDC: null, avoid: false, saveAbility: "", damage: "", damageType: "", stop: false, announce: false, once: false, who: "players", actions: [] }
 };
 
@@ -47,7 +48,15 @@ export function defineBehavior() {
         stop: new f.BooleanField({ initial: true }),
         actions: new f.StringField({ initial: "" }),
         actionsOut: new f.StringField({ initial: "" }),
-        once: new f.BooleanField({ initial: true })
+        once: new f.BooleanField({ initial: true }),
+        // Solo en los pasos
+        destScene: new f.StringField({ initial: "" }),
+        destLevel: new f.StringField({ initial: "" }),
+        destX: new f.NumberField({ initial: null, nullable: true }),
+        destY: new f.NumberField({ initial: null, nullable: true }),
+        party: new f.BooleanField({ initial: false }),
+        ask: new f.BooleanField({ initial: false }),
+        marker: new f.BooleanField({ initial: true })
       };
     }
 
@@ -55,6 +64,13 @@ export function defineBehavior() {
       const token = event.data.token;
       const behavior = this.parent;
       if (!whoMatches(this.who, token.actor)) return;
+      if (this.kind === "pass") {
+        // Quien acaba de llegar por otro paso no vuelve a cruzar, y uno escondido solo lo usa quien lo ha descubierto.
+        if (event.data.movement?.passed?.waypoints?.at(-1)?.action === "displace" || !I.isDetected(behavior, token.actor)) return;
+        if (event.user.isSelf) token.stopMovement?.();
+        if (game.user.isActiveGM) await trigger(behavior, token, { userId: event.user.id });
+        return;
+      }
       if (this.kind === "plate" && others(behavior, token).length) return;       // ya estaba pisada
       const avoided = avoids(behavior, token.actor);
       if (this.stop && !avoided && event.user.isSelf) halt(token);
@@ -80,7 +96,10 @@ export function defineBehavior() {
 
 /** Detiene el movimiento y deja el token en la casilla: Foundry lo para justo en el borde, a medio paso. */
 async function halt(token) {
-  if (!token.stopMovement?.()) return;
+  if (token.stopMovement?.()) await settle(token);
+}
+
+async function settle(token) {
   try { await token.object?.movementAnimationPromise; } catch { /* animación interrumpida */ }
   const { x, y } = token.getSnappedPosition();
   if (x !== token.x || y !== token.y) await token.move({ x, y, action: "displace" }, { afti: { source: MODULE_ID } });
@@ -93,7 +112,7 @@ function others(behavior, token) {
 
 /** Quien la ha descubierto la esquiva, si está marcado así. */
 function avoids(behavior, actor) {
-  return behavior.system.avoid && !!I.detectDC(behavior) && I.isDetected(behavior, actor);
+  return behavior.system.kind !== "pass" && behavior.system.avoid && !!I.detectDC(behavior) && I.isDetected(behavior, actor);
 }
 
 export function centerOf(region) {
@@ -123,6 +142,11 @@ export async function trigger(behavior, token, { detected = false, userId = null
     ChatMessage.create({ speaker, content: `<p><i class="fa-solid fa-shoe-prints"></i> ${L("AFTI.BINTERACT.Avoided", { who: esc(token.name), label: esc(label) })}</p>` });
     return;
   }
+  if (sys.kind === "pass") {
+    if (!token) throw new Error(L("AFTI.BINTERACT.Err.NoToken"));
+    if (!destination(behavior)) return ui.notifications.warn(L("AFTI.BINTERACT.Pass.NoDest", { label }));
+    if (!(await agrees(behavior, token, userId))) return settle(token);
+  }
   if (sys.once && !test) await behavior.update({ disabled: true });          // antes de las acciones: pueden tardar
   if (sys.announce) {
     ChatMessage.create({ speaker, content: `<h3><i class="${I.ICONS[sys.kind] ?? I.ICONS.trap}"></i> ${esc(label)}</h3>${sys.text ? `<p>${sys.text}</p>` : ""}` });
@@ -132,7 +156,58 @@ export async function trigger(behavior, token, { detected = false, userId = null
     catch (err) { console.error("AFTI | B.Interact daño", err); ui.notifications.error(err.message); }
   }
   await runActions(behavior, token, sys.actions, { userId });
+  if (sys.kind === "pass") {
+    if (token.rendered && token.object?.movementAnimationPromise) await game.raceWithWindowHidden(token.object.movementAnimationPromise);
+    [token] = await AFTI.core.travel(sys.party ? AFTI.core.companions(token) : [token], destination(behavior), { userId });
+  }
   Hooks.callAll("afti.binteract.triggered", behavior, token);
+}
+
+/* ------------------------------------------------------------------ */
+/*  Pasos                                                              */
+/* ------------------------------------------------------------------ */
+
+/** A dónde lleva, o null si no se ha elegido o la escena ya no existe. */
+export function destination(behavior) {
+  const s = behavior.system ?? behavior;
+  return game.scenes.get(s.destScene) ? { scene: s.destScene, level: s.destLevel, x: s.destX, y: s.destY } : null;
+}
+
+/** Si el paso pregunta, se le pregunta a quien ha movido el token (al GM no). */
+async function agrees(behavior, token, userId) {
+  const user = game.users.get(userId);
+  if (!behavior.system.ask || !user?.active || user.isGM) return true;
+  try {
+    const yes = await user.query(`${MODULE_ID}.askPass`, { label: I.labelOf(behavior) }, { timeout: 60000 });
+    return yes === true && behavior.parent.tokens.has(token);
+  } catch { return false; }
+}
+
+/** Pregunta en el equipo del jugador. */
+export const askPass = ({ label }) => AFTI.core.utils.confirm(label, L("AFTI.BINTERACT.Pass.Ask", { label: AFTI.core.utils.escape(label) })).then(r => r === true);
+
+/** Paso de vuelta: en el destino, uno que trae aquí. null si ya hay uno o no hay destino. */
+export function returnOf(behavior) {
+  const to = destination(behavior);
+  return to ? list(game.scenes.get(to.scene)).find(b => b.system.kind === "pass" && b !== behavior && b.system.destScene === behavior.parent.parent.id) ?? null : null;
+}
+
+export async function createReturn(behavior) {
+  const to = destination(behavior);
+  if (!to || returnOf(behavior)) return null;
+  const origin = behavior.parent.parent, dest = game.scenes.get(to.scene);
+  const back = origin.grid.getTopLeftPoint(centerOf(behavior.parent));
+  const name = L("AFTI.BINTERACT.Pass.ReturnName", { scene: origin.navName || origin.name });
+  const size = { width: dest.grid.sizeX, height: dest.grid.sizeY };
+  const at = Number.isFinite(to.x) ? { x: to.x, y: to.y } : dest.grid.getTopLeftPoint({ x: dest.dimensions.sceneX + dest.dimensions.sceneWidth / 2, y: dest.dimensions.sceneY + dest.dimensions.sceneHeight / 2 });
+  const { who, party, ask, marker } = behavior.system;
+  const [region] = await dest.createEmbeddedDocuments("Region", [{
+    name, color: COLORS.pass, shapes: [{ type: "rectangle", ...at, ...size }], ...(to.level ? { levels: [to.level] } : {}),
+    behaviors: [{ type: TYPE, name, system: toSystem({
+      ...TEMPLATES.pass, label: name, who, party, ask, marker, destScene: origin.id, destLevel: [...(behavior.parent.levels ?? [])][0] ?? "", destX: Math.round(back.x), destY: Math.round(back.y)
+    }) }]
+  }]);
+  return region?.behaviors.contents[0] ?? null;
 }
 
 /**
@@ -173,19 +248,21 @@ export function toSystem(d) {
   return { ...d, actions: d.actions?.length ? JSON.stringify(d.actions) : "", actionsOut: d.actionsOut?.length ? JSON.stringify(d.actionsOut) : "" };
 }
 
-/** El GM marca las casillas y se crea la zona. Devuelve el comportamiento, o null si cancela. */
-export async function create(kind = "plate", rect = null) {
+const COLORS = { plate: "#d9a441", trap: "#c0392b", pass: "#6fbf73", zone: "#7fb6d9" };
+
+/** El GM marca las casillas y se crea la zona (data: con qué empieza). Devuelve el comportamiento, o null si cancela. */
+export async function create(kind = "plate", rect = null, data = null) {
   rect ??= await AFTI.core.ui.drawRect({ hint: L(`AFTI.BINTERACT.DrawHint.${kind}`) });
   if (!rect) return null;
-  const base = L(`AFTI.BINTERACT.Type.${kind}`);
+  const base = data?.label || L(`AFTI.BINTERACT.Type.${kind}`);
   const used = new Set(list().map(b => I.labelOf(b)));
   let name = base, i = 2;
   while (used.has(name)) name = `${base} ${i++}`;
   const [region] = await canvas.scene.createEmbeddedDocuments("Region", [{
-    name, color: { plate: "#d9a441", trap: "#c0392b", zone: "#7fb6d9" }[kind],
+    name, color: COLORS[kind],
     shapes: [{ type: "rectangle", ...rect }],
     ...(canvas.level ? { levels: [canvas.level.id] } : {}),
-    behaviors: [{ type: TYPE, name, system: toSystem({ ...TEMPLATES[kind], label: name }) }]
+    behaviors: [{ type: TYPE, name, system: toSystem({ ...TEMPLATES[kind], ...data, kind, label: name }) }]
   }]);
   return region?.behaviors.contents[0] ?? null;
 }

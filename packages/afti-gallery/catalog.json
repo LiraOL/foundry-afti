@@ -42,7 +42,7 @@
       "id": "afti-talkto",
       "name": "TalkTo",
       "category": "rol",
-      "description": "Conversaciones con retratos grandes, poses y caja de diálogo.",
+      "description": "Conversaciones con retratos grandes, poses, globos en el mapa e idiomas.",
       "image": "modules/afti-gallery/assets/talkto.webp",
       "version": "0.1.2",
       "status": "released",

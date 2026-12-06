@@ -3,10 +3,11 @@ import * as I from "../api.js";
 import * as Z from "../zones.js";
 import * as D from "../doors.js";
 import { EventEditor } from "./event-editor.js";
+import * as Lib from "../library.js";
 
 const { ApplicationV2 } = foundry.applications.api;
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
-const CREATE = ["plate", "trap", "zone", "door", "tile"];
+const CREATE = ["plate", "trap", "pass", "zone", "door", "tile"];
 const CREATE_ICON = { ...I.ICONS, tile: "fa-solid fa-toggle-on" };
 
 const kindOf = doc => ({ Wall: "door", Tile: "tile" }[doc.documentName] ?? "zone");
@@ -29,7 +30,7 @@ function rowData(doc) {
   const join = parts => parts.filter(([, v]) => v).map(([k, v]) => `${L(`AFTI.BINTERACT.When.${k}`)}: ${v}`).join(" — ");
   if (kindOf(doc) === "door") {
     const d = D.dataOf(doc);
-    return { icon: I.ICONS.door, label: AFTI.core.ui.describe(doc.uuid), note: join(D.MOMENTS.map(m => [m, S(d[m])])) };
+    return { icon: I.ICONS.door, label: AFTI.core.ui.describe(doc.uuid), note: [d.key ? L("AFTI.BINTERACT.Key.Short", { key: d.key.name }) : "", join(D.MOMENTS.map(m => [m, S(d[m])]))].filter(Boolean).join(" — ") };
   }
   if (kindOf(doc) === "tile") {
     const d = I.dataOf(doc);
@@ -37,6 +38,10 @@ function rowData(doc) {
     return { icon: I.ICONS[d.type], label: I.labelOf(doc), note: [state, join([["use", S(d.onSuccess)], ["fail", S(d.onFail)]])].filter(Boolean).join(" · ") };
   }
   const s = doc.system;
+  if (s.kind === "pass") {
+    const to = AFTI.core.ui.placeName({ scene: s.destScene });
+    return { icon: I.ICONS.pass, label: I.labelOf(doc), note: [to ? `→ ${to}` : L("AFTI.BINTERACT.Pass.NoDestShort"), S(Z.parseActions(s.actions))].filter(Boolean).join(" · ") };
+  }
   const hit = [s.damage ? `${s.damage} ${L("AFTI.BINTERACT.Damage")}` : "", S(Z.parseActions(s.actions))].filter(Boolean).join(" · ");
   return { icon: I.ICONS[s.kind], label: I.labelOf(doc), note: join([[s.kind === "zone" ? "enter" : "in", hit], [s.kind === "zone" ? "leave" : "out", S(Z.parseActions(s.actionsOut))]]) };
 }
@@ -75,6 +80,7 @@ export function renderEvents(element) {
   element.innerHTML = `
     <div class="afti-section-title"><i class="fa-solid fa-plus"></i> ${L("AFTI.BINTERACT.NewEvent")}</div>
     <div class="afti-binteract-new">${CREATE.map(k => `<button type="button" class="afti-btn" data-new="${k}" title="${L(`AFTI.BINTERACT.NewHint.${k}`)}"><i class="${CREATE_ICON[k]}"></i><span>${L(`AFTI.BINTERACT.New.${k}`)}</span></button>`).join("")}</div>
+    <button type="button" class="afti-btn" data-library><i class="fa-solid fa-book-skull"></i> ${L("AFTI.BINTERACT.Library.Title")}</button>
     ${list.length ? `<ul class="afti-list afti-binteract-events">${list.map(doc => {
       const r = rowData(doc), on = isEnabled(doc), seen = kindOf(doc) === "door" ? 0 : I.detectedList(doc).length;
       return `<li data-uuid="${doc.uuid}" class="${on ? "" : "off"}">
@@ -82,11 +88,12 @@ export function renderEvents(element) {
         <span class="afti-grow"><strong>${esc(r.label)}</strong>${on ? "" : ` <span class="afti-badge">${L("AFTI.BINTERACT.Off")}</span>`}${seen ? ` <span class="afti-badge" title="${L("AFTI.BINTERACT.DetectedBy")}"><i class="fa-solid fa-eye"></i> ${seen}</span>` : ""}
           <br><span class="afti-muted">${esc(r.note) || L("AFTI.BINTERACT.DoesNothing")}</span></span>
         <span class="afti-binteract-tools">${b("edit", "fa-solid fa-pen", "AFTI.CORE.Edit")}${b("test", "fa-solid fa-play", "AFTI.CORE.ActionEditor.Test")}
-        ${b("locate", "fa-solid fa-location-crosshairs", "AFTI.BINTERACT.Locate")}${kindOf(doc) === "door" ? "" : b("reset", "fa-solid fa-rotate-left", "AFTI.BINTERACT.Reset")}${b("remove", "fa-solid fa-trash", "AFTI.CORE.Delete", "danger")}</span></li>`;
+        ${b("locate", "fa-solid fa-location-crosshairs", "AFTI.BINTERACT.Locate")}${kindOf(doc) === "zone" ? b("save", "fa-solid fa-bookmark", "AFTI.BINTERACT.Library.Save") : ""}${kindOf(doc) === "door" ? "" : b("reset", "fa-solid fa-rotate-left", "AFTI.BINTERACT.Reset")}${b("remove", "fa-solid fa-trash", "AFTI.CORE.Delete", "danger")}</span></li>`;
     }).join("")}</ul>` : `<p class="afti-empty">${L("AFTI.BINTERACT.NoneInScene")}</p>`}`;
 
   const safe = async fn => { try { await fn(); } catch (err) { console.error("AFTI | B.Interact", err); ui.notifications.error(err.message); } };
   element.querySelectorAll("[data-new]").forEach(btn => btn.addEventListener("click", () => safe(() => EventEditor.create(btn.dataset.new))));
+  element.querySelector("[data-library]").addEventListener("click", () => Lib.LibraryApp.open());
   element.querySelectorAll("li[data-uuid]").forEach(li => {
     const doc = list.find(d => d.uuid === li.dataset.uuid);
     const on = (act, fn) => li.querySelector(`[data-do=${act}]`)?.addEventListener("click", () => safe(fn));
@@ -95,6 +102,7 @@ export function renderEvents(element) {
     on("test", () => test(doc));
     on("locate", () => AFTI.core.ui.locate(pointOf(doc)));
     on("reset", () => I.reset(doc));
+    on("save", () => Lib.saveZone(doc));
     on("remove", () => remove(doc));
   });
 }

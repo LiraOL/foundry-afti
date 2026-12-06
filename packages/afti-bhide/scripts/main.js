@@ -1,6 +1,7 @@
 import * as H from "./api.js";
 import * as D from "./doors.js";
 import { SecretsApp, renderSecrets } from "./apps/secrets-app.js";
+import { triesFields, bindTries, readTries } from "./apps/tries.js";
 
 const { MODULE_ID } = H;
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
@@ -58,7 +59,7 @@ async function hide(token, { mode = "all", roll = null } = {}) {
 async function applyHide(doc, { total, mode = "all", env = H.environmentModifier(doc.object?.center ?? doc, doc.parent), force = null, method = "roll" }) {
   if (method === "fixed") env = { total: 0, breakdown: [] };
   const data = { hidden: true, roll: total, mode, force, method, found: [], breakdown: env.breakdown, rules: H.rules(), time: game.time.worldTime };
-  await doc.update({ [`flags.${MODULE_ID}`]: data }, SRC);
+  await doc.update({ [`flags.${MODULE_ID}`]: data, ...AFTI.core.search.tries.cleared(doc) }, SRC);
   try { await doc.actor.toggleStatusEffect?.("hiding", { active: true }); } catch (err) { /* sin estado */ }
   Hooks.callAll("afti.bhide.hidden", doc, data);
   return data;
@@ -75,15 +76,18 @@ async function stealthOf(actor, method) {
 /**
  * GM: esconde uno o varios tokens sin ventana de tirada.
  * @param {"roll"|"passive"|"fixed"} method   tirar Sigilo por cada uno, usar su Sigilo pasivo o poner un valor
+ * @param {{on, person, party}} [tries]        límite de intentos para encontrarlos
  */
-async function gmHide(tokens, { method = "roll", value = 15 } = {}) {
+async function gmHide(tokens, { method = "roll", value = 15, tries = null } = {}) {
   if (!game.user.isGM) return ui.notifications.warn(L("AFTI.CORE.OnlyGM"));
   const out = [];
   for (const t of [tokens].flat()) {
     const doc = t.document ?? t;
     if (!doc?.actor) continue;
     const total = method === "fixed" ? Number(value) : await stealthOf(doc.actor, method);
-    if (Number.isFinite(total)) out.push(await applyHide(doc, { total, method }));
+    if (!Number.isFinite(total)) continue;
+    if (tries) await AFTI.core.search.tries.set(doc, tries);
+    out.push(await applyHide(doc, { total, method }));
   }
   return out;
 }
@@ -93,7 +97,7 @@ async function setValue(token, value) {
   const doc = token.document ?? token;
   const total = value === "roll" ? await stealthOf(doc.actor, "roll") : Math.round(Number(value));
   if (!Number.isFinite(total)) return;
-  await doc.update({ [`flags.${MODULE_ID}`]: { roll: total, force: null, method: value === "roll" ? "roll" : "fixed", found: [] } }, SRC);
+  await doc.update({ [`flags.${MODULE_ID}`]: { roll: total, force: null, method: value === "roll" ? "roll" : "fixed", found: [] }, ...AFTI.core.search.tries.cleared(doc) }, SRC);
 }
 
 async function reveal(token, { silent = false } = {}) {
@@ -174,7 +178,7 @@ function decorate(token) {
 function whoSees(doc) {
   if (!canvas.ready || doc.parent !== canvas.scene) return null;
   const st = H.state(doc);
-  const party = new Set(H.partyActors().map(a => a.id));
+  const party = new Set(doc.actor ? AFTI.core.utils.party(doc.actor).map(a => a.id) : []);
   return canvas.tokens.placeables
     .filter(t => t.document !== doc && t.actor?.hasPlayerOwner && !t.document.hidden && t.actor.id !== doc.actor?.id)
     .map(t => {
@@ -234,18 +238,22 @@ async function gmHideDialog(tokens = canvas.tokens.controlled) {
   if (!docs.length) return ui.notifications.warn(L("AFTI.BHIDE.SelectTokens"));
   const esc = AFTI.core.utils.escape;
   const last = game.settings.get(MODULE_ID, "gmMethod");
+  const limit = { ...AFTI.core.search.tries.of(null), ...last.tries };
+  if (!limit.person && !limit.party) limit.person = 1;
   const radio = (id, extra = "") => `<label class="afti-bhide-method"><input type="radio" name="method" value="${id}" ${last.method === id ? "checked" : ""}>
     <span><strong>${L(`AFTI.BHIDE.Method.${id}`)}</strong>${extra}<br><span class="afti-muted">${L(`AFTI.BHIDE.MethodHint.${id}`)}</span></span></label>`;
   const res = await foundry.applications.api.DialogV2.wait({
     window: { title: L("AFTI.BHIDE.HideTitle"), icon: "fa-solid fa-user-ninja" }, classes: ["afti-app"], rejectClose: false, position: { width: 440 },
     content: `<p>${docs.map(d => `<strong>${esc(d.name)}</strong>`).join(", ")}</p>
-      ${radio("roll")}${radio("passive")}${radio("fixed", ` <input type="number" name="value" value="${last.value}" min="1" max="40">`)}`,
+      ${radio("roll")}${radio("passive")}${radio("fixed", ` <input type="number" name="value" value="${last.value}" min="1" max="40">`)}
+      ${triesFields(limit, "name")}`,
     render: (event, dialog) => {
+      bindTries(dialog.element);
       const num = dialog.element.querySelector("[name=value]");
       num.addEventListener("focus", () => { dialog.element.querySelector("[name=method][value=fixed]").checked = true; });
     },
     buttons: [{ action: "hide", label: L("AFTI.BHIDE.HideNow"), icon: "fa-solid fa-user-ninja", default: true,
-      callback: (event, button) => ({ method: button.form.elements.method.value || "roll", value: Number(button.form.elements.value.value) || 15 }) }]
+      callback: (event, button) => ({ method: button.form.elements.method.value || "roll", value: Number(button.form.elements.value.value) || 15, tries: readTries(button.form) }) }]
   });
   if (!res?.method) return;
   await game.settings.set(MODULE_ID, "gmMethod", res);

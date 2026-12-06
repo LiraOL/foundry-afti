@@ -2,6 +2,7 @@ import * as I from "./api.js";
 import * as Z from "./zones.js";
 import * as D from "./doors.js";
 import * as S from "./secrets.js";
+import * as Lib from "./library.js";
 import { InteractConfig } from "./apps/config.js";
 import { EventEditor } from "./apps/event-editor.js";
 import { EventsApp, renderEvents, isEnabled, setEnabled } from "./apps/events-app.js";
@@ -60,7 +61,7 @@ function iSee(doc) {
   return myActors().some(a => I.isDetected(doc, a));
 }
 
-/** Trampa: triángulo. Placa: losa. Zona y puerta con evento: círculo con un rayo (solo el GM). */
+/** Trampa: triángulo. Placa: losa. Paso: círculo verde con una flecha. Zona y puerta con evento: círculo con un rayo (solo el GM). */
 function drawMarker(c, kind, p, { faded = false, off = false } = {}) {
   const gs = canvas.grid.size, g = new PIXI.Graphics();
   const alpha = off ? 0.2 : faded ? 0.45 : 0.85;
@@ -80,6 +81,11 @@ function drawMarker(c, kind, p, { faded = false, off = false } = {}) {
     g.beginFill(0x8a7a5a, alpha * 0.8).lineStyle(3, 0xd9a441, alpha).drawRoundedRect(p.x - s / 2, p.y - s / 2, s, s, gs * 0.08).endFill();
     g.lineStyle(2, 0x2a2116, alpha).drawRoundedRect(p.x - s * 0.36, p.y - s * 0.36, s * 0.72, s * 0.72, gs * 0.05);
     c.addChild(g);
+  } else if (kind === "pass") {
+    const r = gs * 0.3, w = r * 0.55;
+    g.beginFill(0x2f6b3a, alpha * 0.9).lineStyle(3, 0xbfe8c2, alpha).drawCircle(p.x, p.y, r).endFill();
+    g.lineStyle({ width: Math.max(3, gs * 0.05), color: 0xffffff, alpha, cap: "round", join: "round" }).moveTo(p.x - w, p.y).lineTo(p.x + w, p.y).moveTo(p.x + w * 0.2, p.y - w * 0.75).lineTo(p.x + w, p.y).lineTo(p.x + w * 0.2, p.y + w * 0.75);
+    c.addChild(g);
   } else {
     const r = gs * (kind === "door" ? 0.17 : 0.24);
     g.beginFill(kind === "door" ? 0x2a1f3d : 0x2b5570, alpha).lineStyle(2, 0xd9a441, alpha).drawCircle(p.x, p.y, r).endFill();
@@ -97,7 +103,7 @@ function drawMarkers() {
   for (const b of Z.list()) {
     const { kind } = b.system;
     if (game.user.isGM) drawMarker(c, kind, Z.centerOf(b.parent), { off: b.disabled, faded: !!I.detectDC(b) && !I.detectedList(b).length });
-    else if (kind !== "zone" && !b.disabled && iSee(b)) drawMarker(c, kind, Z.centerOf(b.parent));
+    else if (kind !== "zone" && !(kind === "pass" && !b.system.marker) && !b.disabled && iSee(b)) drawMarker(c, kind, Z.centerOf(b.parent));
   }
   if (game.user.isGM) {
     for (const w of D.list()) {
@@ -166,10 +172,13 @@ Hooks.once("init", () => {
   Z.defineBehavior();
   D.init();
   S.register();
+  Lib.register();
   const api = {
     use, interact, isDetected: I.isDetected, reset: I.reset, dataOf: I.dataOf, inRange: I.inRange,
     trigger: Z.trigger, zones: Z, doors: D, secrets: S,
-    /** Eventos: la ventana con todos, crear uno ("plate", "trap", "zone", "door", "tile") y editarlo. */
+    /** Compendio de trampas: las que vienen hechas y las guardadas. */
+    library: { ready: Lib.ready, saved: Lib.saved, place: Lib.place, save: Lib.saveZone, open: () => Lib.LibraryApp.open() },
+    /** Eventos: la ventana con todos, crear uno ("plate", "trap", "pass", "zone", "door", "tile") y editarlo. */
     openEvents: () => EventsApp.open(), createEvent: kind => EventEditor.create(kind), editEvent: doc => EventEditor.edit(doc),
     openConfig: tile => new InteractConfig({ tile: tile.document ?? tile }).render({ force: true }),
     TYPES: I.TYPES, ICONS: I.ICONS
@@ -177,6 +186,7 @@ Hooks.once("init", () => {
   game.modules.get(MODULE_ID).api = api;
   AFTI.core.register({ id: MODULE_ID, key: "binteract", name: "B.Interact", category: "exploracion", api });
   AFTI.core.registerQuery(`${MODULE_ID}.use`, data => AFTI.core.gmQueue(() => I.gmUse(data)));
+  AFTI.core.registerQuery(`${MODULE_ID}.askPass`, data => Z.askPass(data));
   registerActions();
   game.keybindings.register(MODULE_ID, "interact", {
     name: "AFTI.BINTERACT.Interact", editable: [{ key: "KeyE", modifiers: ["Shift"] }],

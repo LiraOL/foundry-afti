@@ -34,3 +34,14 @@
 .afti-wclock-pill.phase-night > i:first-child { color: #8fb0ff; }
 .afti-wclock-run { position: absolute; right: -2px; bottom: 0; font-size: 0.55rem; color: #7bc67b; }
 .afti-wclock-why { font-size: 0.75rem; color: #d9a441; margin-bottom: 0.2rem; }
+/* Fecha y descansos */
+.afti-wclock-date[role=button] { cursor: pointer; }
+.afti-wclock-date[role=button]:hover { color: #fff; text-decoration: underline dotted; }
+.afti-wclock-dateform { display: grid; grid-template-columns: 4.5rem 1fr 5.5rem 5rem; gap: 0.5rem; }
+.afti-wclock-dateform label { display: flex; flex-direction: column; gap: 0.15rem; font-size: 0.85rem; }
+.afti-wclock-dateform input, .afti-wclock-dateform select { min-height: 42px; width: 100%; font-size: 1.05rem; text-align: center; }
+.afti-wclock-preview { margin: 0; min-height: 1.4em; }
+.afti-wclock-preview.back { color: #d9a441; }
+.afti-wclock-preview.bad { color: var(--afti-danger); }
+.afti-wclock-restgroup { border-bottom: 2px solid var(--party, var(--afti-border)); padding-bottom: 0.15rem; }
+.afti-wclock-restinfo { display: inline-flex; gap: 0.6rem; color: var(--afti-muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }

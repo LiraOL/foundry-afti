@@ -94,5 +94,12 @@
   "AFTI.BHIDE.Settings.objectDC.hint": "Starting DC when hiding a door or a mechanism. It can be changed for each one.",
   "AFTI.BHIDE.Settings.passiveDoors.name": "Passive Perception finds doors",
   "AFTI.BHIDE.Settings.passiveDoors.hint": "If off, secret doors are only found with a roll.",
-  "AFTI.BHIDE.FixedMods": "value set by hand; the environment doesn't change it."
+  "AFTI.BHIDE.FixedMods": "value set by hand; the environment doesn't change it.",
+  "AFTI.BHIDE.Tries.title": "Tries to find it",
+  "AFTI.BHIDE.Tries.limit": "Limit the tries",
+  "AFTI.BHIDE.Tries.person": "Each character",
+  "AFTI.BHIDE.Tries.party": "Whole party",
+  "AFTI.BHIDE.Tries.used": "Used: {list}",
+  "AFTI.BHIDE.Tries.none": "Nobody has searched here yet.",
+  "AFTI.BHIDE.Tries.reset": "Give the tries back"
 }

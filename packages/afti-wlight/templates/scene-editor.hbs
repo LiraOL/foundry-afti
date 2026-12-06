@@ -3,6 +3,8 @@
     <label class="afti-row"><input type="checkbox" name="enabled" {{checked draft.enabled}}> {{localize "AFTI.WLIGHT.FollowClock"}}</label>
     <label class="afti-row"><input type="checkbox" name="indoor" {{checked draft.indoor}}> {{localize "AFTI.WLIGHT.Indoor"}}</label>
   </div>
+  <label class="afti-row"><input type="checkbox" name="night" {{checked draft.night}}> {{localize "AFTI.WLIGHT.Night.toggle"}}</label>
+  <p class="afti-hint">{{localize "AFTI.WLIGHT.Night.hint"}}</p>
   <label class="afti-row">{{localize "AFTI.WLIGHT.Transition"}}
     <input type="number" name="transitionSeconds" value="{{draft.transitionSeconds}}" min="0" step="1" style="width:5rem"> s</label>
   <div class="afti-wlight-graph" title="{{localize "AFTI.WLIGHT.Darkness"}}">

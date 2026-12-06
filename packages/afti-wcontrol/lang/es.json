@@ -21,5 +21,13 @@
   "AFTI.WCONTROL.Settings.scale.hint": "Escala de botones y texto.",
   "AFTI.WCONTROL.Settings.allScenes.name": "Mostrar todas las escenas",
   "AFTI.WCONTROL.Settings.allScenes.hint": "Si está desactivado, solo se listan las escenas de la barra de navegación.",
-  "AFTI.WCONTROL.Back": "Volver a W.Control"
+  "AFTI.WCONTROL.Back": "Volver a W.Control",
+  "AFTI.WCONTROL.Drag": "Arrastra para ordenar",
+  "AFTI.WCONTROL.Collapse": "Plegar o desplegar (arrastra para ordenar)",
+  "AFTI.WCONTROL.CollapseAll": "Plegar todas",
+  "AFTI.WCONTROL.ExpandAll": "Desplegar todas",
+  "AFTI.WCONTROL.Pop": "Sacar a otra ventana (para otro monitor)",
+  "AFTI.WCONTROL.PopPanel": "Sacar W.Control a otra ventana (para otro monitor)",
+  "AFTI.WCONTROL.PopBack": "Volver a traer",
+  "AFTI.WCONTROL.IsOut": "Está en otra ventana."
 }

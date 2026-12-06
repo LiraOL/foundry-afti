@@ -39,6 +39,7 @@ export class SceneLightEditor extends HandlebarsApplicationMixin(ApplicationV2) 
     const fd = foundry.utils.expandObject(new foundry.applications.ux.FormDataExtended(this.element).object);
     this.draft.enabled = !!fd.enabled;
     this.draft.indoor = !!fd.indoor;
+    this.draft.night = !!fd.night;
     this.draft.transitionSeconds = Math.max(0, Number(fd.transitionSeconds) || 0);
     this.draft.curve = Object.values(fd.curve ?? {}).map(r => ({
       hour: Math.clamp(Number(r.hour) || 0, 0, 24),

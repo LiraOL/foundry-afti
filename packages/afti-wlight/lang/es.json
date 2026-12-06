@@ -35,5 +35,22 @@
   "AFTI.WLIGHT.Settings.flicker.name": "Parpadeo de antorchas",
   "AFTI.WLIGHT.Settings.flicker.hint": "Anima suavemente las luces marcadas con parpadeo, solo en este equipo.",
   "AFTI.WLIGHT.Settings.weatherDarkness.name": "Oscuridad del clima",
-  "AFTI.WLIGHT.Settings.weatherDarkness.hint": "Suma la oscuridad extra de W.Weather (lluvia, tormenta…)."
+  "AFTI.WLIGHT.Settings.weatherDarkness.hint": "Suma la oscuridad extra de W.Weather (lluvia, tormenta…).",
+  "AFTI.WLIGHT.Night.toggle": "De noche manda la ficha",
+  "AFTI.WLIGHT.Night.hint": "A oscuras, quien no tiene visión en la oscuridad solo ve lo iluminado; quien la tiene ve hasta su alcance, en blanco y negro.",
+  "AFTI.WLIGHT.Night.daylight": "Luz de día",
+  "AFTI.WLIGHT.Night.daylightHint": "Con luz suficiente se ve todo lo que esté a la vista (luz global de la escena). Sin esto, cada personaje ve solo hasta el alcance de su token.",
+  "AFTI.WLIGHT.Night.noTokenVision": "La escena no usa la visión de los tokens: los jugadores lo ven todo.",
+  "AFTI.WLIGHT.Night.enableVision": "Activarla",
+  "AFTI.WLIGHT.Night.now": "Ahora está a oscuras. Quién ve qué:",
+  "AFTI.WLIGHT.Night.later": "A partir del {pct} % de oscuridad, quién ve qué:",
+  "AFTI.WLIGHT.Night.nobody": "No hay personajes de jugadores en la escena.",
+  "AFTI.WLIGHT.Night.sees.none": "solo lo iluminado",
+  "AFTI.WLIGHT.Night.sees.gray": "{range}, en blanco y negro",
+  "AFTI.WLIGHT.Night.sees.color": "{range}, en color",
+  "AFTI.WLIGHT.Night.sees.off": "su token no tiene la visión activada",
+  "AFTI.WLIGHT.Settings.night.name": "De noche manda la ficha",
+  "AFTI.WLIGHT.Settings.night.hint": "Con la escena a oscuras, quien no tiene visión en la oscuridad solo ve lo iluminado y quien la tiene ve en blanco y negro hasta su alcance. Cada escena puede cambiarlo.",
+  "AFTI.WLIGHT.Settings.nightFrom.name": "Oscuridad a partir de la que es de noche",
+  "AFTI.WLIGHT.Settings.nightFrom.hint": "De 0 (pleno día) a 1 (noche cerrada). Con la curva por defecto, 0,7 va de las 20:30 a las 4:30."
 }

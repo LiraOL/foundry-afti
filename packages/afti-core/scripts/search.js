@@ -9,7 +9,11 @@
  * - Una tirada de Percepción (o de Investigación, para puertas y mecanismos) descubre lo que esté
  *   cerca, a la vista y con una CD igual o menor.
  * - La percepción pasiva descubre puertas y mecanismos al acercarse.
+ * - Cada cosa puede tener un límite de intentos por personaje y por grupo (search-tries.js). Sin intentos, la tirada no
+ *   sirve para ella, y al jugador no se le dice nada: sabría que allí hay algo.
  */
+import { tries, registerTries } from "./search-tries.js";
+
 const MODULE_ID = "afti-core";
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
 const providers = new Map();
@@ -71,11 +75,13 @@ async function gmSearch({ token, total, skill, uuids = [] }, { user } = {}) {
   if (user && !doc.testUserPermission(user, "OWNER")) return { found: [] };
   const wanted = new Set(uuids);
   const list = entries(doc.parent).filter(e => wanted.has(e.doc.uuid) && !e.isFound(doc.actor));
-  const rows = list.map(e => ({ ...e, dc: e.dcFor?.(doc) ?? e.dc }));
+  const spent = list.filter(e => !tries.canTry(e.doc, doc.actor));
+  const rows = list.filter(e => !spent.includes(e)).map(e => ({ ...e, dc: e.dcFor?.(doc) ?? e.dc }));
   const found = rows.filter(e => total >= e.dc), missed = rows.filter(e => total < e.dc);
   const actors = finders(doc.actor);
+  for (const e of rows) await tries.spend(e.doc, doc.actor);
   for (const e of found) await providers.get(e.provider).reveal(e.doc, actors);
-  if (rows.length) report(doc, total, skill, found, missed);
+  if (list.length) report(doc, total, skill, found, missed, spent);
   Hooks.callAll("afti.core.searched", doc, { total, skill, found: found.map(e => e.doc), missed: missed.map(e => e.doc) });
   return { found: found.map(e => e.doc.uuid) };
 }
@@ -83,13 +89,13 @@ async function gmSearch({ token, total, skill, uuids = [] }, { user } = {}) {
 /** Quiénes lo descubren: solo quien busca o todo el grupo, según el ajuste. */
 function finders(actor) {
   if (!actor.hasPlayerOwner || game.settings.get(MODULE_ID, "searchShare") !== "party") return [actor];
-  const party = AFTI.core.utils.party();
+  const party = AFTI.core.utils.party(actor);
   return party.some(a => a.id === actor.id) ? party : [actor, ...party];
 }
 
 const names = list => list.map(e => `<i class="${e.icon}"></i> ${AFTI.core.utils.escape(e.label)}`).join(", ");
 
-function report(token, total, skill, found, missed) {
+function report(token, total, skill, found, missed, spent) {
   const esc = AFTI.core.utils.escape;
   const skillName = game.i18n.localize(CONFIG.DND5E?.skills?.[skill]?.label ?? skill);
   const speaker = ChatMessage.getSpeaker({ token });
@@ -98,10 +104,15 @@ function report(token, total, skill, found, missed) {
   const ok = found.length ? `<p>${L("AFTI.CORE.Search.Found")} ${names(found)}</p>` : "";
   const owners = token.actor.hasPlayerOwner ? game.users.filter(u => !u.isGM && token.actor.testUserPermission(u, "OWNER")).map(u => u.id) : [];
   if (found.length && owners.length) ChatMessage.create({ content: `<div class="afti-search">${title}${ok}</div>`, speaker, whisper: owners });
-  const withDC = list => list.map(e => `<i class="${e.icon}"></i> ${esc(e.label)} <span class="afti-muted">(${L("AFTI.CORE.Search.DC")} ${e.dc})</span>`).join(", ");
+  const left = e => {
+    const t = tries.of(e.doc);
+    return t.on && (t.person || t.party) && token.actor.hasPlayerOwner && !tries.canTry(e.doc, token.actor) ? `, ${L("AFTI.CORE.Search.LastTry")}` : "";
+  };
+  const withDC = list => list.map(e => `<i class="${e.icon}"></i> ${esc(e.label)} <span class="afti-muted">(${L("AFTI.CORE.Search.DC")} ${e.dc}${missed.includes(e) ? left(e) : ""})</span>`).join(", ");
   ChatMessage.create({
     content: `<div class="afti-search">${title}${found.length ? `<p><i class="fa-solid fa-eye"></i> ${L("AFTI.CORE.Search.Found")} ${withDC(found)}</p>` : ""}
-      ${missed.length ? `<p><i class="fa-solid fa-eye-slash"></i> ${L("AFTI.CORE.Search.Missed")} ${withDC(missed)}</p>` : ""}</div>`,
+      ${missed.length ? `<p><i class="fa-solid fa-eye-slash"></i> ${L("AFTI.CORE.Search.Missed")} ${withDC(missed)}</p>` : ""}
+      ${spent.length ? `<p><i class="fa-solid fa-ban"></i> ${L("AFTI.CORE.Search.Spent")} ${names(spent)}</p>` : ""}</div>`,
     speaker, whisper: gms
   });
 }
@@ -149,6 +160,8 @@ export const search = {
   register(id, provider) { providers.set(id, provider); },
   provider: id => providers.get(id),
   entries,
+  /** Límite de intentos de cada cosa escondida. */
+  tries,
   /** Olvida lo pedido (tras volver a esconder algo). */
   forget(uuid) { for (const k of asked) if (!uuid || k.startsWith(`${uuid}|`)) asked.delete(k); },
   /** Tira Percepción con ese token; lo que encuentre se descubre solo. */
@@ -169,6 +182,7 @@ export function initSearch() {
     scope: "world", config: true, type: String, default: "finder",
     choices: { finder: "AFTI.CORE.Search.Share.finder", party: "AFTI.CORE.Search.Share.party" }
   });
+  registerTries();
   AFTI.core.registerQuery(`${MODULE_ID}.search`, (data, ctx) => AFTI.core.gmQueue(() => gmSearch(data, ctx)));
   AFTI.core.registerQuery(`${MODULE_ID}.noticed`, (data, ctx) => AFTI.core.gmQueue(() => gmNoticed(data, ctx)));
 

@@ -45,6 +45,8 @@ function findActor(name) {
 function resolveTargets(target) {
   if (target) {
     if (PARTY_WORDS.includes(target.toLowerCase())) return { actors: AFTI.core.utils.party(), party: true };
+    const party = AFTI.core.parties.find(target);
+    if (party) return { actors: AFTI.core.parties.members(party), party: true };
     const a = findActor(target);
     if (!a) throw new Error(L("AFTI.WALLET.TargetNotFound", { name: target }));
     return { actors: [a], party: false };
@@ -214,7 +216,7 @@ Hooks.once("ready", () => {
 function registerControlSection() {
   AFTI.core.ui.register({
     id: "wallet", module: MODULE_ID, label: "AFTI.WALLET.Title", icon: "fa-solid fa-coins", order: 80,
-    refreshOn: ["afti.wallet.changed"],
+    refreshOn: ["afti.wallet.changed", "afti.core.partiesChanged"],
     render(element) {
       const party = AFTI.core.utils.party();
       const rows = party.map(a => `<li><label class="afti-row afti-grow"><input type="checkbox" name="actor" value="${a.uuid}" checked>

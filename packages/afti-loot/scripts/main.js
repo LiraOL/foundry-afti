@@ -1,5 +1,6 @@
 import * as Lt from "./api.js";
 import { LootApp } from "./apps/loot-app.js";
+import { renderLootPanel } from "./apps/loot-panel.js";
 
 const { MODULE_ID } = Lt;
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
@@ -39,6 +40,8 @@ const uuidOf = x => (typeof x === "string" ? x : (x?.document ?? x)?.uuid);
 function createApi() {
   return {
     ITEM_TYPES: Lt.ITEM_TYPES,
+    /** Otro módulo aporta objetos al botín de un PNJ (Shopy: lo que tiene a la venta). */
+    registerSource: Lt.registerSource,
     isLootable: Lt.isLootable, items: Lt.itemsOf, currency: Lt.currencyOf, isEmpty: Lt.isEmpty, nearby: Lt.nearby,
     async makeLootable(token, options) {
       if (!game.user.isGM) throw new Error(L("AFTI.LOOT.Err.GMOnly"));
@@ -60,6 +63,7 @@ function createApi() {
     async show(target, users = game.users.filter(u => !u.isGM && u.active).map(u => u.id)) {
       const doc = await Lt.resolve(target);
       if (!doc) return;
+      if (Lt.isAlive(doc)) return ui.notifications.warn(L("AFTI.LOOT.StillAlive", { name: Lt.nameOf(doc) }));
       if (Lt.isContainerTile(doc) && game.user.isGM) await Lt.markOpened(doc, users);
       AFTI.core.broadcast(`${MODULE_ID}.open`, { target: doc.uuid, users }, { local: false });
     }
@@ -101,7 +105,7 @@ function reachFor(doc, user = game.user) {
 function registerTokenUse() {
   AFTI.core.tokenActions.register("loot", {
     label: "AFTI.LOOT.Title", icon: "fa-solid fa-sack-dollar", priority: 100,
-    test: token => Lt.isLootable(token.document) && Lt.canOpen(token.document),
+    test: token => Lt.isLootable(token.document) && Lt.canOpen(token.document) && !Lt.isEmpty(token.document),
     run: token => {
       const doc = token.document;
       if (!game.user.isGM) {
@@ -115,8 +119,8 @@ function registerTokenUse() {
     priority: 100,
     test: token => {
       const doc = token.document;
-      if (!Lt.isLootable(doc) || (!game.user.isGM && !Lt.canOpen(doc))) return null;
-      return { img: Lt.setting("lootIcon") || "icons/svg/chest.svg", alpha: Lt.isEmpty(doc) ? 0.45 : 1 };
+      if (!Lt.isLootable(doc) || Lt.isEmpty(doc) || (!game.user.isGM && !Lt.canOpen(doc))) return null;
+      return { img: Lt.setting("lootIcon") || "icons/svg/chest.svg" };
     }
   });
 }
@@ -158,8 +162,11 @@ Hooks.once("init", () => {
   });
 });
 
+Hooks.once("setup", () => AFTI.core.panels.register("loot", { label: "AFTI.LOOT.Title", icon: "fa-solid fa-sack-dollar", order: 20, render: renderLootPanel }));
+
 Hooks.once("ready", () => {
   registerTokenUse();
+  AFTI.core.on("afti-shopy.changed", () => refreshSoon());
   // El GM (u otro módulo vía GM) abre el botín a ciertos jugadores.
   AFTI.core.on(`${MODULE_ID}.open`, ({ target, users }, { user }) => {
     if (!user?.isGM) return;
@@ -222,11 +229,12 @@ Hooks.on("renderTokenHUD", (hud, html) => {
   btn.type = "button";
   if (game.user.isGM) {
     const on = Lt.isLootable(doc);
-    const down = (doc.actor?.system?.attributes?.hp?.value ?? 1) <= 0;
+    const down = AFTI.core.utils.isDead(doc.actor);
     btn.className = `control-icon afti-hud-btn afti-loot-hud ${on ? "active" : ""}`;
-    btn.dataset.tooltip = L(on ? "AFTI.LOOT.Open" : "AFTI.LOOT.MakeLootable");
+    btn.dataset.tooltip = L(on || Lt.isAlive(doc) ? "AFTI.LOOT.Open" : "AFTI.LOOT.MakeLootable");
     btn.innerHTML = `<i class="fa-solid fa-sack-dollar"></i>${down && !on ? `<span class="afti-loot-dot"></span>` : ""}`;
     btn.addEventListener("click", async () => {
+      if (Lt.isAlive(doc) && doc.actor) return AFTI.core.panels.open(doc.actor, "loot");      // aún vive: se prepara su botín
       if (!on) await Lt.makeLootable(doc);
       open(doc);
     });

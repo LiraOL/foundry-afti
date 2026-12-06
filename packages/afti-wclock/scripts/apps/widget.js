@@ -1,3 +1,6 @@
+import { restDialog } from "./rest.js";
+import { dateDialog } from "./date.js";
+
 const { ApplicationV2 } = foundry.applications.api;
 const MODULE_ID = "afti-wclock";
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
@@ -134,12 +137,12 @@ export class ClockWidget extends ApplicationV2 {
         ${gm && running ? `<span class="afti-badge ${why ? "warn" : "ok"}" title="${why ? L(`AFTI.WCLOCK.Paused.${why}`) : L("AFTI.WCLOCK.RealtimeOn")}">${why ? "❚❚" : `▶ ×${rate}`}</span>` : ""}
         ${widget ? `<button type="button" class="afti-wclock-mini" data-clock="collapse" title="${L("AFTI.WCLOCK.Collapse")}"><i class="fa-solid fa-minus"></i></button>` : ""}
       </div>
-      ${showTime ? `<div class="afti-wclock-date">${api.dateText(n)}</div>` : ""}
+      ${showTime ? `<div class="afti-wclock-date" ${gm ? `data-clock="goto" role="button" title="${L("AFTI.WCLOCK.GoTo")}"` : ""}>${api.dateText(n)}</div>` : ""}
       ${gm && why ? `<div class="afti-wclock-why">${L(`AFTI.WCLOCK.Paused.${why}`)}</div>` : ""}
       ${gm ? `<div class="afti-wclock-buttons">
         ${b("m1", "", "+1 min")}${b("m10", "", "+10 min")}${b("h1", "", "+1 h")}
         ${b("short", "fa-solid fa-mug-hot", L("AFTI.WCLOCK.ShortRest"))}${b("long", "fa-solid fa-bed", L("AFTI.WCLOCK.LongRest"))}
-        ${b("goto", "fa-solid fa-clock-rotate-left", L("AFTI.WCLOCK.GoTo"))}
+        ${b("goto", "fa-solid fa-calendar-day", L("AFTI.WCLOCK.GoTo"))}
         ${b("toggle", running ? "fa-solid fa-pause" : "fa-solid fa-play", running ? L("AFTI.WCLOCK.Pause") : L("AFTI.WCLOCK.PlayRealtime"), running ? "active" : "ok")}
         ${big ? `<select data-clock="mode" title="${L("AFTI.WCLOCK.Settings.mode.name")}">${["manual", "turn", "realtime"].map(m => `<option value="${m}" ${m === mode ? "selected" : ""}>${L(`AFTI.WCLOCK.Mode.${m}`)}</option>`).join("")}</select>
           <select data-clock="rate" title="${L("AFTI.WCLOCK.Settings.rate.name")}">${[...new Set([...RATES, rate])].sort((x, y) => x - y).map(r => `<option value="${r}" ${r === rate ? "selected" : ""}>${r === 1 ? L("AFTI.WCLOCK.RateReal") : `×${r}`}</option>`).join("")}</select>` : ""}
@@ -153,19 +156,12 @@ export class ClockWidget extends ApplicationV2 {
       case "m1": return api.advance(api.minutes(1));
       case "m10": return api.advance(api.minutes(10));
       case "h1": return api.advance(api.hours(1));
-      case "short": return api.advance(api.hours(1));
-      case "long": return api.advance(api.hours(8));
+      case "short": return restDialog("short");
+      case "long": return restDialog("long");
       case "toggle": return api.isRunning() ? api.stop() : api.start();
       case "mode": return game.settings.set(MODULE_ID, "mode", target.value);
       case "rate": return game.settings.set(MODULE_ID, "rate", Number(target.value) || 1);
-      case "goto": {
-        const t = await foundry.applications.api.DialogV2.prompt({
-          window: { title: L("AFTI.WCLOCK.GoTo") }, rejectClose: false,
-          content: `<p>${L("AFTI.WCLOCK.GoToHint")}</p><input type="text" name="t" placeholder="19:30" class="afti-input-big" autofocus>`,
-          ok: { label: L("AFTI.WCLOCK.GoTo"), callback: (e, b) => b.form.elements.t.value }
-        });
-        if (t) return api.setTime(t);
-      }
+      case "goto": return dateDialog();
     }
   }
 }

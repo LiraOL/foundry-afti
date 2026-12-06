@@ -89,7 +89,40 @@ export function standings() {
 
 export function entry(key) {
   const e = standings()[key] ?? {};
-  return { party: Number(e.party) || 0, actors: { ...(e.actors ?? {}) }, log: [...(e.log ?? [])] };
+  return { party: Number(e.party) || 0, parties: { ...(e.parties ?? {}) }, actors: { ...(e.actors ?? {}) }, log: [...(e.log ?? [])] };
+}
+
+/* Cada grupo lleva su reputación (parties[id]). Sin grupos creados se usa «party», la de siempre. */
+const P = () => AFTI.core.parties;
+
+/** Grupo que cuenta: el pedido, el del personaje o el de este usuario (el GM: el que está en juego). null = no hay grupos. */
+export function partyFor({ actorId = null, party = null } = {}) {
+  if (!P().list().length) return null;
+  if (party) return P().get(party.id ?? party);
+  return actorId ? P().of(actorId) : P().mine();
+}
+
+/** Valor del grupo. Un personaje que no está en ningún grupo no tiene reputación de grupo. */
+export function partyValue(key, opts = {}) {
+  const e = entry(key);
+  if (!P().list().length) return e.party;
+  const p = partyFor(opts);
+  return p ? Number(e.parties[p.id]) || 0 : 0;
+}
+
+/** Valor propio de un personaje, sin el grupo. */
+export const ownValue = (key, actorId) => Number(entry(key).actors[actorId]) || 0;
+
+/** Al crear el primer grupo hereda lo que ya tenían; al borrar el último, vuelve a ser la de todos. */
+export async function moveParty(party, { first = false, last = false } = {}) {
+  const all = foundry.utils.deepClone(standings());
+  for (const e of Object.values(all)) {
+    e.parties ??= {};
+    if (first) { e.parties[party.id] = Number(e.party) || 0; e.party = 0; }
+    else if (last) e.party = Number(e.parties[party.id]) || 0;
+    if (!first) delete e.parties[party.id];
+  }
+  await game.settings.set(MODULE_ID, "standings", all);
 }
 
 export function actorIdOf(actor) {
@@ -103,25 +136,29 @@ export function actorIdOf(actor) {
   return actor.id ?? null;
 }
 
-/** Valor guardado de una clave según el ámbito (sin sumar facción + PNJ). */
-export function entryValue(key, actorId = null) {
-  const e = entry(key);
+/**
+ * Valor guardado de una clave según el ámbito (sin sumar facción + PNJ).
+ * @param {{party?:string, part?:"all"|"party"|"own"}} [opts]  part: todo lo que cuenta, solo la del grupo o solo la propia
+ */
+export function entryValue(key, actorId = null, { party = null, part = "all" } = {}) {
   const scope = setting("scope");
-  if (scope === "party") return e.party;
+  if (part === "own") return scope === "party" ? 0 : ownValue(key, actorId);
+  if (scope === "party") return partyValue(key, { actorId, party });
   if (scope === "actor") {
-    if (actorId) return Number(e.actors[actorId]) || 0;
-    const party = AFTI.core.utils.party();
-    if (!party.length) return 0;
-    return Math.round(party.reduce((s, a) => s + (Number(e.actors[a.id]) || 0), 0) / party.length);
+    if (actorId && part === "all") return ownValue(key, actorId);
+    const p = partyFor({ actorId, party });
+    const members = p ? P().members(p) : AFTI.core.utils.party();
+    if (!members.length) return 0;
+    return Math.round(members.reduce((s, a) => s + ownValue(key, a.id), 0) / members.length);
   }
-  return e.party + (actorId ? Number(e.actors[actorId]) || 0 : 0);
+  return partyValue(key, { actorId, party }) + (actorId && part === "all" ? ownValue(key, actorId) : 0);
 }
 
 /**
  * Reputación efectiva con una facción o un PNJ (para el grupo o un personaje).
  * Un PNJ suma la de su facción y, si es «personal» (o no tiene facción), la suya propia.
  */
-export function get(target, actor = null) {
+export function get(target, actor = null, opts = {}) {
   const key = keyOf(target);
   if (!key) return 0;
   const actorId = actorIdOf(actor);
@@ -130,11 +167,11 @@ export function get(target, actor = null) {
     const doc = target?.documentName === "Token" ? target.actor : target?.documentName === "Actor" ? target : null;
     const { faction, personal } = npcData(doc ?? game.actors.get(key.slice(4)));
     let v = 0;
-    if (faction && findFaction(faction)) v += entryValue(`faction:${faction}`, actorId);
-    if (!faction || personal) v += entryValue(key, actorId);
+    if (faction && findFaction(faction)) v += entryValue(`faction:${faction}`, actorId, opts);
+    if (!faction || personal) v += entryValue(key, actorId, opts);
     return clamp(v);
   }
-  return clamp(entryValue(key, actorId));
+  return clamp(entryValue(key, actorId, opts));
 }
 
 export function tiers() {
@@ -181,35 +218,40 @@ export function relevant(actor) {
 
 /**
  * Cambia la reputación. Solo el GM.
- * Sin actor: el valor del grupo (en ámbito «actor», a cada miembro del grupo).
+ * Sin actor: el valor del grupo (en ámbito «actor», a cada miembro). party: qué grupo; por defecto, el que está en juego.
  */
-export async function change(target, delta, { reason = "", actor = null, silent = false } = {}) {
+export async function change(target, delta, { reason = "", actor = null, party = null, silent = false } = {}) {
   if (!game.user.isGM) throw new Error(L("AFTI.REP.Err.GMOnly"));
   const key = keyOf(target);
   if (!key) throw new Error(L("AFTI.REP.Err.Unknown", { target: String(target) }));
   delta = Math.round(Number(delta) || 0);
-  if (!delta) return { key, value: get(key, actor), delta: 0 };
+  if (!delta) return { key, value: get(key, actor, { party }), delta: 0 };
   return AFTI.core.gmQueue(async () => {
     const scope = setting("scope");
     const actorId = actorIdOf(actor);
+    const group = partyFor({ actorId, party });
     const targets = scope === "party" ? [null]
       : actorId ? [actorId]
-      : scope === "actor" ? AFTI.core.utils.party().map(a => a.id) : [null];
+      : scope === "actor" ? (group ? P().members(group) : AFTI.core.utils.party()).map(a => a.id) : [null];
+    if (targets.includes(null) && !group && P().list().length) throw new Error(L("AFTI.REP.Err.NoParty", { name: game.actors.get(actorId)?.name ?? "?" }));
     const all = foundry.utils.deepClone(standings());
     const e = all[key] ??= { party: 0, actors: {}, log: [] };
     e.actors ??= {};
+    e.parties ??= {};
     e.log ??= [];
-    const beforeValue = get(key, actorId);
+    const opts = { party: group?.id ?? null };
+    const beforeValue = get(key, actorId, opts);
     const beforeTier = tier(beforeValue);
     for (const id of targets) {
-      if (id === null || scope === "party") e.party = clamp((Number(e.party) || 0) + delta);
+      if (id === null && group) e.parties[group.id] = clamp((Number(e.parties[group.id]) || 0) + delta);
+      else if (id === null) e.party = clamp((Number(e.party) || 0) + delta);
       else e.actors[id] = clamp((Number(e.actors[id]) || 0) + delta);
     }
-    e.log = [...e.log, { delta, reason: String(reason ?? ""), time: game.time.worldTime, actor: actorId, real: Date.now() }].slice(-100);
+    e.log = [...e.log, { delta, reason: String(reason ?? ""), time: game.time.worldTime, actor: actorId, party: group?.id ?? null, real: Date.now() }].slice(-100);
     await game.settings.set(MODULE_ID, "standings", all);
-    const value = get(key, actorId);
+    const value = get(key, actorId, opts);
     const now = tier(value);
-    const payload = { key, value, from: beforeValue, delta, actor: actorId, tier: now, previous: beforeTier, silent };
+    const payload = { key, value, from: beforeValue, delta, actor: actorId, party: group?.id ?? null, tier: now, previous: beforeTier, silent };
     AFTI.core.broadcast(`${MODULE_ID}.changed`, payload);
     if (!silent) announce(payload, reason);
     return payload;
@@ -217,19 +259,24 @@ export async function change(target, delta, { reason = "", actor = null, silent 
 }
 
 /** Pone un valor exacto (GM). */
-export async function set(target, value, { reason = "", actor = null } = {}) {
+export async function set(target, value, { reason = "", actor = null, party = null } = {}) {
   const key = keyOf(target);
   const actorId = actorIdOf(actor);
-  const e = entry(key);
-  const scope = setting("scope");
-  const current = scope === "party" || (!actorId && scope === "both") ? e.party : (actorId ? Number(e.actors[actorId]) || 0 : e.party);
-  return change(key, clamp(value) - current, { reason, actor });
+  const current = setting("scope") !== "party" && actorId ? ownValue(key, actorId) : entryValue(key, null, { party });
+  return change(key, clamp(value) - current, { reason, actor, party });
 }
 
-function announce({ key, value, delta, actor, tier: now, previous }, reason) {
+/** ¿Le toca este cambio a ese usuario? El de un personaje, a su dueño; el de un grupo, a quien juega en él. */
+export function concerns({ actor, party }, user = game.user) {
+  if (user.isGM) return true;
+  if (actor) return !!game.actors.get(actor)?.testUserPermission(user, "OWNER");
+  return !party || P().members(party).some(a => a.testUserPermission(user, "OWNER"));
+}
+
+function announce({ key, value, delta, actor, party, tier: now, previous }, reason) {
   const esc = AFTI.core.utils.escape;
   const visible = setting("playersSee") && !(key.startsWith("faction:") && factions().find(f => f.id === key.slice(8))?.hidden);
-  const who = actor ? ` (${esc(game.actors.get(actor)?.name ?? "?")})` : "";
+  const who = actor ? ` (${esc(game.actors.get(actor)?.name ?? "?")})` : party && P().many() ? ` (${esc(P().get(party)?.name ?? "?")})` : "";
   const sign = delta > 0 ? `+${delta}` : `${delta}`;
   const tierHtml = `<span class="afti-rep-tier tier-${now}">${esc(tierLabel(now))}</span>`;
   const content = `<div class="afti-rep-msg"><i class="fa-solid fa-handshake"></i> ${L("AFTI.REP.Msg.changed", {
@@ -237,6 +284,7 @@ function announce({ key, value, delta, actor, tier: now, previous }, reason) {
   })}${now !== previous ? `<br><strong>${L("AFTI.REP.Msg.tierChanged", { tier: esc(tierLabel(now)) })}</strong>` : ""}${reason ? `<br><em>${esc(reason)}</em>` : ""}</div>`;
   const msg = { content, speaker: { alias: L("AFTI.REP.Title") } };
   if (!visible) msg.whisper = AFTI.core.utils.gmIds();
+  else if (party && P().many()) msg.whisper = game.users.filter(u => u.isGM || concerns({ party }, u)).map(u => u.id);      // los demás grupos no se enteran
   ChatMessage.create(msg);
 }
 
@@ -286,7 +334,8 @@ export async function assignNpc(actor, { faction = null, personal = false } = {}
 
 /**
  * Interpreta «/rep <facción o PNJ> +5 motivo @Personaje».
- * @returns {{target:string, delta:number, reason:string, actor:Actor|null}|null}
+ * Tras la @ vale también el nombre de un grupo.
+ * @returns {{target:string, delta:number, reason:string, actor:Actor|null, party:string|null}|null}
  */
 export function parseCommand(text) {
   const parts = String(text ?? "").trim().split(/\s+/);
@@ -295,12 +344,14 @@ export function parseCommand(text) {
   const target = parts.slice(0, i).join(" ").replace(/^["']|["']$/g, "");
   const delta = Number(parts[i]);
   let reason = parts.slice(i + 1).join(" ");
-  let actor = null;
+  let actor = null, party = null;
   const at = reason.lastIndexOf("@");
   if (at >= 0) {
     const name = reason.slice(at + 1).trim().replace(/^["']|["']$/g, "");
     const a = game.actors.find(x => x.name.toLowerCase() === name.toLowerCase());
-    if (a) { actor = a; reason = reason.slice(0, at).trim(); }
+    if (a) actor = a;
+    else party = P().find(name)?.id ?? null;
+    if (a || party) reason = reason.slice(0, at).trim();
   }
-  return { target, delta, reason, actor };
+  return { target, delta, reason, actor, party };
 }

@@ -29,24 +29,23 @@ export function isContainerTile(doc) {
   return doc?.documentName === "Tile" && doc.flags?.["afti-binteract"]?.type === "container";
 }
 
+/** ¿Se puede saquear ahora mismo? Una criatura, solo mientras está muerta: si se recupera, se acabó. */
 export function isLootable(doc) {
   if (!doc) return false;
   const f = flagsOf(doc);
-  if (f.lootable) return true;
   if (isContainerTile(doc)) return true;
-  // PNJ muerto: botín sin tener que activarlo (salvo que el GM lo haya quitado a mano).
-  return f.lootable !== false && setting("autoOnDefeat") && isDeadNpc(doc);
+  if (!isToken(doc) || isObject(doc)) return !!f.lootable;
+  if (f.lootable === false || !AFTI.core.utils.isDead(doc.actor)) return false;
+  return !!f.lootable || (setting("autoOnDefeat") && isNpc(doc));      // PNJ muerto: botín sin tener que activarlo
 }
 
-/** ¿Token de un PNJ (sin dueño jugador) muerto o derrotado? */
-export function isDeadNpc(doc) {
-  const actor = isToken(doc) ? doc.actor : null;
-  if (!actor || actor.type === "character" || actor.hasPlayerOwner) return false;
-  const defeated = CONFIG.specialStatusEffects?.DEFEATED ?? "dead";
-  if (actor.statuses?.has(defeated)) return true;
-  const hp = actor.system?.attributes?.hp;
-  return !!hp && Number(hp.max) > 0 && Number(hp.value) <= 0;
-}
+/** Token que hace de cofre u objeto (lo marca el GM): se abre sin estar «muerto». */
+export const isObject = doc => isToken(doc) && !!flagsOf(doc).object;
+
+/** ¿Criatura que todavía vive? (el GM puede preparar su botín; los jugadores, no tocarlo) */
+export const isAlive = doc => isToken(doc) && !isObject(doc) && !AFTI.core.utils.isDead(doc.actor);
+
+const isNpc = doc => !!doc.actor && doc.actor.type !== "character" && !doc.actor.hasPlayerOwner;
 
 export function modeOf(doc) {
   const m = flagsOf(doc).mode;
@@ -71,21 +70,39 @@ export function transferable(item) {
   return true;
 }
 
+/* Otras fuentes de objetos de un PNJ (Shopy: lo que tiene a la venta). id -> {items(actor), data(actor, id), remove(actor, id, qty), covers(actor, item)} */
+const sources = new Map();
+export const registerSource = (id, source) => sources.set(id, source);
+export const sourceList = () => [...sources.values()];
+const split = id => { const i = id.indexOf(":"); return i < 0 ? [null, id] : [sources.get(id.slice(0, i)), id.slice(i + 1)]; };
+
+/** Objetos de un PNJ que se quedan con él (los marca el GM en la pestaña Botín). */
+export const isKept = item => !!item.flags?.[MODULE_ID]?.keep;
+
 const qtyOf = data => {
   const q = Number(data?.system?.quantity ?? 1);
   return Number.isFinite(q) ? q : 1;
 };
 
+const row = (id, data) => ({
+  id, name: data.name, img: data.img, type: data.type, qty: qtyOf(data),
+  price: data.system?.price ? `${data.system.price.value ?? 0} ${data.system.price.denomination ?? "gp"}` : ""
+});
+const tidy = list => list.filter(i => i.qty > 0).sort((a, b) => a.name.localeCompare(b.name));
+
+/** Lo que se le puede quitar a un PNJ: su inventario y lo que aporten otros módulos (la tienda). */
+export function itemsOfActor(actor) {
+  if (!actor) return [];
+  const extra = [...sources].flatMap(([key, s]) => s.items(actor).map(i => ({ ...i, id: `${key}:${i.id}`, source: key })));
+  const own = actor.items.filter(i => transferable(i) && !isKept(i) && ![...sources.values()].some(s => s.covers?.(actor, i)));
+  return tidy([...own.map(i => row(i.id, i)), ...extra]);
+}
+
 /** Objetos visibles del botín: [{id, name, img, type, qty, price}]. */
 export function itemsOf(doc) {
   if (!doc) return [];
-  let list;
-  if (isToken(doc)) list = (doc.actor?.items ?? []).filter(transferable).map(i => ({ id: i.id, data: i }));
-  else list = (flagsOf(doc).items ?? []).filter(d => d?._id).map(d => ({ id: d._id, data: d }));
-  return list.map(({ id, data }) => ({
-    id, name: data.name, img: data.img, type: data.type, qty: qtyOf(data),
-    price: data.system?.price ? `${data.system.price.value ?? 0} ${data.system.price.denomination ?? "gp"}` : ""
-  })).filter(i => i.qty > 0).sort((a, b) => a.name.localeCompare(b.name));
+  if (isToken(doc)) return itemsOfActor(doc.actor);
+  return tidy((flagsOf(doc).items ?? []).filter(d => d?._id).map(d => row(d._id, d)));
 }
 
 export function currencyOf(doc) {
@@ -107,14 +124,21 @@ export async function setCurrency(doc, money) {
 }
 
 /** Datos del objeto en la fuente (para copiarlo al receptor). */
-function itemData(doc, itemId) {
-  if (isToken(doc)) return doc.actor?.items.get(itemId)?.toObject() ?? null;
+async function itemData(doc, itemId) {
+  if (isToken(doc)) {
+    const [source, id] = split(itemId);
+    if (source) return source.data(doc.actor, id);
+    const item = doc.actor?.items.get(id);
+    return item && transferable(item) && !isKept(item) ? item.toObject() : null;
+  }
   const d = (flagsOf(doc).items ?? []).find(x => x._id === itemId);
   return d ? foundry.utils.deepClone(d) : null;
 }
 
 async function removeFromSource(doc, itemId, qty) {
   if (isToken(doc)) {
+    const [source, id] = split(itemId);
+    if (source) return source.remove(doc.actor, id, qty);
     const item = doc.actor.items.get(itemId);
     const have = qtyOf(item);
     if (qty >= have) return item.delete(SRC);
@@ -129,7 +153,7 @@ async function removeFromSource(doc, itemId, qty) {
   return doc.update({ [`flags.${MODULE_ID}.items`]: items }, SRC);
 }
 
-/** Añade objetos a una fuente (el GM suelta objetos en la ventana). */
+/** Añade objetos a una fuente: token, loseta o actor (el GM suelta objetos en la ventana). */
 export async function addItems(doc, datas) {
   datas = datas.filter(d => ITEM_TYPES.includes(d.type)).map(d => {
     d = foundry.utils.deepClone(d);
@@ -139,9 +163,9 @@ export async function addItems(doc, datas) {
     return d;
   });
   if (!datas.length) return [];
-  if (isToken(doc)) {
+  if (isToken(doc) || doc.documentName === "Actor") {
     for (const d of datas) delete d._id;
-    return doc.actor.createEmbeddedDocuments("Item", datas, SRC);
+    return (doc.actor ?? doc).createEmbeddedDocuments("Item", datas, SRC);
   }
   const items = foundry.utils.deepClone(flagsOf(doc).items ?? []);
   for (const d of datas) {
@@ -188,7 +212,7 @@ export function canOpen(doc, user = game.user) {
 
 /** Personajes a los que se puede dar botín. */
 export function recipients(user = game.user, { assigning = false } = {}) {
-  const party = AFTI.core.utils.party();
+  const party = AFTI.core.utils.party(user.isGM ? null : user.character);
   if (user.isGM || assigning) return party;
   const mine = party.filter(a => a.testUserPermission(user, "OWNER"));
   if (user.character && !mine.includes(user.character)) mine.unshift(user.character);
@@ -228,7 +252,7 @@ export async function gmTake({ source, itemId, actor, qty = null, assign = false
     } else if (!user.isGM && !target.testUserPermission(user, "OWNER")) {
       return { ok: false, reason: L("AFTI.LOOT.Err.NotYours") };
     }
-    const data = itemData(doc, itemId);
+    const data = await itemData(doc, itemId);
     if (!data || qtyOf(data) <= 0) return { ok: false, reason: L("AFTI.LOOT.Err.Gone") };
     const have = qtyOf(data);
     const n = Math.max(1, Math.min(have, Math.floor(Number(qty) || have)));
@@ -302,8 +326,8 @@ export async function unmakeLootable(doc) {
   doc = await resolve(doc);
   if (!doc) return null;
   await doc.update({ [`flags.${MODULE_ID}`]: new foundry.data.operators.ForcedDeletion() }, SRC);
-  // Un PNJ muerto sería botín automático: se marca como «no» para que el GM pueda quitarlo.
-  if (isDeadNpc(doc)) await doc.update({ [`flags.${MODULE_ID}.lootable`]: false }, SRC);
+  // Un PNJ sería botín automático al morir: se marca como «no» para que el GM pueda quitarlo.
+  if (isToken(doc)) await doc.update({ [`flags.${MODULE_ID}.lootable`]: false }, SRC);
   Hooks.callAll("afti.loot.lootable", doc, false);
   return doc;
 }
@@ -320,7 +344,7 @@ export function nearby(tokenDoc, range = 2) {
   if (!scene) return [];
   const out = [];
   for (const t of scene.tokens) {
-    if (t === tokenDoc || !isLootable(t) || !canOpen(t)) continue;
+    if (t === tokenDoc || !isLootable(t) || !canOpen(t) || isEmpty(t)) continue;
     const d = AFTI.core.utils.distance(tokenDoc, t);
     if (d <= range) out.push({ doc: t, d });
   }

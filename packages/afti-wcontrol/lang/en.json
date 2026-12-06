@@ -21,5 +21,13 @@
   "AFTI.WCONTROL.Settings.scale.hint": "Scale of buttons and text.",
   "AFTI.WCONTROL.Settings.allScenes.name": "Show all scenes",
   "AFTI.WCONTROL.Settings.allScenes.hint": "When off, only scenes in the navigation bar are listed.",
-  "AFTI.WCONTROL.Back": "Back to W.Control"
+  "AFTI.WCONTROL.Back": "Back to W.Control",
+  "AFTI.WCONTROL.Drag": "Drag to reorder",
+  "AFTI.WCONTROL.Collapse": "Collapse or expand (drag to reorder)",
+  "AFTI.WCONTROL.CollapseAll": "Collapse all",
+  "AFTI.WCONTROL.ExpandAll": "Expand all",
+  "AFTI.WCONTROL.Pop": "Move to another window (for another monitor)",
+  "AFTI.WCONTROL.PopPanel": "Move W.Control to another window (for another monitor)",
+  "AFTI.WCONTROL.PopBack": "Bring back",
+  "AFTI.WCONTROL.IsOut": "It is in another window."
 }

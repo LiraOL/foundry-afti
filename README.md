@@ -1,119 +1,163 @@
 # Afti Tools
 
-18 módulos para Foundry VTT v14 (D&D 5e 5.3), de Xia. Cada módulo se instala y se activa por separado; todos necesitan **Afti Tools · Núcleo** (`afti-core`).
+[![Versión](https://img.shields.io/github/v/release/LiraOL/foundry-afti?label=versi%C3%B3n)](https://github.com/LiraOL/foundry-afti/releases/latest)
+![Foundry VTT v14](https://img.shields.io/badge/Foundry%20VTT-v14-informational)
+![D&D 5e 5.3](https://img.shields.io/badge/D%26D%205e-5.3-informational)
 
-## Instalar
+Colección de 18 módulos para [Foundry Virtual Tabletop](https://foundryvtt.com/) que cubren lo que pasa en la mesa entre combate y combate: conversaciones con retratos, tiendas, botín, reputación, el paso del tiempo, la luz, el clima, los viajes, los secretos y las trampas.
 
-**Todo con un solo enlace:** en la pantalla de configuración de Foundry, *Módulos complementarios → Instalar módulo → URL del manifiesto*, pega esto y pulsa *Instalar*:
+Los módulos son independientes: se activa solo lo que hace falta y, cuando hay varios activos, trabajan juntos. Por ejemplo, la reputación cambia los precios de las tiendas, la hora cambia la luz de la escena y el clima afecta a la percepción.
+
+- [Características](#características)
+- [Requisitos](#requisitos)
+- [Instalación](#instalación)
+- [Módulos](#módulos)
+- [Primeros pasos](#primeros-pasos)
+- [Configuración](#configuración)
+- [Desarrollo](#desarrollo)
+- [Créditos y licencia](#créditos-y-licencia)
+
+## Características
+
+**Rol y personajes**
+
+- Conversaciones a pantalla completa con retratos, poses, varios PNJ y frases de saludo. Solo entra quien empieza a hablar; los demás se unen al acercarse.
+- Susurrar, hablar o gritar decide quién oye cada frase, y lo que se dice aparece en globos sobre los tokens.
+- Idiomas con [Polyglot](https://foundryvtt.com/packages/polyglot): cada personaje habla los que sabe y entiende los que entiende, incluidos los hechizos que lo permiten.
+- Reputación con facciones y PNJ, por personaje y por grupo, con efecto en precios y reacciones.
+
+**Economía**
+
+- Monedas con comandos de chat, cambio automático y registro.
+- Tiendas en los propios PNJ: carrito, venta de objetos, regateo y existencias.
+- Botín de cofres y enemigos, con reparto.
+
+**Mundo**
+
+- Reloj y calendario, descansos del grupo, y luz de escena según la hora. De noche cada personaje ve según su ficha.
+- Clima con efectos visuales y sonoros, zonas de interior, y música y ambiente automáticos.
+- Rutinas de PNJ y eventos de escena que siguen el reloj.
+
+**Exploración**
+
+- Criaturas, puertas y mecanismos escondidos que se descubren con tiradas de Percepción.
+- Placas de presión, trampas, pasos entre escenas, puertas con llave y objetos interactivos, sin escribir macros.
+- Niebla de guerra con memoria, y viajes con provisiones y encuentros.
+
+**Dirección de la partida**
+
+- Panel táctil para el GM, pensado para una tablet o un segundo monitor.
+- Varios grupos de personajes en el mismo mundo.
+- Avisos privados de los jugadores al GM.
+
+## Requisitos
+
+| | Versión |
+|---|---|
+| Foundry VTT | v14 (verificado con la 14.367) |
+| Sistema D&D 5e | 5.3 o posterior, solo para los módulos que lo indican en la [tabla](#módulos) |
+| Polyglot | Opcional. Añade los idiomas a las conversaciones de TalkTo |
+
+La interfaz está en español y en inglés.
+
+## Instalación
+
+En la pantalla de configuración de Foundry, abre **Módulos complementarios → Instalar módulo**, pega esta dirección en **URL del manifiesto** y pulsa **Instalar**:
 
 ```
 https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-gallery.json
 ```
 
-Foundry instala **Afti Tools** y pregunta por los otros 17 módulos, ya marcados: acepta la instalación automática. Al activar Afti Tools en el mundo ofrece activar también los demás. Las versiones nuevas salen en *Buscar actualizaciones*.
+Se instala la galería **Afti Tools** y Foundry ofrece instalar los demás módulos con ella. Después, activa en el mundo los que quieras usar desde **Gestionar módulos**; la galería muestra cuáles están activos y qué les falta.
 
-**En este equipo (ya hecho):** los 18 módulos están copiados en `%LOCALAPPDATA%\FoundryVTT\Data\modules`. Tras copiar o actualizar módulos, reinicia Foundry o vuelve a cargar el mundo.
+**Un solo módulo.** Usa la misma dirección cambiando `afti-gallery` por el identificador del módulo. Foundry instala también sus dependencias.
 
-**Desde los zip:** `dist/<id>.zip` tiene el `module.json` en la raíz. Descomprime cada uno en `Data/modules/<id>/`.
+**Instalación manual.** Descarga el zip del módulo desde [Releases](https://github.com/LiraOL/foundry-afti/releases) y descomprímelo en `Data/modules/<id>/`.
 
-**Un solo módulo:** el mismo enlace, cambiando `afti-gallery` por el id del módulo de la tabla. Foundry instala lo que ese módulo necesita y ofrece los recomendados.
-
-Después, en el mundo: *Gestionar módulos* → activa el Núcleo y los que quieras. La galería (**Afti Tools**) muestra todos, su estado y lo que falta por activar.
+**Actualizaciones.** Se reciben con **Buscar actualizaciones**, como en cualquier otro módulo. Los cambios de cada versión están en [CHANGELOG.md](CHANGELOG.md).
 
 ## Módulos
 
-| Módulo | Id | Necesita | Para qué |
+Todos necesitan el **Núcleo** (`afti-core`), que se instala solo.
+
+| Módulo | Identificador | Necesita | Descripción |
 |---|---|---|---|
-| Núcleo | `afti-core` | — | Permisos, comunicación entre clientes, acciones de token, audio, estilos y la pestaña única de ajustes. |
-| Afti Tools (galería) | `afti-gallery` | — | Ver, activar y abrir los módulos. |
-| Wallet | `afti-wallet` | D&D 5e | `/earn`, `/pay`, `/wallet`, cambio automático y aviso animado de monedas. |
-| TalkTo | `afti-talkto` | — | Conversaciones con retratos, poses, varios PNJ y volumen (susurrar, hablar, gritar). |
-| Shopy | `afti-shopy` | TalkTo, Wallet, D&D 5e | Tiendas en PNJ con carrito, compra segura y venta. |
-| W.Clock | `afti-wclock` | — | Reloj y calendario: manual, por turnos o tiempo real. |
-| W.Control | `afti-wcontrol` | — | Panel táctil para el GM (tablet). |
-| W.Light | `afti-wlight` | W.Clock | Luz de escena y luces con horario según la hora. |
-| W.Weather | `afti-wweather` | — (mejor con W.Clock) | Clima visual y sonoro, con zonas de interior. |
+| **Control** | | | |
+| Núcleo | `afti-core` | — | Permisos, comunicación entre clientes, grupos, acciones, audio y estilos comunes. |
+| Afti Tools | `afti-gallery` | — | Galería para ver, activar y abrir los módulos. |
+| W.Control | `afti-wcontrol` | — | Panel táctil del GM, con secciones que se ordenan y se sacan a otra ventana. |
+| CallGM | `afti-callgm` | — | Avisos privados de los jugadores al GM. |
+| **Rol** | | | |
+| TalkTo | `afti-talkto` | — | Conversaciones con retratos, poses, volumen de voz, globos en el mapa e idiomas. |
+| Rep | `afti-rep` | — | Reputación con facciones y PNJ, propia y de cada grupo. |
+| **Economía** | | | |
+| Wallet | `afti-wallet` | D&D 5e | Dinero con `/earn`, `/pay` y `/wallet`, y cambio automático. |
+| Shopy | `afti-shopy` | TalkTo, Wallet, D&D 5e | Tiendas en PNJ: compra, venta y regateo. |
+| Loot | `afti-loot` | Wallet, D&D 5e | Botín de cofres y enemigos con reparto. |
+| **Mundo** | | | |
+| W.Clock | `afti-wclock` | — | Reloj y calendario: manual, por turnos o en tiempo real. Descansos del grupo. |
+| W.Light | `afti-wlight` | W.Clock | Luz de escena y luces con horario según la hora, y visión nocturna. |
+| W.Weather | `afti-wweather` | — | Clima visual y sonoro, con zonas de interior. |
 | W.Sound | `afti-wsound` | — | Música y ambiente por escena, zona, hora, clima y combate. |
-| B.Fog | `afti-bfog` | — | Niebla de guerra con memoria y diagnóstico de la escena. |
-| B.Hide | `afti-bhide` | D&D 5e | Criaturas, puertas y mecanismos escondidos, y tiradas de Percepción para descubrirlos. |
-| B.Interact | `afti-binteract` | D&D 5e | Eventos (placas, trampas, zonas, puertas) y objetos interactivos (examinar, contenedores, palancas). |
-| Loot | `afti-loot` | Wallet, D&D 5e | Botín de cofres y enemigos con reparto justo. |
-| Rep | `afti-rep` | — | Reputación con facciones y PNJ (precios y reacciones). |
 | W.Auto | `afti-wauto` | W.Clock | Rutinas de PNJ y eventos de escena según la hora. |
+| **Exploración** | | | |
+| B.Fog | `afti-bfog` | — | Niebla de guerra con memoria y diagnóstico de la escena. |
+| B.Hide | `afti-bhide` | D&D 5e | Criaturas, puertas y mecanismos escondidos, y tiradas para descubrirlos. |
+| B.Interact | `afti-binteract` | D&D 5e | Placas, trampas, pasos, zonas, puertas con llave y objetos interactivos. |
 | W.Travel | `afti-wtravel` | W.Clock, D&D 5e | Viajes que pasan el tiempo, gastan provisiones y traen encuentros. |
-| CallGM | `afti-callgm` | — | Los jugadores avisan al GM en privado. |
 
-La tabla exacta de dependencias está en `tools/modules_meta.py`.
+## Primeros pasos
 
-## Uso rápido
-
-**Doble clic en tokens ajenos (jugadores).** Abre lo que corresponda: hablar (TalkTo), tienda (Shopy) o botín de un enemigo muerto (Loot). Si hay varias opciones, sale un menú. Los PNJ con tienda llevan un icono encima (se cambia en *Ajustes → Afti Tools → Icono de tienda por defecto*, o por tienda en su editor).
-
-**Atajos de teclado** (se cambian en *Configurar controles*):
+1. **Panel del GM.** `Mayús+W` abre W.Control, que reúne las secciones de todos los módulos activos.
+2. **Un PNJ con el que hablar.** En el menú de la cabecera de su ficha, abre **Poses y conversación**, marca *Se puede hablar con él* y escribe, si quieres, sus frases de saludo.
+3. **Una tienda.** En la pestaña **Tienda** de la ficha del PNJ, arrastra los objetos que vende.
+4. **Los jugadores** hacen doble clic en el token de un PNJ para hablar, comprar o saquear. Si hay varias opciones, aparece un menú.
 
 | Tecla | Acción |
 |---|---|
-| `T` | Hablar con el PNJ seleccionado o apuntado |
-| `Mayús+H` | Esconderse (B.Hide); como GM, esconder los tokens seleccionados |
-| `Mayús+F` | Buscar: tira Percepción y descubre lo escondido cerca (B.Hide) |
-| `Mayús+E` | Interactuar con el objeto cercano (B.Interact) |
-| `Mayús+L` | Botín cercano (Loot) |
-| `Mayús+R` | Panel de reputación (Rep) |
-| `Mayús+G` | Llamar al GM (CallGM) |
+| `T` | Hablar con el PNJ más cercano, o unirse a la conversación |
+| `Mayús+H` | Esconderse |
+| `Mayús+F` | Buscar lo escondido |
+| `Mayús+E` | Interactuar con el objeto cercano |
+| `Mayús+L` | Botín cercano |
+| `Mayús+R` | Panel de reputación |
+| `Mayús+G` | Llamar al GM |
 | `Mayús+W` | Panel W.Control (GM) |
 
-**Comandos de chat:** `/earn 5g @Thorin motivo` (GM), `/pay 1g2p @Lyra motivo`, `/wallet`, `/rep <facción o PNJ> +5 motivo @Personaje` (GM), `/gm texto` (avisa al GM; el GM abre la lista de llamadas).
+Las teclas se cambian en **Configurar controles**.
 
-**TalkTo, imagen.** Cada personaje puede llevar una imagen propia para las conversaciones, distinta del retrato y del token: botón con el icono de diálogo sobre el retrato de la ficha, o *Imagen de TalkTo* en el menú de la cabecera. La cambian el GM y el dueño del personaje. Para elegirla con el explorador de archivos, el jugador necesita el permiso de Foundry para explorar archivos; sin él, escribe la ruta. Todos los retratos se ven del mismo tamaño y quien habla sale al frente.
+La [guía de uso](docs/guia.md) explica cada módulo con detalle.
 
-**TalkTo, conversación.** El GM puede añadir más PNJ a una conversación (botón **+** en la barra o en el HUD del token) y quitarlos con la **x**. Los botones de volumen deciden quién lee cada frase: *susurrar* solo los de la conversación, *hablar* también quien esté cerca (8 casillas), *gritar* hasta 30 casillas (ambas distancias se ajustan). Al elegir en «Hablar como» quién habla, el chat del GM pasa a ese personaje. Cuando un jugador empieza una conversación, el GM recibe un aviso con sonido y la ventana de conversación.
+## Configuración
 
-**W.Clock.** El reloj se arrastra por el asa ⋮⋮ y se pliega con **–**. Cada jugador elige en sus ajustes: siempre visible, solo al cambiar la hora, u oculto. El GM tiene ▶ para el tiempo real (con velocidad ×1 a ×60 en el panel grande) y puede hacer que se pare con la partida en pausa o en combate.
-
-**W.Weather.** En el panel del clima (GM): **Dibujar zona de interior** y luego un rectángulo sobre la casa o la cueva. Dentro, el clima no se ve y se oye la versión de interior; también se puede marcar toda la escena como interior. Debajo sale la lista de zonas: cada una se activa o desactiva, se renombra, se busca en el mapa y se borra por separado. **Separar** divide una zona hecha de varias partes, y *Otras regiones* permite marcar como interior una región que ya existía. Los sonidos de cada clima (exterior e interior) se eligen en **Sonidos**.
-
-**B.Fog.** En *Configurar escena* aparece el modo de exploración y un diagnóstico con arreglos de un clic (visión del token, alcance, luz global, muros…). **Ver como el grupo** en W.Control enseña al GM lo que ven los jugadores.
-
-**B.Hide, esconder (GM).** Selecciona uno o varios tokens y pulsa `Mayús+H` o el botón del ninja en su HUD. Se puede tirar Sigilo por cada uno, usar su Sigilo pasivo o poner un valor fijo. El GM los ve semitransparentes, con su valor encima, y recibe en privado quién los ve y quién no.
-
-**B.Hide, escondidos y secretos (GM).** Botón del ninja en los controles de tokens, o la sección *Escondidos* de W.Control. Desde ahí se esconden también puertas y mecanismos, se cambia la CD, se vuelve a tirar, se ve quién los ha descubierto y se revelan. Una puerta escondida es una pared para los jugadores hasta que alguien la encuentra; entonces la ven todos.
-
-**B.Hide, buscar (jugadores).** Cualquier tirada de Percepción descubre lo que esté a 6 casillas o menos, a la vista y con una CD igual o menor (Investigación sirve para puertas y mecanismos). La percepción pasiva también descubre puertas y mecanismos al acercarse. En los ajustes se cambia la distancia y si lo descubre solo quien busca o todo el grupo.
-
-**B.Interact, eventos (GM).** Botón ⚡ en los controles de tokens, o la sección *Eventos y objetos* de W.Control. Elige placa de presión, trampa, zona, puerta u objeto, márcalo en el mapa y añade las acciones que quieras, en orden. Con los botones de cada fila se enciende o se apaga, se prueba, se ve en el mapa, se reinicia y se borra. Ejemplos:
-
-- *Campanilla al abrir una puerta:* **Puerta**, clic en la puerta y **Guardar** (la campanilla ya viene puesta).
-- *Placa que abre una reja mientras la pisan:* **Placa de presión**; al pisarla, *Puerta → Abrir*; al salir de ella, *Puerta → Cerrar*. Con varios encima, no se cierra hasta que sale el último.
-- *Puerta con alarma:* en la puerta, *Al intentar abrirla cerrada con llave* → *Reproducir un sonido → Alarma*.
-
-**Wallet y Rep.** Al cambiar las monedas o la reputación aparece la diferencia un segundo y después el total cuenta hacia arriba o abajo, con un sonido suave. En la reputación se mueven también la barra y el nivel. Cada jugador elige si los ve y su volumen.
-
-## Ajustes
-
-Todo está en una sola pestaña, **Afti Tools**, dentro de *Configurar ajustes*. Los jugadores solo ven sus preferencias de experiencia (volúmenes, reducir destellos, calidad de luz, texto letra a letra, reloj en pantalla, aviso de monedas). El resto es del GM.
+Todos los ajustes están en una sola pestaña, **Afti Tools**, dentro de **Configurar ajustes**. El GM ve los ajustes del mundo. Los jugadores solo ven sus preferencias: volúmenes, globos de diálogo, calidad de la luz, reducción de destellos, texto letra a letra, reloj y avisos.
 
 ## Desarrollo
 
+Los módulos son JavaScript sin compilar: no hay dependencias que instalar. Las herramientas necesitan Python 3.
+
 ```
+packages/<id>/         código de cada módulo (scripts, plantillas, estilos, textos y sonidos)
+tools/modules_meta.py  nombres, versión y dependencias de todos los módulos
+tools/build.py         genera los manifiestos y los zip, e instala en un Foundry local
+tools/check.sh         comprueba la sintaxis de los .js y los .json
+```
+
+```sh
 python tools/build.py manifests   # module.json de cada paquete y catalog.json
 python tools/build.py zip         # dist/<id>.zip y dist/<id>.json
-python tools/build.py install     # copia a Data/modules de Foundry
-python tools/covers.py            # portadas de la galería
-python tools/effects.py           # sonidos de los eventos (campanilla, alarma…)
-sh tools/check.sh                 # sintaxis de los .js y validez de los .json (NODE=ruta a node)
+python tools/build.py install     # copia los paquetes a Data/modules
+sh tools/check.sh                 # comprobaciones (necesita Node)
 ```
 
-`tools/modules_meta.py` es la fuente única de nombres, versiones y dependencias.
+Las decisiones de diseño, el estado de las pruebas y los pasos para publicar una versión están en [docs/desarrollo.md](docs/desarrollo.md).
 
-## Publicar en GitHub
+Los errores y las propuestas se reciben en [Issues](https://github.com/LiraOL/foundry-afti/issues). Para un error, indica la versión de Foundry, la del sistema y los demás módulos activos.
 
-Repositorio: `github.com/LiraOL/foundry-afti` (`GITHUB_USER` en `tools/modules_meta.py`).
+## Créditos y licencia
 
-1. Sube `VERSION` en `tools/modules_meta.py`, ejecuta `python tools/build.py manifests` y apunta los cambios en `CHANGELOG.md`.
-2. Haz commit y sube la rama `main`.
-3. Crea y sube la etiqueta de la versión: `git tag v0.1.2` y `git push origin v0.1.2`.
-4. El flujo `.github/workflows/release.yml` crea la release con los 18 zip, sus manifiestos y `catalog.json`. Cada versión publica todos los módulos juntos.
+Autor: Xia.
 
-## Créditos
+Los sonidos de terceros son CC0 y proceden de Freesound. Los sonidos de los eventos y las portadas de la galería son propios. El detalle, con autores y enlaces, está en [CREDITS.md](CREDITS.md).
 
-Ver `CREDITS.md`: sonidos CC0 de Freesound (con autor y enlace), y sonidos de eventos y portadas propios, generados por código.
+El código no tiene todavía una licencia de uso publicada.

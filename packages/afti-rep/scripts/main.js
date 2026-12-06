@@ -30,6 +30,7 @@ function registerSettings() {
     choices: { mine: "AFTI.REP.Hud.mine", all: "AFTI.REP.Hud.all", off: "AFTI.REP.Hud.off" }
   });
   reg("hudVolume", { scope: "client", player: true, config: true, type: Number, default: 0.4, range: { min: 0, max: 1, step: 0.05 } });
+  reg("view", { scope: "client", config: false, type: String, default: "party" });      // lo que ve un jugador: del grupo o solo la suya
   reg("playersSee", { scope: "world", config: true, type: Boolean, default: true, onChange: onDataChange });
   game.settings.registerMenu(MODULE_ID, "tiersMenu", {
     name: "AFTI.REP.TiersTitle", label: "AFTI.REP.TiersButton", hint: "AFTI.REP.TiersHint",
@@ -41,7 +42,7 @@ function createApi() {
   return {
     TIER_IDS: R.TIER_IDS,
     /** Reputación efectiva (facción o PNJ; para el grupo o un personaje). */
-    get: (target, actor = null) => R.get(target, actor),
+    get: (target, actor = null, opts = {}) => R.get(target, actor, opts),
     change: R.change, set: R.set,
     tier: v => R.tier(v), tierLabel: R.tierLabel,
     priceModifier: R.priceModifier,
@@ -75,7 +76,7 @@ function handleCommand(message) {
     ui.notifications.warn(L("AFTI.REP.Err.Unknown", { target: cmd.target }));
     return false;
   }
-  R.change(key, cmd.delta, { reason: cmd.reason, actor: cmd.actor }).catch(err => ui.notifications.error(err.message));
+  R.change(key, cmd.delta, { reason: cmd.reason, actor: cmd.actor, party: cmd.party }).catch(err => ui.notifications.error(err.message));
   return false;
 }
 
@@ -90,9 +91,11 @@ Hooks.once("init", () => {
   AFTI.core.register({ id: MODULE_ID, key: "rep", name: "Rep", category: "social", api });
 
   // Acción común: cambiar reputación (B.Interact, W.Auto…). value: 5 | {"delta":5,"reason":"…"}
-  AFTI.core.actions.register("rep", async ({ target, value }) => {
+  AFTI.core.actions.register("rep", async ({ target, value }, context) => {
     const v = typeof value === "object" && value ? value : { delta: Number(value) };
-    return R.change(target, v.delta, { reason: v.reason ?? "", actor: v.actor ?? null });
+    // El cambio es para el grupo de quien lo ha provocado (si lo hay).
+    const who = context?.actor ? await fromUuid(context.actor) : null;
+    return R.change(target, v.delta, { reason: v.reason ?? "", actor: v.actor ?? null, party: AFTI.core.parties.of(who)?.id ?? null });
   }, {
     label: "AFTI.REP.Action", icon: "fa-solid fa-handshake",
     target: { options: () => [
@@ -125,12 +128,13 @@ Hooks.once("ready", () => {
 
   AFTI.core.ui.register({
     id: "rep", module: MODULE_ID, label: "AFTI.REP.Title", icon: "fa-solid fa-handshake", order: 100,
-    refreshOn: ["afti.rep.changed", "afti.core.uiChanged"],
+    refreshOn: ["afti.rep.changed", "afti.core.uiChanged", "afti.core.partiesChanged"],
     render(element) {
       const esc = AFTI.core.utils.escape;
       const b = AFTI.core.utils.button;
       const list = R.factions();
-      element.innerHTML = `${list.length ? `<ul class="afti-list">${list.map(f => {
+      const party = AFTI.core.parties.active();
+      element.innerHTML = `${party ? `<p class="afti-muted"><i class="fa-solid fa-people-group"></i> ${esc(party.name)}</p>` : ""}${list.length ? `<ul class="afti-list">${list.map(f => {
         const v = R.get(`faction:${f.id}`);
         return `<li data-key="faction:${f.id}"><img src="${R.imgOf(`faction:${f.id}`)}"><span class="afti-grow"><strong>${esc(f.name)}</strong><br>${tierBadge(v)} <span class="afti-muted">${v}</span></span>
           ${b({ action: "minus", label: "−5", cls: "small danger" })}${b({ action: "plus", label: "+5", cls: "small ok" })}</li>`;
@@ -144,6 +148,11 @@ Hooks.once("ready", () => {
     }
   });
 });
+
+// Los grupos se crean y se borran en la ventana de un GM: es él quien mueve su reputación.
+Hooks.on("afti.core.partyCreated", (party, { first }) => { if (first) R.moveParty(party, { first }); });
+Hooks.on("afti.core.partyDeleted", (party, { last }) => R.moveParty(party, { last }));
+Hooks.on("afti.core.partiesChanged", onDataChange);
 
 Hooks.on("chatMessage", (log, message) => handleCommand(message));
 

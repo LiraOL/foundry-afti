@@ -1,11 +1,29 @@
 /** GM: todo lo escondido de la escena (criaturas, puertas y mecanismos). Se usa en su ventana y en W.Control. */
 import * as H from "../api.js";
 import * as D from "../doors.js";
+import { triesFields } from "./tries.js";
 
 const { MODULE_ID } = H;
 const { ApplicationV2 } = foundry.applications.api;
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
 const mechanisms = () => (AFTI.core.has("afti-binteract") ? AFTI.binteract.secrets : null);
+const openTries = new Set();        // cosas con el límite de intentos desplegado
+
+/** Botón de intentos (con los gastados) y, desplegado, el límite. */
+function triesButton(doc) {
+  const T = AFTI.core.search.tries, t = T.of(doc), n = T.total(doc);
+  const max = t.on ? t.party || (t.person ? `${t.person}×` : 0) : 0;
+  return `<button type="button" class="afti-btn small ${t.on && (t.person || t.party) ? "active" : ""}" data-do="tries" title="${L("AFTI.BHIDE.Tries.title")}" aria-label="${L("AFTI.BHIDE.Tries.title")}"><i class="fa-solid fa-magnifying-glass"></i>${n || max ? ` ${n}${max ? `/${max}` : ""}` : ""}</button>`;
+}
+function triesPanel(doc) {
+  if (!openTries.has(doc.uuid)) return "";
+  const T = AFTI.core.search.tries;
+  const used = Object.entries(T.used(doc)).map(([id, n]) => `${game.actors.get(id)?.name ?? "?"} ${n}`).join(", ");
+  return `<div class="afti-bhide-triesbox">${triesFields(T.of(doc))}
+    <div class="afti-row"><span class="afti-grow afti-muted">${used ? AFTI.core.utils.escape(L("AFTI.BHIDE.Tries.used", { list: used })) : L("AFTI.BHIDE.Tries.none")}</span>
+    ${used ? btn("resetTries", "fa-solid fa-rotate-left", "AFTI.BHIDE.Tries.reset") : ""}</div></div>`;
+}
+
 const actorNames = ids => (ids ?? []).map(id => game.actors.get(id)?.name).filter(Boolean).join(", ");
 
 function tokenRow(t) {
@@ -16,7 +34,7 @@ function tokenRow(t) {
   return `<li data-kind="token" data-id="${t.id}"><img src="${esc(t.texture.src)}" alt="">
     <span class="afti-grow"><strong>${esc(t.name)}</strong>${note ? `<br><span class="afti-muted">${esc(note)}</span>` : ""}</span>
     <input type="number" data-do="value" value="${st.roll}" title="${L("AFTI.BHIDE.Value")}">
-    ${btn("reroll", "fa-solid fa-dice-d20", "AFTI.BHIDE.Reroll")}${btn("detail", "fa-solid fa-list", "AFTI.BHIDE.Breakdown")}${btn("show", "fa-solid fa-eye", "AFTI.BHIDE.Reveal", "danger")}</li>`;
+    ${btn("reroll", "fa-solid fa-dice-d20", "AFTI.BHIDE.Reroll")}${btn("detail", "fa-solid fa-list", "AFTI.BHIDE.Breakdown")}${triesButton(t)}${btn("show", "fa-solid fa-eye", "AFTI.BHIDE.Reveal", "danger")}${triesPanel(t)}</li>`;
 }
 
 function btn(act, icon, title, cls = "") {
@@ -24,13 +42,13 @@ function btn(act, icon, title, cls = "") {
 }
 
 /** Fila de una puerta o un mecanismo. */
-function objectRow({ kind, id, icon, label, dc, hidden, note }) {
+function objectRow({ doc, kind, id, icon, label, dc, hidden, note }) {
   const esc = AFTI.core.utils.escape;
   return `<li data-kind="${kind}" data-id="${id}"><i class="${icon} afti-bhide-icon"></i>
     <span class="afti-grow"><strong>${esc(label)}</strong><br><span class="afti-muted">${esc(note)}</span></span>
     <input type="number" data-do="value" value="${dc ?? ""}" placeholder="—" min="1" title="${L("AFTI.BHIDE.DoorDC")}">
-    ${btn("locate", "fa-solid fa-location-crosshairs", "AFTI.BHIDE.Locate")}
-    ${hidden ? btn("show", "fa-solid fa-eye", "AFTI.BHIDE.Reveal", "danger") : btn("conceal", "fa-solid fa-eye-slash", "AFTI.BHIDE.ConcealAgain")}</li>`;
+    ${btn("locate", "fa-solid fa-location-crosshairs", "AFTI.BHIDE.Locate")}${hidden ? triesButton(doc) : ""}
+    ${hidden ? btn("show", "fa-solid fa-eye", "AFTI.BHIDE.Reveal", "danger") : btn("conceal", "fa-solid fa-eye-slash", "AFTI.BHIDE.ConcealAgain")}${hidden ? triesPanel(doc) : ""}</li>`;
 }
 
 const titled = (key, rows) => (rows.length ? `<div class="afti-section-title">${L(key)}</div><ul class="afti-list afti-bhide-list">${rows.join("")}</ul>` : "");
@@ -50,11 +68,11 @@ export function renderSecrets(element) {
     </div>
     ${titled("AFTI.BHIDE.Title", tokens.map(tokenRow))}
     ${titled("AFTI.BHIDE.Doors", doors.map(w => objectRow({
-      kind: "door", id: w.id, icon: "fa-solid fa-door-closed", label: AFTI.core.ui.describe(w.uuid), dc: D.dcOf(w), hidden: D.isSecret(w),
+      doc: w, kind: "door", id: w.id, icon: "fa-solid fa-door-closed", label: AFTI.core.ui.describe(w.uuid), dc: D.dcOf(w), hidden: D.isSecret(w),
       note: !D.isSecret(w) ? L("AFTI.BHIDE.IsFound") : D.dcOf(w) ? L("AFTI.BHIDE.IsHidden") : L("AFTI.BHIDE.NoDC")
     })))}
     ${titled("AFTI.BHIDE.Mechanisms", mech.map(m => objectRow({
-      kind: "mechanism", id: m.doc.uuid, icon: m.icon, label: m.label, dc: m.dc, hidden: !m.shown,
+      doc: m.doc, kind: "mechanism", id: m.doc.uuid, icon: m.icon, label: m.label, dc: m.dc, hidden: !m.shown,
       note: m.foundBy.length ? L("AFTI.BHIDE.FoundBy", { names: actorNames(m.foundBy) }) : L("AFTI.BHIDE.IsHidden")
     })))}
     ${tokens.length + doors.length + mech.length ? "" : `<p class="afti-empty">${L("AFTI.BHIDE.NothingHidden")}</p>`}
@@ -75,6 +93,15 @@ export function renderSecrets(element) {
   element.querySelectorAll("li[data-kind]").forEach(li => {
     const { kind, id } = li.dataset;
     const row = (act, fn, type = "click") => li.querySelector(`[data-do=${act}]`)?.addEventListener(type, ev => safe(() => fn(ev)));
+    const doc = kind === "token" ? scene.tokens.get(id) : kind === "door" ? scene.walls.get(id) : mech.find(x => x.doc.uuid === id)?.doc;
+    const T = AFTI.core.search.tries;
+    row("tries", () => { openTries.has(doc.uuid) ? openTries.delete(doc.uuid) : openTries.add(doc.uuid); renderSecrets(element); });
+    row("resetTries", () => T.reset(doc));
+    li.querySelectorAll("[data-try]").forEach(input => input.addEventListener("change", () => safe(() => {
+      if (input.dataset.try !== "limit") return T.set(doc, { [input.dataset.try]: input.value });
+      const now = T.of(doc);
+      return T.set(doc, { on: input.checked, ...(input.checked && !now.person && !now.party ? { person: 1 } : {}) });      // al marcarla, un intento cada uno
+    })));
     if (kind === "token") {
       const t = scene.tokens.get(id);
       row("value", ev => AFTI.bhide.setValue(t, ev.target.value), "change");
@@ -110,7 +137,7 @@ export class SecretsApp extends ApplicationV2 {
   static DEFAULT_OPTIONS = {
     id: "afti-bhide-secrets", classes: ["afti-app"],
     window: { title: "AFTI.BHIDE.Secrets", icon: "fa-solid fa-user-ninja", resizable: true },
-    position: { width: 500, height: "auto" }
+    position: { width: 560, height: "auto" }
   };
   #hooks = [];
 

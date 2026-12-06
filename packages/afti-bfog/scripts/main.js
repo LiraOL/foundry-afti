@@ -179,7 +179,8 @@ function diagnose(scene = canvas.scene) {
   const add = (id, level, data = {}, fix = null) => out.push({ id, level, text: L(`AFTI.BFOG.Diag.${id}`, data), fix });
   if (!scene.tokenVision) add("vision", "danger", {}, () => scene.update({ tokenVision: true }));
   if (fogMode(scene) === FOG().DISABLED) add("exploration", "warn", {}, () => scene.update({ "fog.mode": FOG().INDIVIDUAL }));
-  if (scene.environment?.globalLight?.enabled) add("globalLight", "info", {}, () => scene.update({ "environment.globalLight.enabled": false }));
+  // Con la regla de la noche de W.Light, la luz global es solo la del día.
+  if (scene.environment?.globalLight?.enabled && !AFTI.wlight?.night?.applies(scene)) add("globalLight", "info", {}, () => scene.update({ "environment.globalLight.enabled": false }));
   if (scene === canvas.scene && canvas.ready) {
     const NONE = CONST.WALL_SENSE_TYPES?.NONE ?? 0;
     if (!canvas.walls.placeables.some(w => (w.document.sight ?? NONE) !== NONE)) add("walls", "info");

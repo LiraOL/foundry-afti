@@ -1,5 +1,5 @@
 import * as S from "./api.js";
-import { ShopEditor } from "./apps/shop-editor.js";
+import { renderShopPanel, renderStockLoot } from "./apps/shop-panel.js";
 import { renderShopView } from "./apps/shop-view.js";
 
 const { MODULE_ID } = S;
@@ -27,7 +27,7 @@ function registerTokenUse() {
   const tokenActions = AFTI.core.tokenActions;
   tokenActions.register("shop", {
     label: "AFTI.SHOPY.OpenShop", icon: "fa-solid fa-store", priority: 80, gm: false,
-    test: (token, user) => !!token.actor && !token.actor.testUserPermission(user, "OWNER") && S.isShop(token.actor),
+    test: (token, user) => !!token.actor && !token.actor.testUserPermission(user, "OWNER") && S.isShop(token.actor) && !AFTI.core.utils.isDead(token.actor),
     run: token => {
       if (!S.isOpenNow(token.actor)) return ui.notifications.warn(L("AFTI.SHOPY.ClosedNow", { name: S.getShop(token.actor).name || token.actor.name }));
       return AFTI.talkto.talk(token, { mode: "shop" });
@@ -38,7 +38,7 @@ function registerTokenUse() {
     test: token => {
       if (!game.settings.get(MODULE_ID, "showIcon")) return null;
       const shop = S.getShop(token.actor);
-      if (!shop?.enabled) return null;
+      if (!shop?.enabled || AFTI.core.utils.isDead(token.actor)) return null;
       return { img: shopIcon(shop), alpha: S.isOpenNow(token.actor) ? 1 : 0.45 };
     }
   });
@@ -66,9 +66,14 @@ function createApi() {
       if (users) return AFTI.talkto.start(npc, { users, mode: "shop" });
       return AFTI.talkto.openStartDialog(npc, { mode: "shop" });
     },
-    openEditor: npc => new ShopEditor({ actor: npc }).render({ force: true }),
+    openEditor: npc => AFTI.core.panels.open(npc, "shop"),
     buy: (shop, buyer, cart) => AFTI.core.askGM(`${MODULE_ID}.buy`, { shop: shop.uuid ?? shop, buyer: buyer.uuid ?? buyer, cart }),
-    sell: (shop, seller, itemId, qty) => AFTI.core.askGM(`${MODULE_ID}.sell`, { shop: shop.uuid ?? shop, seller: seller.uuid ?? seller, itemId, qty }),
+    /** Vende a la tienda un objeto (itemId, qty) o varios ([{itemId, qty}]). */
+    sell: (shop, seller, what, qty = 1) => AFTI.core.askGM(`${MODULE_ID}.sell`, {
+      shop: shop.uuid ?? shop, seller: seller.uuid ?? seller, cart: Array.isArray(what) ? what : [{ itemId: what, qty }]
+    }),
+    /** Lo que paga por un objeto de un personaje: {unit} en cobre o {reason}. */
+    offer: S.offer,
     haggle: (shop, actor, total) => AFTI.core.askGM(`${MODULE_ID}.haggle`, { shop: shop.uuid ?? shop, actor: actor.uuid ?? actor, total })
   };
 }
@@ -87,17 +92,18 @@ Hooks.once("init", () => {
     const npc = await fromUuid(target);
     const shop = S.getShop(npc);
     if (!shop) throw new Error(L("AFTI.SHOPY.Err.NoShop"));
-    await npc.setFlag(MODULE_ID, "shop", { ...shop, closed: value === "close" });
-    AFTI.core.broadcast("afti-shopy.changed", { shop: npc.uuid });
+    await S.saveShop(npc, { ...shop, closed: value === "close" });
     return true;
   }, {
     label: "AFTI.SHOPY.Action", icon: "fa-solid fa-store",
-    target: { options: () => game.actors.filter(a => S.getShop(a)).map(a => ({ value: a.uuid, label: a.name })) },
+    target: { options: () => S.keepers().map(a => ({ value: a.uuid, label: a.name })) },
     value: { options: () => ["open", "close"].map(v => ({ value: v, label: game.i18n.localize(`AFTI.CORE.Door.${v}`) })) }
   });
 });
 
 Hooks.once("setup", () => {
+  AFTI.core.panels.register("shop", { label: "AFTI.SHOPY.Tab", icon: "fa-solid fa-store", order: 10, render: renderShopPanel });
+  if (AFTI.core.has("afti-loot")) AFTI.loot.registerSource("shop", { ...S.lootSource, panel: renderStockLoot });
   AFTI.talkto.registerMode("shop", renderShopView);
   AFTI.core.on("afti-shopy.changed", () => {
     const o = AFTI.talkto.overlay;
@@ -107,11 +113,12 @@ Hooks.once("setup", () => {
 
 // El marcador cambia al abrir o cerrar la tienda, al cambiar su icono y con el horario.
 Hooks.on("updateActor", (actor, changes) => {
-  if (foundry.utils.hasProperty(changes, `flags.${MODULE_ID}`)) AFTI.core.tokenActions.refresh();
+  if (foundry.utils.hasProperty(changes, `flags.${MODULE_ID}`) || foundry.utils.hasProperty(changes, "system.attributes.hp")) AFTI.core.tokenActions.refresh();
 });
 Hooks.on("updateToken", (doc, changes) => {
   if ("delta" in changes || "actorId" in changes) AFTI.core.tokenActions.refresh();
 });
+for (const h of ["createActiveEffect", "deleteActiveEffect"]) Hooks.on(h, () => AFTI.core.tokenActions.refresh());      // estado «muerto»
 Hooks.on("afti.wclock.hour", () => AFTI.core.tokenActions.refresh());
 
 Hooks.on("afti.wclock.day", () => S.autoRestock());
@@ -146,12 +153,13 @@ Hooks.on("renderTokenHUD", (hud, html) => {
 });
 
 Hooks.once("ready", () => {
+  S.mergeCopies().catch(err => console.error("AFTI | Shopy: copias de tiendas", err));
   registerTokenUse();
   AFTI.core.ui.register({
     id: "shopy", module: MODULE_ID, label: "AFTI.SHOPY.Title", icon: "fa-solid fa-store", order: 70,
     refreshOn: ["afti.shopy.purchase", "afti.shopy.sale", "afti.talkto.changed", "afti.wclock.hour"],
     render(element) {
-      const shops = game.actors.filter(a => S.isShop(a));
+      const shops = S.keepers([canvas.scene]).filter(a => S.isShop(a));
       if (!shops.length) { element.innerHTML = `<p class="afti-empty">${L("AFTI.SHOPY.NoShops")}</p>`; return; }
       element.innerHTML = `<ul class="afti-list">${shops.map(a => {
         const shop = S.getShop(a);

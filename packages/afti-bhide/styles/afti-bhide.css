@@ -7,3 +7,8 @@
 .afti-bhide-method { display: flex; align-items: flex-start; gap: 0.5rem; padding: 0.4rem 0.5rem; border-radius: 8px; background: var(--afti-bg-2); cursor: pointer; }
 .afti-bhide-method > span { flex: 1; }
 .afti-bhide-method:has(:checked) { outline: 1px solid var(--afti-accent); }
+.afti-bhide-list > li { flex-wrap: wrap; }
+.afti-bhide-list > li > .afti-grow { flex-basis: 8rem; }
+.afti-bhide-triesbox { flex: 1 0 100%; border-top: 1px solid var(--afti-border); padding-top: 0.35rem; }
+.afti-bhide-tries { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 1rem; padding: 0.3rem 0; }
+.afti-bhide-tries input[type="number"] { width: 4rem; flex: 0 0 4rem; min-height: 36px; text-align: center; }

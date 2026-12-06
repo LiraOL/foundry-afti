@@ -25,7 +25,7 @@
   "AFTI.REP.Details": "Detalles",
   "AFTI.REP.NoLog": "Sin cambios todavía.",
   "AFTI.REP.ApplyTo": "Aplicar a:",
-  "AFTI.REP.Party": "Grupo",
+  "AFTI.REP.Party": "Todo el grupo",
   "AFTI.REP.EachMember": "Cada miembro del grupo",
   "AFTI.REP.ReasonHint": "Motivo (opcional), p. ej. «Pagó la deuda»",
   "AFTI.REP.ViewingAs": "Tu reputación como {name}",
@@ -48,7 +48,7 @@
   "AFTI.REP.PriceMult": "Precio ×",
   "AFTI.REP.NoSell": "no vende",
   "AFTI.REP.Defaults": "Valores por defecto",
-  "AFTI.REP.CommandHelp": "Uso: /rep <facción o PNJ> +5 motivo (@Personaje opcional)",
+  "AFTI.REP.CommandHelp": "Uso: /rep <facción o PNJ> +5 motivo (@Personaje o @Grupo, opcional)",
   "AFTI.REP.Msg.changed": "Reputación con {target}: {delta} → {value} {tier}",
   "AFTI.REP.Msg.tierChanged": "Ahora: {tier}",
   "AFTI.REP.Err.GMOnly": "Solo el GM puede cambiar la reputación.",
@@ -65,5 +65,9 @@
   "AFTI.REP.Settings.hud.name": "Aviso animado de reputación",
   "AFTI.REP.Settings.hud.hint": "Al subir o bajar la reputación aparece el cambio durante un segundo y luego la barra y el nivel se mueven.",
   "AFTI.REP.Settings.hudVolume.name": "Volumen del sonido de reputación",
-  "AFTI.REP.Settings.hudVolume.hint": "Acorde suave del aviso (0 = sin sonido). También depende del volumen de interfaz de Foundry."
+  "AFTI.REP.Settings.hudVolume.hint": "Acorde suave del aviso (0 = sin sonido). También depende del volumen de interfaz de Foundry.",
+  "AFTI.REP.OfParty": "La del grupo",
+  "AFTI.REP.OnlyMine": "Solo la mía ({name})",
+  "AFTI.REP.Total": "Para ti cuenta la suma: {n} ({tier})",
+  "AFTI.REP.Err.NoParty": "{name} no está en ningún grupo."
 }
