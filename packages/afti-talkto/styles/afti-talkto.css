@@ -15,23 +15,37 @@
   background-size: cover; background-position: center;
 }
 .afti-talkto-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0) 45%); }
-.afti-talkto-side { position: absolute; bottom: 0; width: 44%; height: 92%; display: flex; align-items: flex-end; }
+/* Retratos: todos con el mismo marco 3:4, sea cual sea la imagen. --n = personas en el lado con más gente. */
+.afti-talkto-stage { --w: min(56vh, calc(42vw / (1 + (var(--n, 1) - 1) * 0.45))); }
+.afti-talkto-side { position: absolute; bottom: min(14vh, calc((var(--n, 1) - 1) * 3.5vh)); width: 44%; display: flex; align-items: flex-end; }
 .afti-talkto-side.left { left: 0; justify-content: flex-start; padding-left: 2%; }
 .afti-talkto-side.right { right: 0; justify-content: flex-end; padding-right: 2%; }
 .afti-talkto-sprite {
-  position: relative; height: 100%; flex: 0 1 auto; display: flex; align-items: flex-end;
-  transition: filter 0.35s ease, transform 0.35s ease, opacity 0.35s ease;
-  margin-right: calc(var(--i) * -12%);
+  position: relative; z-index: 1; flex: 0 0 var(--w); width: var(--w); height: calc(var(--w) * 4 / 3);
+  transform-origin: bottom center; filter: drop-shadow(0 0 14px rgba(0, 0, 0, 0.8));
+  transition: filter 0.3s ease, transform 0.3s ease;
 }
-.afti-talkto-side.right .afti-talkto-sprite { margin-right: 0; margin-left: calc(var(--i) * -12%); }
-.afti-talkto-sprite img {
-  max-height: 100%; max-width: 38vw; object-fit: contain; object-position: bottom; border: none;
-  filter: drop-shadow(0 0 18px rgba(0, 0, 0, 0.8)); transform-origin: bottom center;
+.afti-talkto-sprite + .afti-talkto-sprite { margin-left: calc(var(--w) * -0.55); }
+.afti-talkto-frame {
+  position: absolute; inset: 0; overflow: hidden; border-radius: 12px 12px 0 0;
+  -webkit-mask-image: linear-gradient(to top, transparent 0, #000 14%); mask-image: linear-gradient(to top, transparent 0, #000 14%);
 }
-.afti-talkto-sprite.dimmed { filter: brightness(var(--afti-dim)) saturate(0.7); }
-.afti-talkto-sprite.speaking { filter: brightness(1.12) drop-shadow(0 0 22px rgba(255, 210, 122, 0.55)); z-index: 2; }
-.afti-talkto-side.left .afti-talkto-sprite.speaking { transform: translateX(4%) scale(1.03); }
-.afti-talkto-side.right .afti-talkto-sprite.speaking { transform: translateX(-4%) scale(1.03); }
+.afti-talkto-frame img {
+  display: block; width: 100%; height: 100%; max-width: none; max-height: none; border: none; border-radius: 0;
+  object-fit: cover; object-position: top center; transform-origin: 50% 20%;
+}
+.afti-talkto-stage.fit-contain .afti-talkto-frame img { object-fit: contain; object-position: bottom center; transform-origin: bottom center; }
+/* Quien habla: delante de todos, más grande y con brillo. */
+.afti-talkto-sprite.dimmed { filter: brightness(var(--afti-dim)) saturate(0.7) drop-shadow(0 0 14px rgba(0, 0, 0, 0.8)); }
+.afti-talkto-sprite.speaking { z-index: 2; filter: brightness(1.08) drop-shadow(0 0 16px rgba(255, 210, 122, 0.75)); }
+.afti-talkto-side.left .afti-talkto-sprite.speaking { transform: translateX(5%) scale(1.14); }
+.afti-talkto-side.right .afti-talkto-sprite.speaking { transform: translateX(-5%) scale(1.14); }
+.afti-talkto-sprite.speaking.enter { animation: afti-talkto-front 0.3s ease; }
+@keyframes afti-talkto-front { from { transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .afti-talkto-sprite { transition: none; }
+  .afti-talkto-sprite.speaking.enter { animation: none; }
+}
 .afti-talkto-topbar { position: absolute; top: 10px; right: 320px; display: flex; gap: 0.35rem; z-index: 5; }
 .afti-talkto-topbar .afti-btn { background: rgba(20, 16, 24, 0.85); color: #eee; }
 .afti-talkto-box {
@@ -80,3 +94,17 @@
 .chat-message.afti-vol-whisper .message-content { font-style: italic; }
 .chat-message.afti-vol-shout .message-content { font-weight: 700; }
 .chat-message .afti-vol-icon { font-size: 0.8em; opacity: 0.7; margin-left: 0.25rem; }
+/* Imagen de TalkTo en la ficha */
+.application .portrait > button.afti-talkto-portrait-btn {
+  position: absolute; right: 10px; bottom: 12px; z-index: 2; width: 32px; height: 32px; min-height: 0; padding: 0; margin: 0;
+  display: grid; place-content: center; border-radius: 50%; border: 1px solid #d9a441; cursor: pointer;
+  background: rgba(20, 16, 24, 0.85); color: #d9a441; font-size: 0.9rem; line-height: 1;
+}
+.application .portrait > button.afti-talkto-portrait-btn:hover { background: #d9a441; color: #1b1408; }
+.application .portrait > button.afti-talkto-portrait-btn i { margin: 0; }
+.afti-talkto-portrait-dlg { display: flex; gap: 0.8rem; align-items: flex-start; }
+.afti-talkto-portrait-dlg > img {
+  flex: 0 0 135px; width: 135px; height: 180px; object-fit: cover; object-position: top center;
+  border: 1px solid #d9a441; border-radius: 8px; background: rgba(0, 0, 0, 0.3);
+}
+.afti-talkto-portrait-dlg > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.4rem; }

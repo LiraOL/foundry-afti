@@ -29,8 +29,8 @@ Después, en el mundo: *Gestionar módulos* → activa el Núcleo y los que quie
 | W.Weather | `afti-wweather` | — (mejor con W.Clock) | Clima visual y sonoro, con zonas de interior. |
 | W.Sound | `afti-wsound` | — | Música y ambiente por escena, zona, hora, clima y combate. |
 | B.Fog | `afti-bfog` | — | Niebla de guerra con memoria y diagnóstico de la escena. |
-| B.Hide | `afti-bhide` | D&D 5e | Esconderse con Sigilo contra la percepción pasiva. |
-| B.Interact | `afti-binteract` | D&D 5e | Objetos interactivos: examinar, contenedores, palancas, trampas. |
+| B.Hide | `afti-bhide` | D&D 5e | Criaturas, puertas y mecanismos escondidos, y tiradas de Percepción para descubrirlos. |
+| B.Interact | `afti-binteract` | D&D 5e | Eventos (placas, trampas, zonas, puertas) y objetos interactivos (examinar, contenedores, palancas). |
 | Loot | `afti-loot` | Wallet, D&D 5e | Botín de cofres y enemigos con reparto justo. |
 | Rep | `afti-rep` | — | Reputación con facciones y PNJ (precios y reacciones). |
 | W.Auto | `afti-wauto` | W.Clock | Rutinas de PNJ y eventos de escena según la hora. |
@@ -48,7 +48,8 @@ La tabla exacta de dependencias está en `tools/modules_meta.py`.
 | Tecla | Acción |
 |---|---|
 | `T` | Hablar con el PNJ seleccionado o apuntado |
-| `Mayús+H` | Esconderse (B.Hide) |
+| `Mayús+H` | Esconderse (B.Hide); como GM, esconder los tokens seleccionados |
+| `Mayús+F` | Buscar: tira Percepción y descubre lo escondido cerca (B.Hide) |
 | `Mayús+E` | Interactuar con el objeto cercano (B.Interact) |
 | `Mayús+L` | Botín cercano (Loot) |
 | `Mayús+R` | Panel de reputación (Rep) |
@@ -57,17 +58,29 @@ La tabla exacta de dependencias está en `tools/modules_meta.py`.
 
 **Comandos de chat:** `/earn 5g @Thorin motivo` (GM), `/pay 1g2p @Lyra motivo`, `/wallet`, `/rep <facción o PNJ> +5 motivo @Personaje` (GM), `/gm texto` (avisa al GM; el GM abre la lista de llamadas).
 
-**TalkTo.** El GM puede añadir más PNJ a una conversación (botón **+** en la barra o en el HUD del token) y quitarlos con la **x**. Los botones de volumen deciden quién lee cada frase: *susurrar* solo los de la conversación, *hablar* también quien esté cerca (8 casillas), *gritar* hasta 30 casillas (ambas distancias se ajustan). Al elegir en «Hablar como» quién habla, el chat del GM pasa a ese personaje. Cuando un jugador empieza una conversación, el GM recibe un aviso con sonido y la ventana de conversación.
+**TalkTo, imagen.** Cada personaje puede llevar una imagen propia para las conversaciones, distinta del retrato y del token: botón con el icono de diálogo sobre el retrato de la ficha, o *Imagen de TalkTo* en el menú de la cabecera. La cambian el GM y el dueño del personaje. Para elegirla con el explorador de archivos, el jugador necesita el permiso de Foundry para explorar archivos; sin él, escribe la ruta. Todos los retratos se ven del mismo tamaño y quien habla sale al frente.
+
+**TalkTo, conversación.** El GM puede añadir más PNJ a una conversación (botón **+** en la barra o en el HUD del token) y quitarlos con la **x**. Los botones de volumen deciden quién lee cada frase: *susurrar* solo los de la conversación, *hablar* también quien esté cerca (8 casillas), *gritar* hasta 30 casillas (ambas distancias se ajustan). Al elegir en «Hablar como» quién habla, el chat del GM pasa a ese personaje. Cuando un jugador empieza una conversación, el GM recibe un aviso con sonido y la ventana de conversación.
 
 **W.Clock.** El reloj se arrastra por el asa ⋮⋮ y se pliega con **–**. Cada jugador elige en sus ajustes: siempre visible, solo al cambiar la hora, u oculto. El GM tiene ▶ para el tiempo real (con velocidad ×1 a ×60 en el panel grande) y puede hacer que se pare con la partida en pausa o en combate.
 
-**W.Weather.** En el panel del clima (GM): **Dibujar zona de interior** y luego un rectángulo sobre la casa o la cueva. Dentro, el clima no se ve y se oye la versión de interior; también se puede marcar una región existente o toda la escena como interior. Los sonidos de cada clima (exterior e interior) se eligen en **Sonidos**.
+**W.Weather.** En el panel del clima (GM): **Dibujar zona de interior** y luego un rectángulo sobre la casa o la cueva. Dentro, el clima no se ve y se oye la versión de interior; también se puede marcar toda la escena como interior. Debajo sale la lista de zonas: cada una se activa o desactiva, se renombra, se busca en el mapa y se borra por separado. **Separar** divide una zona hecha de varias partes, y *Otras regiones* permite marcar como interior una región que ya existía. Los sonidos de cada clima (exterior e interior) se eligen en **Sonidos**.
 
 **B.Fog.** En *Configurar escena* aparece el modo de exploración y un diagnóstico con arreglos de un clic (visión del token, alcance, luz global, muros…). **Ver como el grupo** en W.Control enseña al GM lo que ven los jugadores.
 
-**B.Hide.** El GM ve los tokens escondidos semitransparentes y recibe en privado quién los ve y quién no (percepción pasiva contra la tirada).
+**B.Hide, esconder (GM).** Selecciona uno o varios tokens y pulsa `Mayús+H` o el botón del ninja en su HUD. Se puede tirar Sigilo por cada uno, usar su Sigilo pasivo o poner un valor fijo. El GM los ve semitransparentes, con su valor encima, y recibe en privado quién los ve y quién no.
 
-**Wallet.** Al cambiar las monedas aparece la diferencia un segundo y después el total cuenta hacia arriba o abajo, con un sonido suave. Cada jugador elige si lo ve y su volumen.
+**B.Hide, escondidos y secretos (GM).** Botón del ninja en los controles de tokens, o la sección *Escondidos* de W.Control. Desde ahí se esconden también puertas y mecanismos, se cambia la CD, se vuelve a tirar, se ve quién los ha descubierto y se revelan. Una puerta escondida es una pared para los jugadores hasta que alguien la encuentra; entonces la ven todos.
+
+**B.Hide, buscar (jugadores).** Cualquier tirada de Percepción descubre lo que esté a 6 casillas o menos, a la vista y con una CD igual o menor (Investigación sirve para puertas y mecanismos). La percepción pasiva también descubre puertas y mecanismos al acercarse. En los ajustes se cambia la distancia y si lo descubre solo quien busca o todo el grupo.
+
+**B.Interact, eventos (GM).** Botón ⚡ en los controles de tokens, o la sección *Eventos y objetos* de W.Control. Elige placa de presión, trampa, zona, puerta u objeto, márcalo en el mapa y añade las acciones que quieras, en orden. Con los botones de cada fila se enciende o se apaga, se prueba, se ve en el mapa, se reinicia y se borra. Ejemplos:
+
+- *Campanilla al abrir una puerta:* **Puerta**, clic en la puerta y **Guardar** (la campanilla ya viene puesta).
+- *Placa que abre una reja mientras la pisan:* **Placa de presión**; al pisarla, *Puerta → Abrir*; al salir de ella, *Puerta → Cerrar*. Con varios encima, no se cierra hasta que sale el último.
+- *Puerta con alarma:* en la puerta, *Al intentar abrirla cerrada con llave* → *Reproducir un sonido → Alarma*.
+
+**Wallet y Rep.** Al cambiar las monedas o la reputación aparece la diferencia un segundo y después el total cuenta hacia arriba o abajo, con un sonido suave. En la reputación se mueven también la barra y el nivel. Cada jugador elige si los ve y su volumen.
 
 ## Ajustes
 
@@ -80,6 +93,7 @@ python tools/build.py manifests   # module.json de cada paquete y catalog.json
 python tools/build.py zip         # dist/<id>.zip y dist/<id>.json
 python tools/build.py install     # copia a Data/modules de Foundry
 python tools/covers.py            # portadas de la galería
+python tools/effects.py           # sonidos de los eventos (campanilla, alarma…)
 sh tools/check.sh                 # sintaxis de los .js y validez de los .json (NODE=ruta a node)
 ```
 
@@ -96,4 +110,4 @@ Repositorio: `github.com/LiraOL/foundry-afti` (`GITHUB_USER` en `tools/modules_m
 
 ## Créditos
 
-Ver `CREDITS.md`: sonidos CC0 de Freesound (con autor y enlace) y portadas propias generadas por código.
+Ver `CREDITS.md`: sonidos CC0 de Freesound (con autor y enlace), y sonidos de eventos y portadas propios, generados por código.

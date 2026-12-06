@@ -44,31 +44,124 @@ export function sceneIndoor(scene) {
   return !!(scene?.getFlag(MODULE_ID, "indoor") || scene?.getFlag("afti-wlight", "indoor"));
 }
 
+const suppressors = region => region.behaviors.filter(b => b.type === "suppressWeather");
+
+/** ¿Esa región es un interior ahora mismo? (tiene «Suprimir clima» activo) */
+export const isIndoorRegion = region => suppressors(region).some(b => !b.disabled);
+
 /** Regiones de interior de la escena: las que tienen «Suprimir clima» activo. */
 export function indoorRegions(scene = canvas.scene) {
-  return (scene?.regions ?? []).filter(r => r.behaviors.some(b => b.type === "suppressWeather" && !b.disabled));
+  return (scene?.regions ?? []).filter(isIndoorRegion);
 }
 
-/** Convierte una región en interior (añade «Suprimir clima» si no lo tiene). */
-export async function makeIndoor(region) {
-  if (!region || region.behaviors.some(b => b.type === "suppressWeather")) return region;
+/**
+ * Regiones de la escena para el panel del GM.
+ * - zones: las que son o han sido interior; own = solo sirven para eso (se pueden borrar sin perder nada más).
+ * - others: el resto (trampas, sonidos…), que también se pueden marcar como interior.
+ */
+export function regionList(scene = canvas.scene) {
+  const zones = [], others = [];
+  for (const region of scene?.regions ?? []) {
+    const n = suppressors(region).length;
+    const row = {
+      region, on: isIndoorRegion(region), own: n > 0 && n === region.behaviors.size,
+      parts: region.shapes.filter(s => !s.hole).length
+    };
+    if (n) zones.push(row);
+    else if (!region.behaviors.some(b => b.type.startsWith("afti-binteract."))) others.push(row);      // placas y trampas: no pintan nada aquí
+  }
+  return { zones, others };
+}
+
+/** Nombre libre para una zona nueva: «Interior 1», «Interior 2»… */
+function zoneName(scene) {
+  const base = game.i18n.localize("AFTI.WWEATHER.IndoorZone");
+  const used = new Set(scene.regions.map(r => r.name));
+  let i = 1;
+  while (used.has(`${base} ${i}`)) i++;
+  return `${base} ${i}`;
+}
+
+/** Marca o desmarca una región como interior. Al desmarcarla solo se desactiva «Suprimir clima»: la región no se borra. */
+export async function setIndoor(region, on = true) {
+  if (!region) return region;
+  const list = suppressors(region);
+  if (!on) {
+    const updates = list.filter(b => !b.disabled).map(b => ({ _id: b.id, disabled: true }));
+    if (updates.length) await region.updateEmbeddedDocuments("RegionBehavior", updates);
+    return region;
+  }
+  if (isIndoorRegion(region)) return region;
+  if (list.length) {
+    await region.updateEmbeddedDocuments("RegionBehavior", [{ _id: list[0].id, disabled: false }]);
+    return region;
+  }
   await region.createEmbeddedDocuments("RegionBehavior", [{ type: "suppressWeather", name: game.i18n.localize("AFTI.WWEATHER.IndoorZone") }]);
-  if (!region.name || /^(Region|Región)/i.test(region.name)) await region.update({ name: game.i18n.localize("AFTI.WWEATHER.IndoorZone"), color: "#d9a441" });
+  if (!region.name || /^(Region|Región)/i.test(region.name)) await region.update({ name: zoneName(region.parent), color: "#d9a441" });
   return region;
 }
 
+/** Convierte una región en interior. */
+export const makeIndoor = region => setIndoor(region, true);
+
+/** Selecciona una región en el mapa (capa de regiones, herramienta de selección) y centra la vista en ella. */
+export async function selectRegion(region, { pan = true } = {}) {
+  if (!canvas.ready || region?.parent !== canvas.scene) return;
+  cancelDraw();
+  await ui.controls.activate({ control: "regions", tool: "select" });
+  const object = region.object;
+  if (!object) return;
+  object.control({ releaseOthers: true });
+  if (pan) AFTI.core.ui.mapFocus(true);
+  if (pan) await canvas.animatePan({ x: object.center.x, y: object.center.y, duration: 400 });
+}
+
+/**
+ * Separa una región con varias partes en una región por parte, con los mismos comportamientos.
+ * La original se queda con la primera parte (así no se rompe nada que apunte a ella).
+ */
+export async function splitRegion(region) {
+  const src = region.toObject();
+  const solid = src.shapes.filter(s => !s.hole);
+  if (solid.length < 2) return [region];
+  cancelDraw();
+  const only = part => foundry.utils.deepClone(src.shapes.filter(s => s === part || s.hole));
+  const { _id, _shapeConstraints, shapes, behaviors, ...base } = src;
+  const data = solid.slice(1).map((part, i) => ({
+    ...foundry.utils.deepClone(base), name: `${src.name} (${i + 2})`, shapes: only(part),
+    behaviors: behaviors.map(({ _id: id, ...b }) => foundry.utils.deepClone(b))
+  }));
+  const made = await region.parent.createEmbeddedDocuments("Region", data);
+  if (made.length !== data.length) return [region, ...made];   // algo lo impidió: la original no se toca
+  await region.update({ shapes: only(solid[0]) });
+  return [region, ...made];
+}
+
 let pendingDraw = null;
-/** GM: activa la herramienta de regiones; la próxima región que dibuje será un interior. */
-export function drawIndoor() {
+/** Olvida el «dibujar interior» pendiente. */
+export function cancelDraw() {
+  if (pendingDraw === null) return;
+  Hooks.off("createRegion", pendingDraw);
+  pendingDraw = null;
+  AFTI.core.ui.mapFocus(false);
+}
+
+/** GM: activa la herramienta de regiones; la próxima región que dibuje será un interior nuevo e independiente. */
+export async function drawIndoor() {
   if (!game.user.isGM || !canvas.ready) return;
-  if (pendingDraw) Hooks.off("createRegion", pendingDraw);
-  pendingDraw = Hooks.on("createRegion", (region, options, userId) => {
+  cancelDraw();
+  AFTI.core.ui.mapFocus(true);
+  await ui.controls.activate({ control: "regions", tool: "rectangle" });
+  // Con una región seleccionada (o su ventana abierta), Foundry añade el dibujo a esa región en vez de crear otra.
+  canvas.regions.releaseAll();
+  for (const r of canvas.regions.placeables) if (r.sheet.rendered) await r.sheet.close();
+  pendingDraw = Hooks.on("createRegion", async (region, options, userId) => {
     if (userId !== game.user.id) return;
-    Hooks.off("createRegion", pendingDraw);
-    pendingDraw = null;
-    makeIndoor(region).then(() => ui.notifications.info(game.i18n.localize("AFTI.WWEATHER.IndoorCreated")));
+    cancelDraw();
+    await setIndoor(region, true);
+    await selectRegion(region, { pan: false });     // deja la herramienta de selección: ya se puede pinchar cualquier zona
+    ui.notifications.info(game.i18n.localize("AFTI.WWEATHER.IndoorCreated"));
   });
-  ui.controls.activate({ control: "regions", tool: "rectangle" });
   ui.notifications.info(game.i18n.localize("AFTI.WWEATHER.DrawIndoorHint"));
 }
 

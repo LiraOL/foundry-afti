@@ -22,6 +22,11 @@ export class TalkOverlay extends HandlebarsApplicationMixin(ApplicationV2) {
   collapsed = false;
   #animated = null;     // última línea animada (time)
   #speakTimer = null;
+  #speakSent = 0;
+  #speakWho = null;     // a quién pertenece la última señal (el GM cambia de personaje)
+  #hold = null;         // «Hablo yo» pulsado: repite la señal hasta soltarlo
+  #front = null;        // quién estaba delante en el último dibujado
+  #draft = "";          // texto a medio escribir (se conserva al redibujar)
 
   get api() { return AFTI.talkto; }
 
@@ -32,16 +37,16 @@ export class TalkOverlay extends HandlebarsApplicationMixin(ApplicationV2) {
     const npcData = this.api.talkData(npc);
     const myActor = this.api.myActor(s);
     const dim = game.settings.get(MODULE_ID, "dimOthers");
+    const front = this.api.currentSpeaker(s);      // uno solo: el que se ve delante de todos
     const sprite = (uuid, side, poseId, isNpc) => {
       const actor = fromUuidSync(uuid);
       if (!actor) return null;
       const d = this.api.talkData(actor);
       const pose = this.api.poseOf(actor, poseId);
-      const flip = (side === "left") === !!pose.mirror ? "" : "";
       return {
         uuid, side, isNpc, name: d.displayName, img: pose.img,
-        transform: `translate(${pose.offsetX || 0}px, ${pose.offsetY || 0}px) scale(${pose.scale || 1})${pose.mirror ? " scaleX(-1)" : ""}${flip}`,
-        speaking: s.speaker === uuid || this.api.isSpeaking(uuid),
+        transform: `translate(${pose.offsetX || 0}px, ${pose.offsetY || 0}px) scale(${pose.scale || 1})${pose.mirror ? " scaleX(-1)" : ""}`,
+        speaking: uuid === front,
         mine: uuid === myActor
       };
     };
@@ -59,15 +64,13 @@ export class TalkOverlay extends HandlebarsApplicationMixin(ApplicationV2) {
 
     const names = Object.fromEntries([...left, ...right].map(x => [x.uuid, x.name]));
     // Cada uno solo ve las líneas que oyó (susurros y distancia).
-    const me = game.user.id;
-    const heard = (s.log ?? []).filter(l => game.user.isGM || !l.heard || l.heard.includes(me));
-    const log = heard.slice(-6).map((l, i, arr) => ({
+    const log = this.api.heardLog(s).slice(-6).map((l, i, arr) => ({
       ...l, name: names[l.actor] ?? fromUuidSync(l.actor)?.name ?? "?", last: i === arr.length - 1,
       volIcon: l.volume && l.volume !== "normal" ? this.api.VOLUME_ICONS[l.volume] : null,
       volLabel: l.volume && l.volume !== "normal" ? L(`AFTI.TALKTO.Volume.${l.volume}`) : ""
     }));
     const last = log.at(-1);
-    const speakerUuid = s.speaker ?? [...left, ...right].find(x => x.speaking)?.uuid ?? last?.actor;
+    const speakerUuid = front ?? last?.actor;
 
     const mine = myActor ? fromUuidSync(myActor) : null;
     const myPoses = mine ? this.api.talkData(mine).poses.map(p => ({ ...p, active: p.id === this.#currentPose(s, myActor) })) : [];
@@ -80,14 +83,17 @@ export class TalkOverlay extends HandlebarsApplicationMixin(ApplicationV2) {
     const vol = this.api.getVolume();
 
     return {
-      s, npcData, left, right, log, dim, collapsed: this.collapsed,
+      s, npcData, left, right, log, dim, front, collapsed: this.collapsed,
+      // Todos los retratos miden lo mismo: el tamaño depende del lado con más gente.
+      count: Math.max(1, left.length, right.length),
+      fit: game.settings.get(MODULE_ID, "portraitFit"),
       title: npcList.map(u => this.api.talkData(fromUuidSync(u)).displayName).join(", "),
       background: npcData.background,
       speakerName: names[speakerUuid] ?? "",
       isGM: game.user.isGM, myActor, myPoses,
-      showSpeakBtn: trigger !== "typing" && !!myActor,
+      showSpeakBtn: trigger !== "typing" && !!myActor, holding: !!this.#hold,
       people: [...left, ...right].map(x => ({
-        uuid: x.uuid, name: x.name, active: s.speaker === x.uuid, selected: (voice ?? focusNpc) === x.uuid,
+        uuid: x.uuid, name: x.name, active: front === x.uuid, selected: (voice ?? focusNpc) === x.uuid,
         removable: x.isNpc && npcList.length > 1
       })),
       showVolume: game.user.isGM || !!myActor,
@@ -133,16 +139,31 @@ export class TalkOverlay extends HandlebarsApplicationMixin(ApplicationV2) {
     el.querySelector("[name=sayAs]")?.addEventListener("change", ev => this.api.setVoice(ev.target.value, { notify: false }));
     this.syncVolume();
 
+    // Quien pasa a tener la palabra sale al frente con una animación corta.
+    if (context.front && context.front !== this.#front) el.querySelector(".afti-talkto-sprite.speaking")?.classList.add("enter");
+    this.#front = context.front;
+
     // Entrada de texto: Enter envía; escribir activa «está hablando».
     const input = el.querySelector("[name=say]");
     if (input) {
+      input.value = this.#draft;
+      if (document.activeElement === input) input.setSelectionRange(input.value.length, input.value.length);
+      input.addEventListener("input", () => { this.#draft = input.value; });
       input.addEventListener("keydown", ev => {
         if (ev.key === "Enter") { ev.preventDefault(); this.#send(input); return; }
         const trig = game.settings.get(MODULE_ID, "speakTrigger");
-        if (trig === "button" || !context.myActor) return;
-        if (!this.#speakTimer) this.api.speak(context.myActor, true);
+        // El GM habla como el personaje elegido en «Hablar como» (puede cambiarlo sin que se redibuje).
+        const who = game.user.isGM ? el.querySelector("[name=sayAs]")?.value : context.myActor;
+        if (!who || trig === "button") return;
+        // La señal caduca a los 6 s: se repite mientras siga escribiendo.
+        if (!this.#speakTimer || who !== this.#speakWho || Date.now() - this.#speakSent > 3000) {
+          if (this.#speakTimer && who !== this.#speakWho) this.api.speak(this.#speakWho, false);
+          this.api.speak(who, true);
+          this.#speakSent = Date.now();
+          this.#speakWho = who;
+        }
         clearTimeout(this.#speakTimer);
-        this.#speakTimer = setTimeout(() => { this.api.speak(context.myActor, false); this.#speakTimer = null; }, 2500);
+        this.#speakTimer = setTimeout(() => { this.api.speak(who, false); this.#speakTimer = null; }, 2500);
       });
     }
 
@@ -189,7 +210,7 @@ export class TalkOverlay extends HandlebarsApplicationMixin(ApplicationV2) {
     const s = this.api.state();
     const uuid = game.user.isGM ? (this.element.querySelector("[name=sayAs]")?.value || s.npcs?.[0]?.actor) : this.api.myActor(s);
     if (!uuid) return;
-    input.value = "";
+    input.value = this.#draft = "";
     const actor = fromUuidSync(uuid);
     // El mensaje va al chat como diálogo del personaje; el GM activo lo pasa a la caja.
     // El volumen (susurro, normal, grito) y los destinatarios los pone TalkTo al crear el mensaje.
@@ -198,21 +219,24 @@ export class TalkOverlay extends HandlebarsApplicationMixin(ApplicationV2) {
       speaker: ChatMessage.getSpeaker({ actor, alias: this.api.talkData(actor).displayName }),
       style: CONST.CHAT_MESSAGE_STYLES.IC
     }, { chatBubble: true });
-    if (this.#speakTimer) { clearTimeout(this.#speakTimer); this.#speakTimer = null; this.api.speak(uuid, false); }
+    // Se apaga un poco después, cuando la línea ya está en la caja (así el retrato no parpadea).
+    if (this.#speakTimer) {
+      clearTimeout(this.#speakTimer);
+      this.#speakTimer = setTimeout(() => { this.api.speak(uuid, false); this.#speakTimer = null; }, 700);
+    }
   }
 
   /** Actualiza iluminación sin redibujar. */
   refreshSpeaking() {
     if (!this.rendered) return;
-    const s = this.api.state();
+    const front = this.#front = this.api.currentSpeaker();
     const sprites = [...this.element.querySelectorAll(".afti-talkto-sprite")];
-    const on = uuid => s.speaker === uuid || this.api.isSpeaking(uuid);
-    const any = sprites.some(sp => on(sp.dataset.actor));
     for (const sp of sprites) {
-      sp.classList.toggle("speaking", on(sp.dataset.actor));
-      sp.classList.toggle("dimmed", any && !on(sp.dataset.actor));
+      sp.classList.remove("enter");
+      sp.classList.toggle("speaking", sp.dataset.actor === front);
+      sp.classList.toggle("dimmed", !!front && sp.dataset.actor !== front);
     }
-    const speaker = sprites.find(sp => on(sp.dataset.actor));
+    const speaker = sprites.find(sp => sp.dataset.actor === front);
     const nameEl = this.element.querySelector(".afti-talkto-name");
     if (nameEl && speaker) nameEl.textContent = speaker.dataset.name;
   }
@@ -221,9 +245,19 @@ export class TalkOverlay extends HandlebarsApplicationMixin(ApplicationV2) {
   static #onSpeakBtn(event, target) {
     const me = this.api.myActor();
     if (!me) return;
-    const on = !this.api.isSpeaking(me);
+    const on = !this.#hold;
+    this.#release();
     this.api.speak(me, on);
+    if (on) this.#hold = setInterval(() => this.api.speak(me, true), 3000);
     target.classList.toggle("active", on);
+  }
+  #release() { clearInterval(this.#hold); this.#hold = null; }
+
+  _onClose(options) {
+    this.#release();
+    this.#draft = "";
+    this.#front = null;
+    return super._onClose(options);
   }
   static async #onPose(event, target) {
     const actor = target.dataset.actor;

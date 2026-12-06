@@ -1,6 +1,6 @@
-/* W.Control: panel táctil a pantalla completa */
+/* W.Control: panel táctil a pantalla completa. Va justo debajo de las ventanas, para no tapar las que se abren desde él. */
 #afti-wcontrol {
-  position: fixed; inset: 0; z-index: 200; background: rgba(12, 10, 16, 0.97); color: var(--afti-text);
+  position: fixed; inset: 0; z-index: calc(var(--z-index-window, 100) - 1); background: rgba(12, 10, 16, 0.97); color: var(--afti-text);
   overflow: hidden; pointer-events: all;
 }
 .afti-wcontrol-frame { display: flex; flex-direction: column; height: 100%; width: 100%; }
@@ -11,7 +11,9 @@
 .afti-wcontrol-bar h2 { margin: 0; border: none; font-size: 1.4rem; color: var(--afti-accent); white-space: nowrap; }
 .afti-wcontrol-scene { color: var(--afti-muted); font-size: 1rem; }
 .afti-wcontrol-nav { display: flex; gap: 0.35rem; padding: 0.4rem 0.75rem; overflow-x: auto; flex-shrink: 0; }
+.afti-wcontrol-nav .afti-btn { flex: none; white-space: nowrap; }
 .afti-wcontrol-nav .afti-btn:not(.active) { opacity: 0.55; }
+@media (min-width: 900px) and (min-height: 700px) { .afti-wcontrol-nav { flex-wrap: wrap; } }
 .afti-wcontrol-grid { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; padding: 0.75rem; -webkit-overflow-scrolling: touch; }
 .afti-wcontrol-cols { columns: 380px; column-gap: 0.75rem; }
 .afti-wcontrol-grid.is-focused .afti-wcontrol-cols { columns: auto; }
@@ -30,3 +32,5 @@
 .afti-wcontrol-scenes img { width: 64px; height: 40px; object-fit: cover; border-radius: 6px; border: none; }
 .afti-wcontrol-scenes li.is-active { background: rgba(92, 184, 92, 0.12); }
 .afti-wcontrol-open { width: 100%; }
+#afti-wcontrol.tucked { display: none; }
+#afti-wcontrol-back { position: fixed; bottom: 96px; left: 50%; transform: translateX(-50%); z-index: 9970; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.6); }

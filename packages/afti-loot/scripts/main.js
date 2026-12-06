@@ -147,7 +147,10 @@ Hooks.once("init", () => {
     if (!Lt.isLootable(doc)) await Lt.makeLootable(doc);
     if (value === "show") await api.show(doc);
     return true;
-  }, { label: "AFTI.LOOT.Action", icon: "fa-solid fa-sack-dollar" });
+  }, {
+    label: "AFTI.LOOT.Action", icon: "fa-solid fa-sack-dollar", target: { pick: "token" },
+    value: { options: () => ["on", "show", "off"].map(v => ({ value: v, label: game.i18n.localize(`AFTI.LOOT.ActionDo.${v}`) })) }
+  });
 
   game.keybindings.register(MODULE_ID, "openNearby", {
     name: "AFTI.LOOT.Keybinding", editable: [{ key: "KeyL", modifiers: ["Shift"] }],

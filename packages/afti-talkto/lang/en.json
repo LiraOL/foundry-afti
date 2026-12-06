@@ -57,7 +57,7 @@
   "AFTI.TALKTO.Scale": "Scale",
   "AFTI.TALKTO.Mirror": "Mirror",
   "AFTI.TALKTO.AddPose": "Add pose",
-  "AFTI.TALKTO.NoPoses": "No poses: the character portrait will be used.",
+  "AFTI.TALKTO.NoPoses": "No poses: the TalkTo image will be used or, without one, the portrait.",
   "AFTI.TALKTO.NoUpload": "You can't browse files: type the path of an uploaded image or ask the GM to upload it.",
   "AFTI.TALKTO.Mode.talk": "Talk",
   "AFTI.TALKTO.Mode.shop": "Shop",
@@ -99,5 +99,16 @@
   "AFTI.TALKTO.SpeakingAs": "In chat you now speak as {name}.",
   "AFTI.TALKTO.SayAs": "Speak as",
   "AFTI.TALKTO.PlayerStarted": "{user} started talking to {npc}.",
-  "AFTI.TALKTO.PlayerJoined": "{user} joins the conversation as {actor}."
+  "AFTI.TALKTO.PlayerJoined": "{user} joins the conversation as {actor}.",
+  "AFTI.TALKTO.Portrait": "TalkTo image",
+  "AFTI.TALKTO.PortraitImage": "Image for conversations",
+  "AFTI.TALKTO.PortraitHint": "Shown while talking, instead of the portrait or the token. Empty: the sheet portrait is used.",
+  "AFTI.TALKTO.PortraitClear": "Use the portrait",
+  "AFTI.TALKTO.PortraitEmpty": "Empty: the sheet portrait",
+  "AFTI.TALKTO.PoseImgEmpty": "Empty: the TalkTo image",
+  "AFTI.TALKTO.Fit.cover": "Fill the frame (all equal; crops the excess)",
+  "AFTI.TALKTO.Fit.contain": "Whole image (no cropping; may leave gaps)",
+  "AFTI.TALKTO.Settings.portraitFit.name": "Portrait framing",
+  "AFTI.TALKTO.Settings.portraitFit.hint": "Every portrait uses a frame of the same size. Choose whether the image fills it or is shown whole inside.",
+  "AFTI.TALKTO.PortraitSaved": "TalkTo image saved."
 }

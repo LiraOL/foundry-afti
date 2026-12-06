@@ -90,7 +90,11 @@ Hooks.once("init", () => {
     await npc.setFlag(MODULE_ID, "shop", { ...shop, closed: value === "close" });
     AFTI.core.broadcast("afti-shopy.changed", { shop: npc.uuid });
     return true;
-  }, { label: "AFTI.SHOPY.Action", icon: "fa-solid fa-store" });
+  }, {
+    label: "AFTI.SHOPY.Action", icon: "fa-solid fa-store",
+    target: { options: () => game.actors.filter(a => S.getShop(a)).map(a => ({ value: a.uuid, label: a.name })) },
+    value: { options: () => ["open", "close"].map(v => ({ value: v, label: game.i18n.localize(`AFTI.CORE.Door.${v}`) })) }
+  });
 });
 
 Hooks.once("setup", () => {

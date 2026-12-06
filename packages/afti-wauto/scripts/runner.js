@@ -107,13 +107,14 @@ async function applyState(doc, T0, T1, { instant }) {
   if (instant) {
     moving.delete(doc.id);
     const { x, y } = A.topLeft(doc, st.center);
-    await doc.update({ x, y, action: "displace" }, { ...SRC, animate: false });
+    await doc.move({ x, y, action: "displace" }, { ...SRC, animate: false });      // con update() lo pararían las paredes
     return;
   }
   if (moving.has(doc.id)) return;
   const path = A.pathBetween(doc, T0, T1).map(c => A.topLeft(doc, c));
   if (!path.length) return;
-  const p = doc.move(path, { ...SRC, autoRotate: false, showRuler: false })
+  // El recorrido lo ha dibujado el GM: las paredes y las puertas cerradas no lo cortan.
+  const p = doc.move(path, { ...SRC, autoRotate: false, showRuler: false, constrainOptions: { ignoreWalls: true, ignoreCost: true } })
     .catch(err => console.warn("AFTI | W.Auto movimiento", err))
     .finally(() => moving.delete(doc.id));
   moving.set(doc.id, p);

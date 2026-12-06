@@ -57,5 +57,13 @@
   "AFTI.REP.Settings.scope.name": "Scope",
   "AFTI.REP.Settings.scope.hint": "Reputation shared by the party, per character, or both added together.",
   "AFTI.REP.Settings.playersSee.name": "Players see reputation",
-  "AFTI.REP.Settings.playersSee.hint": "Shows the panel, history and conversation label to players (except hidden factions)."
+  "AFTI.REP.Settings.playersSee.hint": "Shows the panel, history and conversation label to players (except hidden factions).",
+  "AFTI.REP.Delta": "How much",
+  "AFTI.REP.Hud.mine": "Mine and the party's",
+  "AFTI.REP.Hud.all": "Everyone's",
+  "AFTI.REP.Hud.off": "Don't show",
+  "AFTI.REP.Settings.hud.name": "Animated reputation notice",
+  "AFTI.REP.Settings.hud.hint": "When reputation goes up or down, the change shows for a second and then the bar and the tier move.",
+  "AFTI.REP.Settings.hudVolume.name": "Reputation sound volume",
+  "AFTI.REP.Settings.hudVolume.hint": "Soft chord of the notice (0 = silent). It also depends on Foundry's interface volume."
 }

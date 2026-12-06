@@ -20,5 +20,6 @@
   "AFTI.WCONTROL.Settings.scale.name": "Tamaño del panel",
   "AFTI.WCONTROL.Settings.scale.hint": "Escala de botones y texto.",
   "AFTI.WCONTROL.Settings.allScenes.name": "Mostrar todas las escenas",
-  "AFTI.WCONTROL.Settings.allScenes.hint": "Si está desactivado, solo se listan las escenas de la barra de navegación."
+  "AFTI.WCONTROL.Settings.allScenes.hint": "Si está desactivado, solo se listan las escenas de la barra de navegación.",
+  "AFTI.WCONTROL.Back": "Volver a W.Control"
 }

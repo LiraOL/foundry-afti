@@ -16,3 +16,4 @@
 .afti-wauto-timeline > li { cursor: pointer; min-height: 40px; }
 .afti-wauto-timeline > li.past { opacity: 0.55; }
 .afti-wauto-preview .window-content { overflow: hidden; }
+.afti-wauto-steps > li > .afti-row > select { width: auto; flex: 1 1 8rem; }

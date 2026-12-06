@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Fecha: 2026-12-06 · Versión 0.1.0 · Foundry v14 (build 367) · D&D 5e 5.3.3
+Fecha: 2026-12-06 · Versión 0.1.1 publicada (incluye las rondas 2 y 3) · Foundry v14 (build 367) · D&D 5e 5.3.3
 
 ## Decisiones tomadas
 
@@ -11,10 +11,12 @@ Fecha: 2026-12-06 · Versión 0.1.0 · Foundry v14 (build 367) · D&D 5e 5.3.3
 | Distancias de viaje | Kilómetros por defecto (`afti-wtravel` → Unidad). |
 | Reparto de botín | Modo «libre» por defecto. |
 | Ámbito de la reputación | «Ambos»: grupo y personaje. |
-| Sonidos | CC0 de Freesound, exterior e interior por clima; detalle en `CREDITS.md`. |
+| Sonidos | CC0 de Freesound, exterior e interior por clima; los de los eventos, generados por código (`tools/effects.py`). Detalle en `CREDITS.md`. |
+| Valor fijo al esconder (GM) | Es la CD exacta: no se le suma la luz ni el clima. La tirada y el Sigilo pasivo sí los suman. |
+| Quién descubre lo escondido | Solo quien busca, por defecto; se cambia a «todo el grupo» en los ajustes. Una puerta descubierta la ven todos. |
 | Portadas de la galería | Dibujadas por código (`tools/covers.py`), sin material de terceros. |
 | Facción de PNJ no vinculados | Se guarda en el actor base: todas sus copias comparten facción y reputación. |
-| Publicación | Una release por versión (`v0.1.0`) con los 18 módulos; los manifiestos apuntan a `releases/latest`. |
+| Publicación | Una release por versión (`v0.1.1`) con los 18 módulos; los manifiestos apuntan a `releases/latest`. |
 | «Que me salga la burbuja del…» (frase cortada) | Interpretado como: el GM recibe aviso con sonido y la ventana de conversación cuando un jugador empieza a hablar; los bocadillos sobre los tokens solo aparecen a quien puede leer el mensaje. |
 
 ## Probado en vivo (GM + 2 jugadores)
@@ -33,6 +35,23 @@ Fecha: 2026-12-06 · Versión 0.1.0 · Foundry v14 (build 367) · D&D 5e 5.3.3
 - CallGM: llamada del jugador, lista del GM, respuesta que llega al jugador.
 - Ajustes: un jugador solo ve 12 preferencias de experiencia.
 - `tools/check.sh`: sintaxis de todos los .js y JSON válidos.
+
+## Probado en vivo, rondas 2 y 3 (GM + 1 jugador)
+
+- Rep: +35 y −60 con cambio de nivel, vistos por el jugador. Wallet sigue igual con el aviso compartido.
+- W.Control: ventanas y diálogos por encima; se aparta al elegir o dibujar en el mapa y vuelve después.
+- B.Hide: esconder con valor fijo y Sigilo pasivo, cambiar el valor y volver a tirar; Percepción baja y alta, con pared de por medio y con la puerta abierta; puerta, placa, trampa y palanca escondidas y descubiertas; percepción pasiva; `Mayús+F`.
+- Eventos: crear placa, trampa, zona y puerta desde los botones; campanilla al abrir, sonido al cerrar y aviso con llave; placa con dos personajes; daño, texto, espera y teletransporte; filtro de quién la activa; encender, probar, reiniciar y borrar.
+- Palanca (loseta) usada por el jugador.
+- TalkTo: retratos del mismo tamaño, quien habla al frente, imagen propia desde la ficha (como jugador).
+- W.Weather: dos zonas seguidas e independientes, encender y apagar, «Separar», seleccionar en el mapa y borrar.
+- W.Auto: caminar a través de una pared y salto de dos horas.
+
+## Escrito y sin probar en vivo
+
+- Compartir los descubrimientos con todo el grupo (ajuste «todo el grupo»).
+- Acciones de luz, sonido ambiental, diario, macro, pausa, botín, tienda, reputación y clima desde un evento: se ha comprobado su formulario, no su efecto.
+- Los sonidos se han comprobado por su reproducción en el navegador, no de oído.
 
 ## Pendiente de ti
 

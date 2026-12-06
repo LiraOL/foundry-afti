@@ -17,6 +17,7 @@ function registerSettings() {
 function open() {
   if (!game.user.isGM) return ui.notifications.warn(L("AFTI.CORE.OnlyGM"));
   panel ??= new ControlPanel();
+  panel.tuck(false);
   return panel.render({ force: true });
 }
 
@@ -71,7 +72,7 @@ Hooks.once("init", () => {
 
   game.keybindings.register(MODULE_ID, "open", {
     name: "AFTI.WCONTROL.Open", editable: [{ key: "KeyW", modifiers: ["Shift"] }],
-    restricted: true, onDown: () => { panel?.rendered ? close() : open(); return true; }
+    restricted: true, onDown: () => { panel?.rendered && !panel.element.classList.contains("tucked") ? close() : open(); return true; }
   });
 });
 
@@ -97,6 +98,9 @@ Hooks.on("renderSettings", (app, html) => {
   btn.addEventListener("click", () => open());
   AFTI.core.utils.settingsSection(root).append(btn);
 });
+
+// Para elegir algo en el mapa, el panel se aparta y después vuelve.
+Hooks.on("afti.core.mapFocus", on => panel?.tuck(on));
 
 Hooks.once("ready", () => {
   registerSceneSection();

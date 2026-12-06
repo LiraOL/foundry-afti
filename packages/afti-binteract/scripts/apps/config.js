@@ -21,7 +21,7 @@ export class InteractConfig extends ApplicationV2 {
     actions: { reset: InteractConfig.#onReset, remove: InteractConfig.#onRemove }
   };
 
-  get title() { return `${L("AFTI.BINTERACT.ConfigTitle")}: ${this.tile.texture?.src?.split("/").pop() ?? this.tile.id}`; }
+  get title() { return `${L("AFTI.BINTERACT.ConfigTitle")}: ${this.tile.flags?.["afti-binteract"]?.label || this.tile.texture?.src?.split("/").pop() || this.tile.id}`; }
 
   async _renderHTML() {
     const d = this.draft;

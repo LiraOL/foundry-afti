@@ -57,5 +57,13 @@
   "AFTI.REP.Settings.scope.name": "Ámbito",
   "AFTI.REP.Settings.scope.hint": "Reputación compartida por el grupo, de cada personaje, o ambas sumadas.",
   "AFTI.REP.Settings.playersSee.name": "Los jugadores ven la reputación",
-  "AFTI.REP.Settings.playersSee.hint": "Muestra el panel, el historial y la etiqueta en las conversaciones a los jugadores (salvo facciones ocultas)."
+  "AFTI.REP.Settings.playersSee.hint": "Muestra el panel, el historial y la etiqueta en las conversaciones a los jugadores (salvo facciones ocultas).",
+  "AFTI.REP.Delta": "Cuánto",
+  "AFTI.REP.Hud.mine": "La mía y la del grupo",
+  "AFTI.REP.Hud.all": "La de todos",
+  "AFTI.REP.Hud.off": "No mostrar",
+  "AFTI.REP.Settings.hud.name": "Aviso animado de reputación",
+  "AFTI.REP.Settings.hud.hint": "Al subir o bajar la reputación aparece el cambio durante un segundo y luego la barra y el nivel se mueven.",
+  "AFTI.REP.Settings.hudVolume.name": "Volumen del sonido de reputación",
+  "AFTI.REP.Settings.hudVolume.hint": "Acorde suave del aviso (0 = sin sonido). También depende del volumen de interfaz de Foundry."
 }

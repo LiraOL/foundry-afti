@@ -2,7 +2,11 @@ import { createActions } from "./actions.js";
 import { AudioLayer } from "./audio.js";
 import { visibility } from "./visibility.js";
 import { tokenActions } from "./token-actions.js";
-import { renderActionList } from "./action-editor.js";
+import { renderActionList, describe, summary } from "./action-editor.js";
+import { counter, ting } from "./counter.js";
+import { pick, pickPoint, drawRect, locate, mapFocus } from "./map-tools.js";
+import { search } from "./search.js";
+import { playEffect } from "./effects.js";
 
 export const MODULE_ID = "afti-core";
 export const SOCKET = `module.${MODULE_ID}`;
@@ -102,7 +106,10 @@ export function createCoreApi() {
         if (!layers.has(id)) layers.set(id, new AudioLayer(id, options));
         return layers.get(id);
       },
-      layers
+      layers,
+      /** Efecto puntual para todos los clientes (GM): {src, volume, hear, range, point}. */
+      effect: playEffect,
+      ting
     },
 
     time: {
@@ -138,6 +145,12 @@ export function createCoreApi() {
       get(id) { return sections.get(id); },
       /** Editor de listas de acciones (B.Interact, W.Auto…). */
       actionList: renderActionList,
+      /** Nombre legible de un documento de la escena, y resumen de una lista de acciones. */
+      describe, summary,
+      /** Aviso animado con contador (Wallet, Rep). */
+      counter,
+      /** Elegir en el mapa: un objeto, una casilla o un rectángulo. */
+      pick, pickPoint, drawRect, locate, mapFocus,
       /** Secciones de módulos activos, ordenadas. */
       list() {
         return [...sections.values()]
@@ -149,6 +162,8 @@ export function createCoreApi() {
     /** Visibilidad de tokens por cliente (reglas de B.Fog, B.Hide…). */
     visibility,
     tokenActions,
+    /** Buscar lo escondido con Percepción (B.Hide, B.Interact). */
+    search,
 
     /** Registro con prefijo, visible si el ajuste debug está activo. */
     log(id, ...args) {

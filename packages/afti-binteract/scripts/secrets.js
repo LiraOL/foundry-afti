@@ -1,0 +1,68 @@
+/** Objetos y zonas escondidos: los descubre la percepción pasiva o una tirada (AFTI.core.search), y los maneja B.Hide. */
+import * as I from "./api.js";
+import * as Z from "./zones.js";
+
+const { MODULE_ID } = I;
+const SRC = { afti: { source: MODULE_ID } };
+const isZone = doc => doc.documentName === "RegionBehavior";
+
+/** Puntos por los que se puede ver: el centro y, en las losetas, los lados. */
+function points(doc) {
+  if (isZone(doc)) return [Z.centerOf(doc.parent)];
+  const c = I.tileCenter(doc), w = doc.width * 0.4, h = doc.height * 0.4;
+  return [c, { x: c.x - w, y: c.y }, { x: c.x + w, y: c.y }, { x: c.x, y: c.y - h }, { x: c.x, y: c.y + h }];
+}
+
+/** Todo lo que tiene CD para descubrirse. */
+export function list(scene = canvas.scene) {
+  const party = AFTI.core.utils.party();
+  const docs = [
+    ...(scene?.tiles ?? []).filter(t => I.detectDC(t)),
+    ...Z.list(scene).filter(b => b.system.kind !== "zone" && I.detectDC(b))
+  ];
+  return docs.map(doc => {
+    const foundBy = I.detectedList(doc);
+    return {
+      doc, dc: I.detectDC(doc), label: I.labelOf(doc), icon: I.ICONS[isZone(doc) ? doc.system.kind : I.dataOf(doc).type],
+      foundBy, points: points(doc), shown: party.length > 0 && party.every(a => foundBy.includes(a.id))
+    };
+  });
+}
+
+export async function setDC(doc, dc) {
+  const n = Math.round(Number(dc)) > 0 ? Math.round(Number(dc)) : null;
+  if (isZone(doc)) await doc.update({ "system.detectDC": n }, SRC);
+  else await doc.update({ [`flags.${MODULE_ID}.detect`]: n ? { passive: n } : null }, SRC);
+  AFTI.core.search.forget(doc.uuid);
+}
+
+/** Lo esconde (GM): nadie lo ha descubierto todavía. Una loseta cualquiera pasa a ser un objeto que se puede examinar. */
+export async function conceal(doc, dc) {
+  const n = Math.max(1, Math.round(Number(dc) || 15));
+  if (isZone(doc)) await doc.update({ "system.detectDC": n, [`flags.${MODULE_ID}.detectedBy`]: [] }, SRC);
+  else await doc.update({ [`flags.${MODULE_ID}`]: { ...(I.dataOf(doc) ?? I.defaults()), detect: { passive: n }, detectedBy: [] } }, SRC);
+  AFTI.core.search.forget(doc.uuid);
+}
+
+/** Lo enseña a todo el grupo (GM). */
+export const show = doc => I.markDetected(doc, AFTI.core.utils.party());
+
+/** El GM elige en el mapa una loseta, una placa o una trampa. */
+export async function pickAndConceal(dc) {
+  const zoneOf = region => region.behaviors.find(b => b.type === Z.TYPE && b.system.kind !== "zone");
+  const doc = await AFTI.core.ui.pick(["tile", "region"], {
+    hint: game.i18n.localize("AFTI.BINTERACT.PickMechanism"), none: game.i18n.localize("AFTI.BINTERACT.NoMechanism"),
+    filter: d => (d.documentName === "Tile" ? !I.detectDC(d) : zoneOf(d) && !I.detectDC(zoneOf(d)))
+  });
+  if (doc) await conceal(doc.documentName === "Tile" ? doc : zoneOf(doc), dc);
+}
+
+export function register() {
+  AFTI.core.search.register(MODULE_ID, {
+    list: scene => list(scene).filter(e => !(isZone(e.doc) && e.doc.disabled)).map(e => ({
+      ...e, kind: "mechanism", passive: true, isFound: actor => I.isDetected(e.doc, actor)
+    })),
+    reveal: (doc, actors) => I.markDetected(doc, actors),
+    passiveRange: () => game.settings.get(MODULE_ID, "detectRange")
+  });
+}

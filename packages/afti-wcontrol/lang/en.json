@@ -20,5 +20,6 @@
   "AFTI.WCONTROL.Settings.scale.name": "Panel size",
   "AFTI.WCONTROL.Settings.scale.hint": "Scale of buttons and text.",
   "AFTI.WCONTROL.Settings.allScenes.name": "Show all scenes",
-  "AFTI.WCONTROL.Settings.allScenes.hint": "When off, only scenes in the navigation bar are listed."
+  "AFTI.WCONTROL.Settings.allScenes.hint": "When off, only scenes in the navigation bar are listed.",
+  "AFTI.WCONTROL.Back": "Back to W.Control"
 }

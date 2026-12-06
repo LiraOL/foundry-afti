@@ -4,19 +4,19 @@
     <i class="fa-solid fa-comments"></i> {{localize "AFTI.TALKTO.With" name=title}} — {{localize "AFTI.TALKTO.Show"}}
   </button>
   {{else}}
-  <div class="afti-talkto-stage">
+  <div class="afti-talkto-stage fit-{{fit}}" style="--n: {{count}}">
     <div class="afti-talkto-bg" {{#if background}}style="background-image:url('{{background}}')"{{/if}}></div>
     <div class="afti-talkto-side left">
       {{#each left}}
-      <div class="afti-talkto-sprite {{#if speaking}}speaking{{/if}} {{#if dimmed}}dimmed{{/if}} {{#if isNpc}}npc{{/if}}" data-actor="{{uuid}}" data-name="{{name}}" style="--i: {{@index}}">
-        <img src="{{img}}" alt="{{name}}" style="transform: {{transform}}">
+      <div class="afti-talkto-sprite {{#if speaking}}speaking{{/if}} {{#if dimmed}}dimmed{{/if}} {{#if isNpc}}npc{{/if}}" data-actor="{{uuid}}" data-name="{{name}}">
+        <div class="afti-talkto-frame"><img src="{{img}}" alt="{{name}}" style="transform: {{transform}}"></div>
       </div>
       {{/each}}
     </div>
     <div class="afti-talkto-side right">
       {{#each right}}
-      <div class="afti-talkto-sprite {{#if speaking}}speaking{{/if}} {{#if dimmed}}dimmed{{/if}} {{#if isNpc}}npc{{/if}}" data-actor="{{uuid}}" data-name="{{name}}" style="--i: {{@index}}">
-        <img src="{{img}}" alt="{{name}}" style="transform: {{transform}}">
+      <div class="afti-talkto-sprite {{#if speaking}}speaking{{/if}} {{#if dimmed}}dimmed{{/if}} {{#if isNpc}}npc{{/if}}" data-actor="{{uuid}}" data-name="{{name}}">
+        <div class="afti-talkto-frame"><img src="{{img}}" alt="{{name}}" style="transform: {{transform}}"></div>
       </div>
       {{/each}}
     </div>
@@ -70,7 +70,7 @@
           {{/if}}
           <input type="text" name="say" class="afti-grow" placeholder="{{localize "AFTI.TALKTO.SayHint"}}" autocomplete="off">
           <button type="button" class="afti-btn primary" data-action="say"><i class="fa-solid fa-paper-plane"></i></button>
-          {{#if showSpeakBtn}}<button type="button" class="afti-btn" data-action="speakBtn"><i class="fa-solid fa-microphone"></i> {{localize "AFTI.TALKTO.ISpeak"}}</button>{{/if}}
+          {{#if showSpeakBtn}}<button type="button" class="afti-btn {{#if holding}}active{{/if}}" data-action="speakBtn"><i class="fa-solid fa-microphone"></i> {{localize "AFTI.TALKTO.ISpeak"}}</button>{{/if}}
         </div>
       </div>
     </div>

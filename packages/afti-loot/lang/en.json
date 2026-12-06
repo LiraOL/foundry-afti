@@ -64,5 +64,8 @@
   "AFTI.LOOT.Settings.lootIcon.hint": "Image shown over lootable tokens and chests.",
   "AFTI.LOOT.TooFar": "Get closer to {name} to loot it (at most {n} squares).",
   "AFTI.LOOT.Settings.lootRange.name": "Looting distance (squares)",
-  "AFTI.LOOT.Settings.lootRange.hint": "How close the player's character must be to open loot with a double click."
+  "AFTI.LOOT.Settings.lootRange.hint": "How close the player's character must be to open loot with a double click.",
+  "AFTI.LOOT.ActionDo.on": "Make lootable",
+  "AFTI.LOOT.ActionDo.show": "Make lootable and show it",
+  "AFTI.LOOT.ActionDo.off": "Stop being loot"
 }

@@ -1,9 +1,9 @@
-import { MODULE_ID, TYPES, ICONS, DEFAULT_SOUNDS, SOUND_KEYS, get, audible, state, set, clearScene, indoorRegions, makeIndoor, drawIndoor } from "../api.js";
+import { MODULE_ID, TYPES, ICONS, DEFAULT_SOUNDS, SOUND_KEYS, get, audible, state, set, clearScene, indoorRegions, regionList, setIndoor, selectRegion, splitRegion, drawIndoor } from "../api.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
 /** Ámbito elegido en el selector (por cliente): "global" o "scene". */
-const ui$ = { scope: "global", intensity: null };
+const ui$ = { scope: "global", intensity: null, others: false };
 
 /** Selector táctil de clima. Se usa en la ventana y en W.Control. */
 export function renderPanel(el, { big = false } = {}) {
@@ -59,19 +59,39 @@ export function renderPanel(el, { big = false } = {}) {
   el.querySelectorAll("[data-w=clear]").forEach(b => b.addEventListener("click", () => clearScene(b.closest("[data-scene]").dataset.scene)));
   el.querySelector("[data-w=indoorScene]")?.addEventListener("click", () => scene.setFlag(MODULE_ID, "indoor", !scene.getFlag(MODULE_ID, "indoor")));
   el.querySelector("[data-w=drawIndoor]")?.addEventListener("click", () => drawIndoor());
-  el.querySelector("[data-w=markIndoor]")?.addEventListener("click", async () => {
-    const regions = canvas.regions?.controlled.map(r => r.document) ?? [];
-    if (!regions.length) return ui.notifications.warn(L("AFTI.WWEATHER.SelectRegions"));
-    for (const r of regions) await makeIndoor(r);
-    ui.notifications.info(L("AFTI.WWEATHER.IndoorCreated"));
-    rerender();
+  // Lista de zonas: cada botón actúa solo sobre su región (el panel se redibuja al cambiar las regiones).
+  el.querySelector(".afti-wweather-others")?.addEventListener("toggle", ev => { ui$.others = ev.currentTarget.open; });
+  const zone = (name, type, fn) => el.querySelectorAll(`[data-w=${name}]`).forEach(b => b.addEventListener(type, async () => {
+    const region = scene?.regions.get(b.closest("[data-region]").dataset.region);
+    try { if (region) await fn(region, b); } catch (err) { console.error("AFTI | W.Weather", err); ui.notifications.error(err.message); }
+  }));
+  zone("zoneToggle", "click", (region, b) => setIndoor(region, !b.classList.contains("active")));
+  zone("zoneName", "change", (region, b) => { const name = b.value.trim(); if (name) return region.update({ name }); b.value = region.name; });
+  zone("zoneSelect", "click", region => selectRegion(region));
+  zone("zoneSplit", "click", region => splitRegion(region));
+  zone("zoneDelete", "click", async region => {
+    if (await AFTI.core.utils.confirm(L("AFTI.WWEATHER.ZoneDelete"), L("AFTI.WWEATHER.ZoneDeleteConfirm", { name: esc(region.name) }))) await region.delete();
   });
   el.querySelector("[data-w=sounds]")?.addEventListener("click", () => new SoundsMenu().render({ force: true }));
+}
+
+/** Fila de una región: interior sí/no, nombre, separar partes, ver en el mapa y borrar. */
+function zoneRow({ region, on, own, parts }) {
+  const esc = AFTI.core.utils.escape;
+  const b = (act, icon, title, { cls = "", text = "" } = {}) => `<button type="button" class="afti-btn small ${cls}" data-w="${act}" title="${L(title)}" aria-label="${L(title)}"><i class="${icon}"></i>${text}</button>`;
+  return `<li data-region="${region.id}">
+    ${b("zoneToggle", on ? "fa-solid fa-house" : "fa-solid fa-cloud-rain", on ? "AFTI.WWEATHER.ZoneOn" : "AFTI.WWEATHER.ZoneOff", { cls: on ? "active" : "" })}
+    <input type="text" class="afti-grow" data-w="zoneName" value="${esc(region.name)}" aria-label="${L("AFTI.WWEATHER.ZoneName")}">
+    ${parts > 1 ? b("zoneSplit", "fa-solid fa-scissors", "AFTI.WWEATHER.ZoneSplit", { text: ` ${L("AFTI.WWEATHER.ZoneParts", { n: parts })}` }) : ""}
+    ${b("zoneSelect", "fa-solid fa-location-crosshairs", "AFTI.WWEATHER.ZoneSelect")}
+    ${own ? b("zoneDelete", "fa-solid fa-trash", "AFTI.WWEATHER.ZoneDelete", { cls: "danger" }) : ""}
+  </li>`;
 }
 
 /** GM: dónde es «dentro» (sonido de interior y sin partículas de lluvia o nieve). */
 function indoorSection(scene) {
   const regions = indoorRegions(scene);
+  const { zones, others } = regionList(scene);
   const whole = !!scene.getFlag(MODULE_ID, "indoor");
   const wlight = !!scene.getFlag("afti-wlight", "indoor");
   const now = AFTI.wweather?.isInside?.();
@@ -80,10 +100,13 @@ function indoorSection(scene) {
       ${L("AFTI.WWEATHER.IndoorCount", { n: regions.length })}${now !== undefined ? ` · ${L(now ? "AFTI.WWEATHER.NowInside" : "AFTI.WWEATHER.NowOutside")}` : ""}</span>
     <div class="afti-row">
       <button type="button" class="afti-btn small" data-w="drawIndoor" title="${L("AFTI.WWEATHER.DrawIndoorHint")}"><i class="fa-solid fa-draw-polygon"></i> ${L("AFTI.WWEATHER.DrawIndoor")}</button>
-      <button type="button" class="afti-btn small" data-w="markIndoor" title="${L("AFTI.WWEATHER.MarkIndoorHint")}"><i class="fa-solid fa-house-circle-check"></i> ${L("AFTI.WWEATHER.MarkIndoor")}</button>
       <button type="button" class="afti-btn small ${whole || wlight ? "active" : ""}" data-w="indoorScene" ${wlight ? "disabled" : ""} title="${L("AFTI.WWEATHER.WholeSceneHint")}"><i class="fa-solid fa-building"></i> ${L("AFTI.WWEATHER.WholeScene")}</button>
       <button type="button" class="afti-btn small" data-w="sounds"><i class="fa-solid fa-music"></i> ${L("AFTI.WWEATHER.SoundsTitle")}</button>
-    </div></div>`;
+    </div>
+    ${zones.length ? `<ul class="afti-list afti-wweather-zones">${zones.map(zoneRow).join("")}</ul>` : ""}
+    ${others.length ? `<details class="afti-wweather-others" ${ui$.others ? "open" : ""}><summary>${L("AFTI.WWEATHER.OtherRegions", { n: others.length })}</summary>
+      <ul class="afti-list afti-wweather-zones">${others.map(zoneRow).join("")}</ul></details>` : ""}
+    </div>`;
 }
 
 /** Ventana del selector de clima (GM). */

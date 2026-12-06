@@ -2,7 +2,7 @@
   "id": "afti-gallery",
   "title": "Afti Tools",
   "description": "Galería de Afti Tools: muestra todos los módulos, su estado y dependencias.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "compatibility": {
     "minimum": "14",
     "verified": "14.367"
@@ -41,7 +41,7 @@
   },
   "url": "https://github.com/LiraOL/foundry-afti",
   "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-gallery.json",
-  "download": "https://github.com/LiraOL/foundry-afti/releases/download/v0.1.0/afti-gallery.zip",
+  "download": "https://github.com/LiraOL/foundry-afti/releases/download/v0.1.1/afti-gallery.zip",
   "flags": {
     "afti": {
       "key": "gallery",

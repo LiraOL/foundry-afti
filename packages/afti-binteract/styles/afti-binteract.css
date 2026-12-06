@@ -1,3 +1,19 @@
 .afti-binteract-hud.active, .afti-binteract-use.active { color: var(--afti-accent); }
 .afti-binteract-config textarea { width: 100%; min-height: 4rem; }
 .afti-binteract-config .window-content { overflow-y: auto; }
+.afti-binteract-new { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 0.4rem; }
+.afti-binteract-new .afti-btn { flex-direction: column; gap: 0.25rem; padding: 0.5rem 0.3rem; white-space: normal; text-align: center; font-size: 0.9rem; height: auto; }
+.afti-binteract-new .afti-btn i { font-size: 1.4rem; color: var(--afti-accent); margin: 0; }
+.afti-binteract-events > li { flex-wrap: wrap; }
+.afti-binteract-events > li > .afti-grow { flex-basis: 12rem; }
+.afti-binteract-events > li.off > .afti-grow { opacity: 0.6; }
+.afti-binteract-tools { display: flex; gap: 0.25rem; margin-left: auto; }
+.afti-event-when { border: 1px solid var(--afti-border); border-radius: 8px; padding: 0.35rem 0.5rem; }
+.afti-event-when > summary { cursor: pointer; font-weight: 700; min-height: 32px; display: flex; align-items: center; gap: 0.45rem; }
+.afti-event-when > summary i { color: var(--afti-accent); }
+.afti-check { flex: 0 1 auto; min-height: 36px; }
+.afti-event-when > summary .chevron { margin-left: auto; opacity: 0.6; color: inherit; transition: transform 0.15s; }
+.afti-event-when[open] > summary .chevron { transform: rotate(180deg); }
+.afti-event-editor .window-content { overflow-y: auto; }
+.afti-event-footer { position: sticky; bottom: -0.75rem; z-index: 2; padding: 0.5rem 0; background: var(--color-cool-5, #1d1a22); border-top: 1px solid var(--afti-border); }
+.afti-event-editor input[type=number] { flex: 0 1 5rem; width: 5rem; }

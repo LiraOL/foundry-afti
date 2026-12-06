@@ -1,10 +1,11 @@
 import { TalkOverlay } from "./apps/overlay.js";
 import { PoseEditor } from "./apps/pose-editor.js";
+import { addSheetButton, openPortraitDialog } from "./apps/portrait.js";
 
 export const MODULE_ID = "afti-talkto";
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
 const modes = new Map();          // nombre -> renderer(element, state, overlay)
-const speaking = new Map();       // actorUuid -> timestamp (efímero)
+const speaking = new Map();       // actorUuid -> {since, at} (efímero: desde cuándo y última señal)
 let overlay = null;
 let volume = "normal";            // volumen elegido en este cliente
 let gmVoice = null;               // GM: personaje por el que habla en el chat durante la conversación
@@ -27,6 +28,10 @@ function registerSettings() {
   });
   reg("normalRange", { scope: "world", config: true, type: Number, default: 8, range: { min: 1, max: 60, step: 1 } });
   reg("shoutRange", { scope: "world", config: true, type: Number, default: 30, range: { min: 2, max: 200, step: 1 } });
+  reg("portraitFit", {
+    scope: "world", config: true, type: String, default: "cover", onChange: () => overlay?.rendered && overlay.render(),
+    choices: { cover: "AFTI.TALKTO.Fit.cover", contain: "AFTI.TALKTO.Fit.contain" }
+  });
   reg("dimOthers", { scope: "client", player: true, config: true, type: Number, default: 0.5, range: { min: 0, max: 1, step: 0.05 } });
   reg("typewriter", { scope: "client", player: true, config: true, type: Boolean, default: true });
   reg("voiceVolume", { scope: "client", player: true, config: true, type: Number, default: 0.4, range: { min: 0, max: 1, step: 0.05 } });
@@ -68,6 +73,7 @@ export function talkData(actor) {
     range: Number.isFinite(f.range) ? f.range : 2,
     background: f.background ?? "",
     requireApproval: !!f.requireApproval,
+    portrait: f.portrait ?? "",
     poses,
     defaultPose: f.defaultPose ?? poses[0]?.id ?? null,
     voice: f.voice ?? "",
@@ -75,10 +81,28 @@ export function talkData(actor) {
   };
 }
 
+/** Imagen base en las conversaciones: la elegida para TalkTo o, si no hay, el retrato de la ficha. */
+export function baseImage(actor) {
+  return talkData(actor).portrait || actor?.img || "icons/svg/mystery-man.svg";
+}
+
+/** Pose con su imagen. Una pose sin imagen propia (o con el retrato de la ficha) usa la imagen de TalkTo. */
 export function poseOf(actor, poseId) {
   const d = talkData(actor);
-  const pose = d.poses.find(p => p.id === poseId) ?? d.poses.find(p => p.id === d.defaultPose) ?? d.poses[0];
-  return pose ?? { id: "default", name: "—", img: actor?.img ?? "icons/svg/mystery-man.svg", scale: 1, offsetX: 0, offsetY: 0, mirror: false };
+  const pose = d.poses.find(p => p.id === poseId) ?? d.poses.find(p => p.id === d.defaultPose) ?? d.poses[0]
+    ?? { id: "default", name: "—", img: "", scale: 1, offsetX: 0, offsetY: 0, mirror: false };
+  const own = pose.img && !(d.portrait && pose.img === actor?.img) ? pose.img : "";
+  return { ...pose, img: own || baseImage(actor) };
+}
+
+/** Elige la imagen de TalkTo (vacío = el retrato). La pose por defecto pasa a usarla. */
+export async function setPortrait(actor, path) {
+  const d = talkData(actor);
+  const flags = { portrait: String(path ?? "").trim() };
+  if (d.poses.some(p => p.id === d.defaultPose && p.img)) {
+    flags.poses = d.poses.map(p => (p.id === d.defaultPose ? { ...p, img: "" } : p));
+  }
+  return actor.update({ [`flags.${MODULE_ID}`]: flags }, { afti: { source: MODULE_ID } });
 }
 
 /** Estado con la lista `npcs` (las conversaciones antiguas solo tenían `npc`). */
@@ -498,6 +522,7 @@ async function setSpeaker(actor) {
   if (!game.user.isGM) return;
   const s = foundry.utils.deepClone(state());
   s.speaker = actor ? (actor.uuid ?? actor) : null;
+  s.speakerAt = Date.now();
   await writeState(s);
   setVoice(s.speaker, { notify: !!s.speaker });
 }
@@ -540,7 +565,26 @@ function speak(actor, on = true) {
 
 function isSpeaking(uuid) {
   const t = speaking.get(uuid);
-  return !!t && Date.now() - t < 6000;
+  return !!t && Date.now() - t.at < 6000;
+}
+
+/** Líneas que este usuario ha oído (susurros y distancia). */
+function heardLog(s = state()) {
+  return (s.log ?? []).filter(l => game.user.isGM || !l.heard || l.heard.includes(game.user.id));
+}
+
+/**
+ * Quién tiene la palabra (solo uno): quien está escribiendo ahora o, si nadie escribe,
+ * lo más reciente entre el hablante marcado por el GM y el autor de la última línea.
+ */
+function currentSpeaker(s = state()) {
+  if (!isOpen(s)) return null;
+  const people = participantActors(s);
+  const typing = people.filter(isSpeaking).sort((a, b) => speaking.get(b).since - speaking.get(a).since);
+  if (typing.length) return typing[0];
+  const last = heardLog(s).at(-1);
+  const uuid = last && last.time > (s.speakerAt ?? 0) ? last.actor : s.speaker;
+  return people.includes(uuid) ? uuid : null;
 }
 
 function myActorInConversation(s = state()) {
@@ -562,6 +606,7 @@ function createApi() {
     removeNpc: actor => ask("removeNpc", { actor: actor.uuid ?? actor }),
     addSelectedNpcs,
     setSpeaker, end, setAudience, setMode, talk, speak, isSpeaking, state, talkData, voiceOf, VOICES, poseOf, canView,
+    currentSpeaker, heardLog, baseImage, setPortrait, openPortrait: openPortraitDialog,
     VOLUMES, VOLUME_ICONS, setVolume, getVolume: () => volume,
     setVoice, getVoice: () => gmVoice,
     hearers: (origin, vol) => [...hearers(origin?.object ?? origin, vol)],
@@ -623,7 +668,8 @@ function onConversationChange(s) {
 }
 
 function onSpeaking({ actor, on }) {
-  if (on) speaking.set(actor, Date.now());
+  const now = Date.now();
+  if (on) speaking.set(actor, { since: isSpeaking(actor) ? speaking.get(actor).since : now, at: now });
   else speaking.delete(actor);
   overlay?.refreshSpeaking();
   Hooks.callAll("afti.talkto.speaker", actor, on);
@@ -768,10 +814,29 @@ Hooks.on("renderTokenHUD", (hud, html) => {
   col.append(btn);
 });
 
-// Editor de poses en la cabecera de la ficha.
+// Imagen de TalkTo: botón junto al retrato de la ficha.
+Hooks.on("renderActorSheetV2", (sheet, element) => addSheetButton(sheet, element));
+
+// Si cambia la imagen o las poses de alguien de la conversación, se ve al momento.
+function refreshIfTalking(actor) {
+  if (!actor || !overlay?.rendered) return;
+  if (participantActors().some(u => fromUuidSync(u)?.id === actor.id)) overlay.render();
+}
+Hooks.on("updateActor", (actor, changes) => {
+  if ("img" in changes || foundry.utils.hasProperty(changes, `flags.${MODULE_ID}`)) refreshIfTalking(actor);
+});
+Hooks.on("updateToken", (doc, changes) => {
+  if (changes.delta && ("img" in changes.delta || foundry.utils.hasProperty(changes.delta, `flags.${MODULE_ID}`))) refreshIfTalking(doc.actor);
+});
+
+// Imagen de TalkTo y editor de poses en el menú de la cabecera de la ficha.
 Hooks.on("getHeaderControlsActorSheetV2", (sheet, controls) => {
   const actor = sheet.document;
   if (!actor?.isOwner) return;
+  controls.push({
+    icon: "fa-solid fa-image-portrait", label: "AFTI.TALKTO.Portrait", action: "aftiTalkPortrait",
+    onClick: () => openPortraitDialog(actor)
+  });
   controls.push({
     icon: "fa-solid fa-masks-theater", label: "AFTI.TALKTO.PoseEditor", action: "aftiTalkPoses",
     onClick: () => AFTI.talkto.openPoseEditor(actor)
@@ -780,14 +845,15 @@ Hooks.on("getHeaderControlsActorSheetV2", (sheet, controls) => {
 
 /** Escribir en el chat también activa «está hablando». */
 function watchChatTyping() {
-  let timer = null;
+  let timer = null, sent = 0;
   document.addEventListener("keydown", ev => {
     if (!ev.target?.closest?.("#chat-message")) return;
     const trig = game.settings.get(MODULE_ID, "speakTrigger");
     if (trig === "button") return;
     const me = myActorInConversation();
     if (!me) return;
-    if (!timer) speak(me, true);
+    // La señal caduca a los 6 s: se repite mientras siga escribiendo.
+    if (!timer || Date.now() - sent > 3000) { speak(me, true); sent = Date.now(); }
     clearTimeout(timer);
     timer = setTimeout(() => { speak(me, false); timer = null; }, 2500);
   }, true);
@@ -813,9 +879,10 @@ function registerControlSection() {
         return;
       }
       const people = participantActors(s).map(u => fromUuidSync(u)).filter(Boolean);
+      const front = currentSpeaker(s);
       const npcNames = s.npcs.map(n => esc(talkData(fromUuidSync(n.actor)).displayName)).join(", ");
       element.innerHTML = `<p><strong>${npcNames}</strong> · ${s.participants.length} ${L("AFTI.TALKTO.Participants")}</p>
-        <div class="afti-row">${people.map(a => btn({ action: "speaker", label: esc(talkData(a).displayName), cls: s.speaker === a.uuid ? "active" : "", data: { uuid: a.uuid } })).join("")}
+        <div class="afti-row">${people.map(a => btn({ action: "speaker", label: esc(talkData(a).displayName), cls: front === a.uuid ? "active" : "", data: { uuid: a.uuid } })).join("")}
           ${btn({ action: "speaker", icon: "fa-solid fa-ban", label: L("AFTI.TALKTO.NoSpeaker"), data: { uuid: "" } })}</div>
         <div class="afti-row">
           ${btn({ action: "addNpc", icon: "fa-solid fa-user-plus", label: L("AFTI.TALKTO.AddNpc") })}

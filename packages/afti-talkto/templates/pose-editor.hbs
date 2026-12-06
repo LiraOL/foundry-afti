@@ -3,6 +3,9 @@
     <label>{{localize "AFTI.TALKTO.DisplayName"}}</label>
     <input type="text" name="displayName" value="{{d.displayName}}">
   </div>
+  <div class="form-group"><label>{{localize "AFTI.TALKTO.Portrait"}}</label>
+    <div class="afti-row afti-grow"><input type="text" name="portrait" value="{{d.portrait}}" class="afti-grow" placeholder="{{localize "AFTI.TALKTO.PortraitEmpty"}}">
+    {{#if canBrowse}}<button type="button" class="afti-btn small" data-action="pick" data-target="portrait"><i class="fa-solid fa-file-image"></i></button>{{/if}}</div></div>
   {{#if isGM}}
   <fieldset class="afti-fieldset">
     <legend>{{localize "AFTI.TALKTO.NpcConfig"}}</legend>
@@ -32,14 +35,14 @@
     {{#each poses}}
     <div class="afti-card afti-talkto-pose">
       <div class="afti-row">
-        <img src="{{img}}" class="afti-talkto-thumb" style="{{#if mirror}}transform: scaleX(-1){{/if}}">
+        <img src="{{thumb}}" class="afti-talkto-thumb" style="{{#if mirror}}transform: scaleX(-1){{/if}}">
         <div class="afti-col afti-grow">
           <div class="afti-row">
             <input type="text" name="poses.{{index}}.name" value="{{name}}" class="afti-grow" placeholder="{{localize "AFTI.TALKTO.PoseNameHint"}}">
             <label class="afti-row" title="{{localize "AFTI.TALKTO.Default"}}"><input type="radio" name="defaultPose" value="{{id}}" {{checked isDefault}}> <i class="fa-solid fa-star"></i></label>
           </div>
           <div class="afti-row">
-            <input type="text" name="poses.{{index}}.img" value="{{img}}" class="afti-grow" placeholder="PNG/WebP">
+            <input type="text" name="poses.{{index}}.img" value="{{img}}" class="afti-grow" placeholder="{{localize "AFTI.TALKTO.PoseImgEmpty"}}">
             {{#if ../canBrowse}}<button type="button" class="afti-btn small" data-action="pick" data-target="poses.{{index}}.img"><i class="fa-solid fa-file-image"></i></button>{{/if}}
             <button type="button" class="afti-btn small" data-action="preview" data-target="poses.{{index}}.img" title="{{localize "AFTI.TALKTO.Preview"}}"><i class="fa-solid fa-eye"></i></button>
           </div>

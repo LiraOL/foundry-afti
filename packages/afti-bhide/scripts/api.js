@@ -121,7 +121,8 @@ export function canSee(observer, target) {
   if (!st?.hidden) return base;
   if (st.force === "visible") return { ...base, forced: "visible" };
   if (st.force === "hidden") return { ...base, visible: false, forced: "hidden", dc: Infinity };
-  const env = environmentModifier(center(tgt), tgt.parent);
+  // Un valor puesto a mano por el GM es la CD tal cual: el entorno no lo cambia.
+  const env = st.method === "fixed" ? { total: 0, breakdown: [] } : environmentModifier(center(tgt), tgt.parent);
   const breakdown = [...env.breakdown];
   // Con visión en la oscuridad, la oscuridad cuenta como penumbra.
   let obsMod = 0;
@@ -132,7 +133,13 @@ export function canSee(observer, target) {
   }
   const dc = Number(st.roll ?? 0) + env.total + obsMod;
   const passive = passiveOf(obs.actor);
-  return { visible: passive >= dc, dc, passive, roll: st.roll, breakdown };
+  const found = isFoundBy(tgt, obs.actor);       // lo descubrió con una tirada
+  return { visible: found || passive >= dc, found, dc, passive, roll: st.roll, breakdown };
+}
+
+/** ¿Ese actor ya lo ha descubierto con una tirada de Percepción? */
+export function isFoundBy(tokenDoc, actor) {
+  return !!actor && (state(tokenDoc)?.found ?? []).includes(actor.id);
 }
 
 /** Grupo: miembros del grupo principal o actores con propietario jugador. */

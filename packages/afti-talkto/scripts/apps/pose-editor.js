@@ -31,7 +31,9 @@ export class PoseEditor extends HandlebarsApplicationMixin(ApplicationV2) {
       d: this.draft, isGM: game.user.isGM, canBrowse,
       isNPC: !this.actor.hasPlayerOwner,
       sides: { auto: L("AFTI.TALKTO.Side.auto"), left: L("AFTI.TALKTO.Side.left"), right: L("AFTI.TALKTO.Side.right") },
-      poses: this.draft.poses.map((p, i) => ({ ...p, index: i, isDefault: p.id === this.draft.defaultPose })),
+      poses: this.draft.poses.map((p, i) => ({
+        ...p, index: i, isDefault: p.id === this.draft.defaultPose, thumb: p.img || this.draft.portrait || this.actor.img
+      })),
       repliesText: (this.draft.replies ?? []).join("\n"),
       actorId: this.actor.id,
       voices: [
@@ -56,6 +58,7 @@ export class PoseEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     }
     d.displayName = data.displayName ?? d.displayName;
     d.voice = data.voice ?? "";
+    d.portrait = String(data.portrait ?? d.portrait ?? "").trim();
     d.defaultPose = data.defaultPose ?? d.defaultPose;
     const poses = Object.values(data.poses ?? {});
     d.poses = poses.map((p, i) => ({
@@ -76,7 +79,7 @@ export class PoseEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     const n = this.draft.poses.length;
     this.draft.poses.push({
       id, name: L(`AFTI.TALKTO.PoseName.${names[n] ?? "neutral"}`),
-      img: n === 0 ? this.actor.img : "", scale: 1, offsetX: 0, offsetY: 0, mirror: false
+      img: "", scale: 1, offsetX: 0, offsetY: 0, mirror: false
     });
     if (!this.draft.defaultPose) this.draft.defaultPose = id;
     this.render();
@@ -109,13 +112,13 @@ export class PoseEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   static #onPreview(event, target) {
     const input = this.element.querySelector(`[name="${target.dataset.target}"]`);
     const img = target.closest(".afti-talkto-pose")?.querySelector("img");
-    if (img && input) img.src = input.value;
+    if (img && input) img.src = input.value || this.element.querySelector("[name=portrait]")?.value || this.actor.img;
   }
 
   static async #onSubmit() {
     this.#readForm();
     const d = this.draft;
-    const flags = { displayName: d.displayName, poses: d.poses, defaultPose: d.defaultPose, voice: d.voice };
+    const flags = { displayName: d.displayName, portrait: d.portrait, poses: d.poses, defaultPose: d.defaultPose, voice: d.voice };
     if (game.user.isGM) Object.assign(flags, {
       enabled: d.enabled, side: d.side, range: d.range, background: d.background,
       requireApproval: d.requireApproval, replies: d.replies

@@ -64,5 +64,8 @@
   "AFTI.LOOT.Settings.lootIcon.hint": "Imagen que aparece sobre los tokens con botín y en los cofres.",
   "AFTI.LOOT.TooFar": "Acércate más a {name} para saquearlo (máximo {n} casillas).",
   "AFTI.LOOT.Settings.lootRange.name": "Distancia para saquear (casillas)",
-  "AFTI.LOOT.Settings.lootRange.hint": "Hasta dónde puede estar el personaje del jugador para abrir un botín con doble clic."
+  "AFTI.LOOT.Settings.lootRange.hint": "Hasta dónde puede estar el personaje del jugador para abrir un botín con doble clic.",
+  "AFTI.LOOT.ActionDo.on": "Convertir en botín",
+  "AFTI.LOOT.ActionDo.show": "Convertir y enseñarlo",
+  "AFTI.LOOT.ActionDo.off": "Quitar el botín"
 }

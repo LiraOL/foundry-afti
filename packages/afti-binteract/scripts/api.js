@@ -2,7 +2,8 @@ export const MODULE_ID = "afti-binteract";
 export const TYPES = ["examine", "container", "lever", "trap", "hideSpot"];
 export const ICONS = {
   examine: "fa-solid fa-magnifying-glass", container: "fa-solid fa-box-open", lever: "fa-solid fa-toggle-on",
-  trap: "fa-solid fa-triangle-exclamation", hideSpot: "fa-solid fa-user-ninja"
+  trap: "fa-solid fa-triangle-exclamation", hideSpot: "fa-solid fa-user-ninja",
+  plate: "fa-solid fa-shoe-prints", zone: "fa-solid fa-vector-square", door: "fa-solid fa-door-open"
 };
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
 const SRC = { afti: { source: MODULE_ID } };
@@ -54,7 +55,7 @@ export function inRange(tokenDoc) {
 /*  Detección pasiva (tiles y comportamientos de trampa)               */
 /* ------------------------------------------------------------------ */
 
-function detectedList(doc) {
+export function detectedList(doc) {
   if (doc.documentName === "RegionBehavior") return doc.getFlag(MODULE_ID, "detectedBy") ?? [];
   return dataOf(doc)?.detectedBy ?? [];
 }
@@ -71,30 +72,17 @@ export function isDetected(doc, actor) {
   return detectedList(doc).includes(actor.id);
 }
 
-/** Lo ejecuta el GM: apunta qué actor ha detectado el objeto. */
-export async function gmMarkDetected({ uuid, actor }) {
-  const doc = await fromUuid(uuid);
-  const a = await fromUuid(actor);
-  if (!doc || !a) return { ok: false };
-  const dc = detectDC(doc);
-  const passive = Number(a.system?.skills?.prc?.passive ?? 10);
-  if (!dc || passive < dc) return { ok: false };
-  const list = new Set(detectedList(doc));
-  if (list.has(a.id)) return { ok: true };
-  list.add(a.id);
-  if (doc.documentName === "RegionBehavior") await doc.setFlag(MODULE_ID, "detectedBy", [...list]);
-  else await doc.update({ [`flags.${MODULE_ID}.detectedBy`]: [...list] }, SRC);
-  Hooks.callAll("afti.binteract.detected", doc, a);
-  ChatMessage.create({
-    content: `<p><i class="fa-solid fa-eye"></i> ${L("AFTI.BINTERACT.Detected", { name: a.name, label: labelOf(doc) })}</p>`,
-    whisper: game.users.filter(u => u.isGM || a.testUserPermission(u, "OWNER")).map(u => u.id),
-    speaker: ChatMessage.getSpeaker({ actor: a })
-  });
-  return { ok: true };
+/** GM: apunta qué actores han descubierto el objeto. */
+export async function markDetected(doc, actors) {
+  const before = detectedList(doc);
+  const list = [...new Set([...before, ...actors.map(a => a.id)])];
+  if (list.length === before.length) return;
+  await doc.update({ [`flags.${MODULE_ID}.detectedBy`]: list }, SRC);
+  for (const a of actors) if (!before.includes(a.id)) Hooks.callAll("afti.binteract.detected", doc, a);
 }
 
 export function labelOf(doc) {
-  if (doc.documentName === "RegionBehavior") return doc.system.label || doc.name || doc.parent?.name || L("AFTI.BINTERACT.Type.trap");
+  if (doc.documentName === "RegionBehavior") return doc.system.label || doc.name || doc.parent?.name || L(`AFTI.BINTERACT.Type.${doc.system.kind ?? "trap"}`);
   const d = dataOf(doc);
   return d?.label || L(`AFTI.BINTERACT.Type.${d?.type ?? "examine"}`);
 }
@@ -130,7 +118,10 @@ export async function gmUse({ target, token, roll = null, userId }) {
     return { ok: true, used: true };
   }
   const label = labelOf(tile);
-  const context = { userId, actor: tokenDoc.actor?.uuid, token: tokenDoc.uuid, tile: tile.uuid, speaker: ChatMessage.getSpeaker({ token: tokenDoc }) };
+  const context = {
+    userId, actor: tokenDoc.actor?.uuid, token: tokenDoc.uuid, tile: tile.uuid, scene: tile.parent.uuid, point: tileCenter(tile),
+    speaker: ChatMessage.getSpeaker({ token: tokenDoc })
+  };
   let success = true;
   if (d.check?.skill && Number.isFinite(Number(d.check.dc))) {
     if (!Number.isFinite(roll)) return { ok: false, needRoll: true, skill: d.check.skill, dc: d.check.dc };

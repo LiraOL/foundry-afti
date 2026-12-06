@@ -1,6 +1,7 @@
 import * as R from "./api.js";
 import { RepApp, npcDialog, factionDialog, tierBadge } from "./apps/rep-app.js";
 import { TiersMenu } from "./apps/tiers-menu.js";
+import { showChange } from "./hud.js";
 
 const { MODULE_ID } = R;
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
@@ -24,6 +25,11 @@ function registerSettings() {
   });
   reg("tiers", { scope: "world", config: false, type: Object, default: R.DEFAULT_TIERS, onChange: onDataChange });
   reg("priceByTier", { scope: "world", config: false, type: Object, default: R.DEFAULT_PRICES, onChange: onDataChange });
+  reg("hud", {
+    scope: "client", player: true, config: true, type: String, default: "mine",
+    choices: { mine: "AFTI.REP.Hud.mine", all: "AFTI.REP.Hud.all", off: "AFTI.REP.Hud.off" }
+  });
+  reg("hudVolume", { scope: "client", player: true, config: true, type: Number, default: 0.4, range: { min: 0, max: 1, step: 0.05 } });
   reg("playersSee", { scope: "world", config: true, type: Boolean, default: true, onChange: onDataChange });
   game.settings.registerMenu(MODULE_ID, "tiersMenu", {
     name: "AFTI.REP.TiersTitle", label: "AFTI.REP.TiersButton", hint: "AFTI.REP.TiersHint",
@@ -87,7 +93,20 @@ Hooks.once("init", () => {
   AFTI.core.actions.register("rep", async ({ target, value }) => {
     const v = typeof value === "object" && value ? value : { delta: Number(value) };
     return R.change(target, v.delta, { reason: v.reason ?? "", actor: v.actor ?? null });
-  }, { label: "AFTI.REP.Action", icon: "fa-solid fa-handshake" });
+  }, {
+    label: "AFTI.REP.Action", icon: "fa-solid fa-handshake",
+    target: { options: () => [
+      ...R.factions().map(f => ({ value: `faction:${f.id}`, label: f.name })),
+      ...game.actors.filter(a => a.type !== "character" && R.relevant(a)).map(a => ({ value: `npc:${a.id}`, label: a.name }))
+    ] },
+    value: {
+      normalize: v => (v && typeof v === "object" ? v : { delta: Number(v) || 0 }),
+      fields: [
+        { name: "delta", type: "number", label: "AFTI.REP.Delta", min: -100, max: 100, initial: 5 },
+        { name: "reason", type: "text", hint: "AFTI.REP.ReasonHint" }
+      ]
+    }
+  });
 
   game.keybindings.register(MODULE_ID, "open", {
     name: "AFTI.REP.Keybinding", editable: [{ key: "KeyR", modifiers: ["Shift"] }],
@@ -97,7 +116,9 @@ Hooks.once("init", () => {
 
 Hooks.once("ready", () => {
   // Avisos a todos los clientes (los hooks del documento técnico).
-  AFTI.core.on(`${MODULE_ID}.changed`, ({ key, value, delta, actor, tier, previous }) => {
+  AFTI.core.on(`${MODULE_ID}.changed`, (data, { user }) => {
+    const { key, value, delta, actor, tier, previous } = data;
+    if (user?.isGM && !data.silent) showChange(data);
     Hooks.callAll("afti.rep.changed", key, value, delta, actor);
     if (tier !== previous) Hooks.callAll("afti.rep.tierChanged", key, tier, previous, actor);
   });

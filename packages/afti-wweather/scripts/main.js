@@ -82,7 +82,8 @@ function createApi() {
   return {
     set: W.set, get: W.get, state: W.state, clearScene: W.clearScene,
     isIndoor: W.isIndoor, darkness: W.darkness, nativeEffect: W.nativeEffect,
-    indoorRegions: W.indoorRegions, makeIndoor: W.makeIndoor, drawIndoor: W.drawIndoor,
+    indoorRegions: W.indoorRegions, makeIndoor: W.makeIndoor, setIndoor: W.setIndoor, drawIndoor: W.drawIndoor,
+    selectRegion: W.selectRegion, splitRegion: W.splitRegion,
     isInside: isInsideNow, lightning, open, TYPES: W.TYPES, ICONS: W.ICONS,
     layer, sounds: () => ({ ...W.DEFAULT_SOUNDS, ...(game.settings.get(MODULE_ID, "sounds") ?? {}) })
   };
@@ -98,7 +99,13 @@ Hooks.once("init", () => {
     const scene = target ? await fromUuid(target) : null;
     await W.set(value?.type ?? "clear", value?.intensity ?? 0.6, { scene });
     return true;
-  }, { label: "AFTI.WWEATHER.Action", icon: "fa-solid fa-cloud-sun-rain" });
+  }, {
+    label: "AFTI.WWEATHER.Action", icon: "fa-solid fa-cloud-sun-rain",
+    value: { fields: [
+      { name: "type", type: "select", options: () => W.TYPES.map(t => ({ value: t, label: game.i18n.localize(`AFTI.WWEATHER.Type.${t}`) })), initial: "rain" },
+      { name: "intensity", type: "range", label: "AFTI.WWEATHER.Intensity", min: 0.1, max: 1, step: 0.1, initial: 0.6 }
+    ] }
+  });
 });
 
 Hooks.once("setup", () => {
@@ -125,9 +132,12 @@ Hooks.on("updateScene", (scene, changed) => {
 const followThrottled = foundry.utils.throttle(() => { fog.refresh(); updateSound(); }, 200);
 Hooks.on("controlToken", () => followThrottled());
 Hooks.on("refreshToken", token => { if (token === listenerToken()) followThrottled(); });
-for (const h of ["createRegion", "updateRegion", "deleteRegion", "createRegionBehavior", "updateRegionBehavior", "deleteRegionBehavior"]) {
-  Hooks.on(h, () => followThrottled());
-}
+const REGION_HOOKS = ["createRegion", "updateRegion", "deleteRegion", "createRegionBehavior", "updateRegionBehavior", "deleteRegionBehavior"];
+const refreshZones = foundry.utils.debounce(() => { if (app?.rendered) app.render(); Hooks.callAll("afti.wweather.zonesChanged"); }, 100);
+for (const h of REGION_HOOKS) Hooks.on(h, () => { followThrottled(); refreshZones(); });
+Hooks.on("canvasReady", () => refreshZones());
+// Al salir de la capa de regiones se olvida el «dibujar interior» pendiente.
+Hooks.on("activateSceneControls", () => { if (ui.controls.control?.name !== "regions") W.cancelDraw(); });
 Hooks.on("pauseGame", () => scheduleLightning());
 // Día / noche (W.Clock): el ambiente despejado cambia a sonidos nocturnos.
 Hooks.on("afti.wclock.phase", () => updateSound({ fade: 4000 }));
@@ -148,7 +158,7 @@ Hooks.once("ready", () => {
   if (AFTI.core.has("afti-wsound")) AFTI.wsound.registerLayer("weather", { label: "AFTI.WWEATHER.Title", layer: layer(), refresh: () => updateSound() });
   AFTI.core.ui.register({
     id: "wweather", module: MODULE_ID, label: "AFTI.WWEATHER.Title", icon: "fa-solid fa-cloud-sun-rain", order: 20,
-    refreshOn: ["afti.wweather.changed", "afti.wweather.indoorChanged", "canvasReady", "updateScene", "createRegionBehavior", "deleteRegionBehavior"],
+    refreshOn: ["afti.wweather.changed", "afti.wweather.indoorChanged", "afti.wweather.zonesChanged", "updateScene"],
     render(element) { renderPanel(element, { big: true }); }
   });
   Hooks.callAll("afti.wweather.ready", AFTI.wweather);

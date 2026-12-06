@@ -2,7 +2,7 @@
 GITHUB_USER = "LiraOL"   # cámbialo antes de publicar y ejecuta: python tools/build.py manifests
 REPO = f"https://github.com/{GITHUB_USER}/foundry-afti"
 AUTHOR = "Xia"
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 FOUNDRY_MIN = "14"
 FOUNDRY_VERIFIED = "14.367"
 DND5E = {"id": "dnd5e", "type": "system", "compatibility": {"minimum": "5.3.0"}}
@@ -42,11 +42,11 @@ MODULES = [
          description="Niebla de guerra con memoria: zonas recordadas con estilo, últimas posiciones y excepciones.",
          requires=[], dnd5e=False, recommends=["afti-bhide"]),
     dict(id="afti-bhide", key="bhide", name="B.Hide", code="HID", category="exploracion",
-         description="Esconderse con Sigilo contra la percepción pasiva de cada observador, con modificadores del entorno.",
+         description="Criaturas, puertas y mecanismos escondidos, y tiradas de Percepción para descubrirlos.",
          requires=[], dnd5e=True, recommends=["afti-bfog", "afti-binteract", "afti-wclock", "afti-wweather"],
          documentTypes={"RegionBehavior": {"zone": {}}}),
     dict(id="afti-binteract", key="binteract", name="B.Interact", code="INT", category="exploracion",
-         description="Objetos interactivos: examinar, contenedores, palancas, trampas y escondites.",
+         description="Eventos en el mapa (placas, trampas, zonas y puertas) y objetos interactivos: palancas, contenedores, cosas que examinar.",
          requires=[], dnd5e=True, recommends=["afti-bhide", "afti-loot"],
          documentTypes={"RegionBehavior": {"trap": {}}}),
     dict(id="afti-loot", key="loot", name="Loot", code="LOT", category="economia",

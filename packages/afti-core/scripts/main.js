@@ -1,6 +1,8 @@
 import { createCoreApi, dispatch, MODULE_ID, SOCKET } from "./api.js";
 import { patchSettingsConfig, prepareSettings } from "./settings-tab.js";
 import { patchTokenClicks } from "./token-actions.js";
+import { initSearch } from "./search.js";
+import { initEffects } from "./effects.js";
 
 const KEYS = ["gallery", "wallet", "talkto", "shopy", "wclock", "wcontrol", "wlight", "wweather",
   "wsound", "bfog", "bhide", "binteract", "loot", "rep", "wauto", "wtravel", "callgm"];
@@ -19,6 +21,9 @@ Hooks.once("init", () => {
     hint: "AFTI.CORE.Settings.debug.hint",
     scope: "client", config: true, type: Boolean, default: false
   });
+
+  initEffects();
+  initSearch();
 
   // Consulta común: ejecutar acciones en el GM activo (solo desde otro GM).
   AFTI.core.registerQuery("afti-core.runAction", async ({ action, context }, { user }) => {

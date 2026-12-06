@@ -6,7 +6,9 @@ Portadas de la galería (`afti-gallery/assets/*.webp`): originales, dibujadas po
 
 ## Sonidos
 
-Todos los archivos se convirtieron a Ogg Opus (48 kHz) con las herramientas del propio proyecto (`tools/audio/`). Los originales están en Freesound con licencia CC0: no exigen atribución, pero se citan aquí por cortesía y para que se pueda comprobar el origen.
+Los sonidos de los eventos (`afti-core/sounds/*.wav`: campanilla, campana, gong, clic, piedra, dardo, magia y alarma) son originales: los genera por código `tools/effects.py`, sin grabaciones de terceros. Los avisos de Wallet y Rep se sintetizan en el momento, sin archivos.
+
+El resto viene de Freesound. Esos archivos se convirtieron a Ogg Opus (48 kHz) con las herramientas del propio proyecto (`tools/audio/`). Los originales están en Freesound con licencia CC0: no exigen atribución, pero se citan aquí por cortesía y para que se pueda comprobar el origen.
 
 ### afti-wweather
 

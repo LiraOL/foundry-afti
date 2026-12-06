@@ -84,9 +84,72 @@ fieldset.afti-fieldset legend { color: var(--afti-accent); font-weight: 700; pad
 .afti-tools-section button { width: 100%; }
 
 /* Editor de acciones */
-.afti-actions-editor { display: flex; flex-direction: column; gap: 0.35rem; }
-.afti-action-row { flex-wrap: nowrap; }
-.afti-action-row select { max-width: 11rem; }
+.afti-actions-editor { display: flex; flex-direction: column; gap: 0.4rem; }
+.afti-action { display: flex; flex-direction: column; gap: 0.35rem; padding: 0.4rem 0.5rem; border-radius: 8px; background: var(--afti-bg-2); border-left: 3px solid var(--afti-accent); }
+.afti-action > .afti-row { gap: 0.35rem; }
+.afti-action > .afti-row:first-child { flex-wrap: nowrap; }
+.afti-action > .afti-row > i { width: 1.4rem; text-align: center; color: var(--afti-accent); }
+.afti-action select, .afti-action input:not([type="checkbox"]):not([type="range"]) { min-height: 36px; }
+.afti-action-body { padding-left: 1.75rem; }
+.afti-action-body:empty { display: none; }
+.afti-action-body > select { flex: 1 1 8rem; min-width: 0; }
+.afti-action-target { flex: 1 1 9rem; overflow: hidden; text-overflow: ellipsis; }
+.afti-field { display: flex; align-items: center; gap: 0.35rem; flex: 1 1 10rem; min-width: 0; font-weight: 400; }
+.afti-field > span { white-space: nowrap; color: var(--afti-muted); font-size: 0.9em; }
+.afti-field > input:not([type="checkbox"]), .afti-field > select, .afti-field > textarea { flex: 1; min-width: 3.5rem; }
+.afti-field.wide { flex-basis: 100%; }
+.afti-field.check { flex: 0 0 auto; }
+
+/* Elegir en el mapa */
+.afti-aside { display: none !important; }
+.afti-map-banner {
+  position: fixed; top: 84px; left: 50%; transform: translateX(-50%); z-index: 9990; display: flex; align-items: center; gap: 0.6rem;
+  padding: 0.4rem 0.5rem 0.4rem 1rem; border-radius: 999px; background: rgba(21, 16, 31, 0.96); color: #f3efe6;
+  border: 1px solid var(--afti-accent); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.6); font-size: 1rem; max-width: 92vw;
+}
+.afti-map-banner > i { color: var(--afti-accent); }
+.afti-map-banner .afti-btn { border-radius: 999px; color: inherit; }
+.afti-search p { margin: 0.15rem 0; }
+
+/* Avisos animados con contador (Wallet, Rep): por encima de las ventanas y de W.Control */
+#afti-counter-hud {
+  position: fixed; top: 96px; left: 50%; transform: translateX(-50%); z-index: 9980;
+  display: flex; flex-direction: column; align-items: center; gap: 0.4rem; pointer-events: none;
+}
+.afti-counter {
+  display: flex; align-items: center; gap: 0.6rem; min-width: 220px; padding: 0.4rem 0.9rem 0.4rem 0.45rem;
+  background: linear-gradient(90deg, rgba(14, 10, 20, 0.95), rgba(14, 10, 20, 0.85));
+  border: 1px solid rgba(217, 164, 65, 0.55); border-left: 4px solid #d9a441; border-radius: 10px;
+  color: #f2eadb; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55); font-variant-numeric: tabular-nums;
+  opacity: 0; transform: translateY(-8px) scale(0.97); transition: opacity 0.35s ease, transform 0.35s ease;
+}
+.afti-counter.pop { opacity: 1; transform: none; }
+.afti-counter.out { opacity: 0; transform: translateY(-6px); }
+.afti-counter.up { border-left-color: #7bc67b; }
+.afti-counter.down { border-left-color: #e5534b; }
+.afti-counter img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 1px solid rgba(255, 255, 255, 0.2); }
+.afti-counter-body { display: flex; flex-direction: column; line-height: 1.15; flex: 1; }
+.afti-counter-name { font-size: 0.75rem; color: #bfb6a6; text-transform: uppercase; letter-spacing: 0.06em; }
+.afti-counter-delta { font-size: 1.15rem; font-weight: 800; letter-spacing: 0.02em; transition: opacity 0.3s ease, font-size 0.3s ease; }
+.afti-counter.up .afti-counter-delta { color: #8fe08f; text-shadow: 0 0 10px rgba(123, 198, 123, 0.45); }
+.afti-counter.down .afti-counter-delta { color: #ff8a80; text-shadow: 0 0 10px rgba(229, 83, 75, 0.45); }
+.afti-counter.counting .afti-counter-delta, .afti-counter.done .afti-counter-delta { opacity: 0.65; font-size: 0.85rem; }
+.afti-counter-total { font-size: 1rem; color: #f2eadb; }
+.afti-counter-total i { color: #d9a441; }
+.afti-counter.counting .afti-counter-total { font-size: 1.25rem; font-weight: 800; }
+.afti-counter.counting.up .num { color: #8fe08f; }
+.afti-counter.counting.down .num { color: #ff8a80; }
+.afti-counter.done .afti-counter-total { font-size: 1.15rem; font-weight: 700; }
+.afti-counter-bar { position: relative; height: 8px; min-width: 190px; margin-top: 0.35rem; border-radius: 4px; background: rgba(255, 255, 255, 0.12); }
+.afti-counter-bar > span { position: absolute; top: 0; bottom: 0; border-radius: 4px; }
+.afti-counter-bar .fill { background: #7bc67b; }
+.afti-counter-bar .fill.neg { background: #e5534b; }
+.afti-counter-bar .ghost { background: rgba(255, 255, 255, 0.28); }
+.afti-counter-bar .zero { top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: rgba(255, 255, 255, 0.7); border-radius: 0; }
+.afti-counter-badge { display: inline-block; padding: 0.05rem 0.5rem; border-radius: 999px; font-size: 0.8rem; font-weight: 700; color: #fff; background: #666; vertical-align: middle; }
+.afti-counter-badge.bump { animation: afti-bump 0.6s ease; }
+@keyframes afti-bump { 35% { transform: scale(1.35); box-shadow: 0 0 14px rgba(255, 220, 140, 0.9); } }
+@media (prefers-reduced-motion: reduce) { .afti-counter { transition: none; } .afti-counter-badge.bump { animation: none; } }
 
 /* Menú de acciones del doble clic sobre un token */
 .afti-token-menu { position: fixed; z-index: 1000; min-width: 190px; display: flex; flex-direction: column; gap: 4px; padding: 6px;

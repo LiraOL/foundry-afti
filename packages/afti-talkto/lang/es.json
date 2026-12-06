@@ -57,7 +57,7 @@
   "AFTI.TALKTO.Scale": "Escala",
   "AFTI.TALKTO.Mirror": "Espejo",
   "AFTI.TALKTO.AddPose": "Añadir pose",
-  "AFTI.TALKTO.NoPoses": "Sin poses: se usará el retrato del personaje.",
+  "AFTI.TALKTO.NoPoses": "Sin poses: se usará la imagen de TalkTo o, si no hay, el retrato.",
   "AFTI.TALKTO.NoUpload": "No tienes permiso para buscar archivos: escribe la ruta de una imagen ya subida o pide al GM que la cargue.",
   "AFTI.TALKTO.Mode.talk": "Charla",
   "AFTI.TALKTO.Mode.shop": "Tienda",
@@ -99,5 +99,16 @@
   "AFTI.TALKTO.SpeakingAs": "En el chat hablas como {name}.",
   "AFTI.TALKTO.SayAs": "Hablar como",
   "AFTI.TALKTO.PlayerStarted": "{user} ha empezado a hablar con {npc}.",
-  "AFTI.TALKTO.PlayerJoined": "{user} se une a la conversación con {actor}."
+  "AFTI.TALKTO.PlayerJoined": "{user} se une a la conversación con {actor}.",
+  "AFTI.TALKTO.Portrait": "Imagen de TalkTo",
+  "AFTI.TALKTO.PortraitImage": "Imagen para las conversaciones",
+  "AFTI.TALKTO.PortraitHint": "Es la que se ve al hablar, en lugar del retrato o del token. Vacío: se usa el retrato de la ficha.",
+  "AFTI.TALKTO.PortraitClear": "Usar el retrato",
+  "AFTI.TALKTO.PortraitEmpty": "Vacío: el retrato de la ficha",
+  "AFTI.TALKTO.PoseImgEmpty": "Vacío: la imagen de TalkTo",
+  "AFTI.TALKTO.Fit.cover": "Llenar el marco (todas iguales; recorta lo que sobre)",
+  "AFTI.TALKTO.Fit.contain": "Imagen entera (sin recortar; puede dejar huecos)",
+  "AFTI.TALKTO.Settings.portraitFit.name": "Encuadre de los retratos",
+  "AFTI.TALKTO.Settings.portraitFit.hint": "Todos los retratos usan un marco del mismo tamaño. Elige si la imagen lo llena o se ve entera dentro.",
+  "AFTI.TALKTO.PortraitSaved": "Imagen de TalkTo guardada."
 }

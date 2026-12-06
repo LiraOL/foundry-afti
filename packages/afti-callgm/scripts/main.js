@@ -185,7 +185,9 @@ function addChatButton(controls) {
   const btn = document.createElement("button");
   btn.type = "button";
   btn.className = "afti-callgm-btn player";
-  btn.innerHTML = `<i class="fa-solid fa-hand"></i> ${L("AFTI.CALLGM.Button")}`;
+  btn.innerHTML = `<i class="fa-solid fa-hand"></i> <span>${L("AFTI.CALLGM.Button")}</span>`;
+  btn.dataset.tooltip = L("AFTI.CALLGM.Button");
+  btn.setAttribute("aria-label", L("AFTI.CALLGM.Button"));
   btn.addEventListener("click", () => AFTI.callgm.open());
   controls.append(btn);
 }

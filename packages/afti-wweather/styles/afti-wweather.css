@@ -24,3 +24,8 @@
 .afti-wweather-sound-grid { display: grid; grid-template-columns: max-content 1fr 1fr; gap: 0.35rem 0.5rem; align-items: center; }
 .afti-wweather-sound-grid input[type=text] { min-width: 0; font-size: 0.85em; }
 .afti-wweather-sound-label { font-weight: 600; }
+/* Zonas de interior */
+.afti-wweather-zones { max-height: 260px; overflow-y: auto; }
+.afti-wweather-zones > li .afti-btn { flex: 0 0 auto; }
+.afti-wweather-zones input[type=text] { min-width: 0; }
+.afti-wweather-others > summary { cursor: pointer; padding: 0.3rem 0; opacity: 0.8; }

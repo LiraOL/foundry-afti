@@ -58,7 +58,23 @@ export class ControlPanel extends HandlebarsApplicationMixin(ApplicationV2) {
     this.#hooks.push(["canvasReady", Hooks.on("canvasReady", () => this.#refreshBar())]);
   }
 
+  /** Se aparta para ver el mapa (elegir una puerta, localizar una zona…) y deja un botón para volver. */
+  tuck(on = true) {
+    if (!this.rendered) return;
+    this.element.classList.toggle("tucked", on);
+    document.getElementById("afti-wcontrol-back")?.remove();
+    if (!on) return;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "afti-wcontrol-back";
+    btn.className = "afti-btn primary";
+    btn.innerHTML = `<i class="fa-solid fa-tablet-screen-button"></i> ${L("AFTI.WCONTROL.Back")}`;
+    btn.addEventListener("click", () => this.tuck(false));
+    document.body.append(btn);
+  }
+
   _onClose(options) {
+    document.getElementById("afti-wcontrol-back")?.remove();
     this.#unhook();
     for (const t of this.#timers.values()) clearTimeout(t);
     this.#timers.clear();

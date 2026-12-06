@@ -209,7 +209,7 @@ export async function change(target, delta, { reason = "", actor = null, silent 
     await game.settings.set(MODULE_ID, "standings", all);
     const value = get(key, actorId);
     const now = tier(value);
-    const payload = { key, value, delta, actor: actorId, tier: now, previous: beforeTier };
+    const payload = { key, value, from: beforeValue, delta, actor: actorId, tier: now, previous: beforeTier, silent };
     AFTI.core.broadcast(`${MODULE_ID}.changed`, payload);
     if (!silent) announce(payload, reason);
     return payload;
