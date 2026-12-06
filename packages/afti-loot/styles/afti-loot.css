@@ -1,0 +1,27 @@
+/* Afti Tools · Loot */
+.afti-loot-app .window-content { min-width: 360px; }
+.afti-loot-head img { width: 48px; height: 48px; object-fit: contain; border: none; border-radius: 8px; }
+.afti-loot-head h3 { margin: 0; border: none; font-size: 1.2rem; }
+.afti-loot-gm { border-bottom: 1px solid rgba(217, 164, 65, 0.4); padding-bottom: 0.4rem; }
+.afti-loot-gm select, .afti-loot-recipient select { min-height: 40px; }
+.afti-loot-coins { background: rgba(217, 164, 65, 0.12); border-radius: 8px; padding: 0.35rem 0.6rem; font-size: 1.05rem; }
+.afti-loot-coins > i { color: var(--afti-accent); }
+.afti-loot-items { max-height: 50vh; overflow-y: auto; }
+.afti-loot-items input[name=qty] { width: 4rem; min-height: 40px; text-align: center; }
+.afti-loot-drop {
+  border: 2px dashed var(--afti-accent); border-radius: 10px; padding: 0.75rem; text-align: center;
+  color: var(--afti-muted);
+}
+.afti-loot-drop.over { background: rgba(217, 164, 65, 0.15); color: var(--afti-text); }
+.afti-loot-log summary { cursor: pointer; color: var(--afti-muted); }
+.afti-loot-log ul { margin: 0.25rem 0 0 0; padding-left: 1rem; font-size: 0.9em; max-height: 160px; overflow-y: auto; }
+.afti-loot-check { min-height: 44px; }
+.afti-loot-check img { border: none; border-radius: 6px; }
+.afti-loot-coin input { width: 4.5rem; min-height: 40px; }
+.afti-loot-msg { display: flex; align-items: center; gap: 0.4rem; }
+.afti-loot-msg img { border: none; flex: 0 0 28px; }
+.afti-loot-hud { position: relative; }
+.afti-loot-dot {
+  position: absolute; top: 4px; right: 4px; width: 9px; height: 9px; border-radius: 50%;
+  background: var(--afti-accent, #d9a441); box-shadow: 0 0 4px #000;
+}

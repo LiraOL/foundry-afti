@@ -1,0 +1,13 @@
+<div class="afti-col">
+  <p class="afti-muted">{{localize "AFTI.CALLGM.Private"}}</p>
+  {{#if allowText}}
+  <input type="text" name="text" maxlength="200" class="afti-input-big" placeholder="{{localize "AFTI.CALLGM.TextHint"}}">
+  {{/if}}
+  <div class="afti-callgm-reasons">
+    {{#each reasons}}
+    <button type="button" class="afti-btn {{#if urgent}}danger{{/if}}" data-action="send" data-reason="{{id}}">
+      <i class="{{icon}}"></i> <span>{{label}}</span>
+    </button>
+    {{/each}}
+  </div>
+</div>

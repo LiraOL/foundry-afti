@@ -1,0 +1,18 @@
+/* Afti Tools · W.Auto */
+.afti-wauto-tabs { border-bottom: 1px solid rgba(217, 164, 65, 0.4); padding-bottom: 0.4rem; }
+.afti-wauto-split { display: grid; grid-template-columns: 200px 1fr; gap: 0.75rem; align-items: start; }
+.afti-wauto-left { gap: 0.4rem; }
+.afti-wauto-routelist > li { cursor: pointer; }
+.afti-wauto-routelist > li.selected { outline: 2px solid var(--afti-accent); }
+.afti-wauto-routelist > li i { color: var(--afti-accent); }
+.afti-wauto-edit input, .afti-wauto-edit select, .afti-wauto-routine input, .afti-wauto-routine select,
+.afti-wauto-events input { min-height: 38px; }
+.afti-wauto-points { margin: 0; padding-left: 1.4rem; display: flex; flex-direction: column; gap: 0.25rem; max-height: 260px; overflow-y: auto; }
+.afti-wauto-steps > li { align-items: stretch; }
+.afti-wauto-steps [data-actions], .afti-wauto-events [data-actions] { padding-left: 1rem; border-left: 3px solid rgba(217, 164, 65, 0.4); }
+.afti-wauto-scrub input[type=range] { min-height: 40px; }
+.afti-wauto-time { font-variant-numeric: tabular-nums; min-width: 3.2rem; display: inline-block; }
+.afti-wauto-timeline { overflow-y: auto; max-height: 420px; }
+.afti-wauto-timeline > li { cursor: pointer; min-height: 40px; }
+.afti-wauto-timeline > li.past { opacity: 0.55; }
+.afti-wauto-preview .window-content { overflow: hidden; }

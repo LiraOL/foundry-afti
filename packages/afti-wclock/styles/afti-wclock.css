@@ -1,0 +1,36 @@
+#afti-wclock-widget {
+  position: fixed; z-index: 60; background: rgba(15, 12, 20, 0.88); color: #f2eadb;
+  border: 1px solid rgba(217, 164, 65, 0.7); border-radius: 12px; padding: 0.35rem 0.6rem;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.6); min-width: 170px; max-width: 320px; pointer-events: all;
+}
+.afti-wclock-handle { cursor: grab; touch-action: none; }
+.afti-wclock-head { display: flex; align-items: center; gap: 0.5rem; }
+.afti-wclock-time { font-size: 1.6rem; font-weight: 800; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+.afti-wclock-phase { font-size: 0.9rem; }
+.afti-wclock-phase.phase-dawn i { color: #ffb36b; }
+.afti-wclock-phase.phase-day i { color: #ffd84d; }
+.afti-wclock-phase.phase-dusk i { color: #c48fd9; }
+.afti-wclock-phase.phase-night i { color: #8fb0ff; }
+.afti-wclock-date { font-size: 0.8rem; color: #bfb6a6; margin-bottom: 0.2rem; }
+.afti-wclock-buttons { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+#afti-wclock-widget .afti-btn { color: #eee; }
+.afti-wclock-inner.big .afti-wclock-time { font-size: 3rem; }
+.afti-wclock-inner.big .afti-wclock-phase { font-size: 1.3rem; }
+.afti-wclock-inner.big .afti-wclock-date { font-size: 1rem; }
+.afti-wclock-inner.big .afti-wclock-buttons { gap: 0.5rem; }
+.afti-wclock-inner.big select { min-height: var(--afti-touch); font-size: 1rem; }
+/* Asa, plegado y modo icono */
+.afti-wclock-grip { cursor: grab; color: #8f8576; padding: 0 0.15rem; display: inline-flex; align-items: center; touch-action: none; }
+.afti-wclock-grip:active { cursor: grabbing; }
+.afti-wclock-mini { margin-left: auto; width: 24px; height: 24px; min-height: 0; line-height: 1; padding: 0; border: none; background: transparent; color: #bfb6a6; cursor: pointer; flex: 0 0 auto; }
+.afti-wclock-mini:hover { color: #fff; background: rgba(255,255,255,0.08); border-radius: 6px; }
+#afti-wclock-widget.collapsed { min-width: 0; padding: 0.2rem 0.3rem; border-radius: 999px; opacity: 0.85; }
+#afti-wclock-widget.collapsed:hover { opacity: 1; }
+.afti-wclock-inner.collapsed { display: flex; align-items: center; gap: 0.15rem; }
+.afti-wclock-pill { width: 30px; height: 30px; min-height: 0; padding: 0; border-radius: 50%; border: none; background: transparent; color: #f2eadb; cursor: pointer; position: relative; font-size: 1rem; }
+.afti-wclock-pill.phase-dawn > i:first-child { color: #ffb36b; }
+.afti-wclock-pill.phase-day > i:first-child { color: #ffd84d; }
+.afti-wclock-pill.phase-dusk > i:first-child { color: #c48fd9; }
+.afti-wclock-pill.phase-night > i:first-child { color: #8fb0ff; }
+.afti-wclock-run { position: absolute; right: -2px; bottom: 0; font-size: 0.55rem; color: #7bc67b; }
+.afti-wclock-why { font-size: 0.75rem; color: #d9a441; margin-bottom: 0.2rem; }

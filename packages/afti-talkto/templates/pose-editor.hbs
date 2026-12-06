@@ -1,0 +1,64 @@
+<div class="afti-col afti-form">
+  <div class="form-group">
+    <label>{{localize "AFTI.TALKTO.DisplayName"}}</label>
+    <input type="text" name="displayName" value="{{d.displayName}}">
+  </div>
+  {{#if isGM}}
+  <fieldset class="afti-fieldset">
+    <legend>{{localize "AFTI.TALKTO.NpcConfig"}}</legend>
+    <label class="afti-row"><input type="checkbox" name="enabled" {{checked d.enabled}}> {{localize "AFTI.TALKTO.Enabled"}}</label>
+    <div class="form-group"><label>{{localize "AFTI.TALKTO.SideLabel"}}</label>
+      <select name="side">{{selectOptions sides selected=d.side}}</select></div>
+    <div class="form-group"><label>{{localize "AFTI.TALKTO.Range"}}</label>
+      <input type="number" name="range" value="{{d.range}}" min="0" step="1"></div>
+    <div class="form-group"><label>{{localize "AFTI.TALKTO.Background"}}</label>
+      <div class="afti-row afti-grow"><input type="text" name="background" value="{{d.background}}" class="afti-grow">
+      {{#if canBrowse}}<button type="button" class="afti-btn small" data-action="pick" data-target="background"><i class="fa-solid fa-file-image"></i></button>{{/if}}</div></div>
+    <label class="afti-row"><input type="checkbox" name="requireApproval" {{checked d.requireApproval}}> {{localize "AFTI.TALKTO.RequireApproval"}}</label>
+    <div class="form-group stacked"><label>{{localize "AFTI.TALKTO.Replies"}}</label>
+      <textarea name="replies" rows="3" placeholder="{{localize "AFTI.TALKTO.RepliesHint"}}">{{repliesText}}</textarea></div>
+  </fieldset>
+  {{/if}}
+  <div class="form-group"><label>{{localize "AFTI.TALKTO.Voice"}}</label>
+    <div class="afti-row afti-grow"><input type="text" name="voice" value="{{d.voice}}" class="afti-grow" list="afti-talkto-voices-{{actorId}}" placeholder="{{localize "AFTI.TALKTO.VoiceDefault"}}">
+    <datalist id="afti-talkto-voices-{{actorId}}">{{#each voices}}<option value="{{value}}">{{label}}</option>{{/each}}</datalist>
+    <button type="button" class="afti-btn small" data-action="voiceTest" data-tooltip="AFTI.TALKTO.VoiceTest"><i class="fa-solid fa-volume-high"></i></button>
+    {{#if canBrowse}}<button type="button" class="afti-btn small" data-action="pick" data-target="voice" data-type="audio"><i class="fa-solid fa-file-audio"></i></button>{{/if}}</div></div>
+  <p class="afti-hint">{{localize "AFTI.TALKTO.VoiceHint"}}</p>
+
+  <h3 class="afti-section-title"><i class="fa-solid fa-masks-theater"></i> {{localize "AFTI.TALKTO.Poses"}}</h3>
+  {{#unless canBrowse}}<p class="afti-hint">{{localize "AFTI.TALKTO.NoUpload"}}</p>{{/unless}}
+  <div class="afti-talkto-poses afti-col">
+    {{#each poses}}
+    <div class="afti-card afti-talkto-pose">
+      <div class="afti-row">
+        <img src="{{img}}" class="afti-talkto-thumb" style="{{#if mirror}}transform: scaleX(-1){{/if}}">
+        <div class="afti-col afti-grow">
+          <div class="afti-row">
+            <input type="text" name="poses.{{index}}.name" value="{{name}}" class="afti-grow" placeholder="{{localize "AFTI.TALKTO.PoseNameHint"}}">
+            <label class="afti-row" title="{{localize "AFTI.TALKTO.Default"}}"><input type="radio" name="defaultPose" value="{{id}}" {{checked isDefault}}> <i class="fa-solid fa-star"></i></label>
+          </div>
+          <div class="afti-row">
+            <input type="text" name="poses.{{index}}.img" value="{{img}}" class="afti-grow" placeholder="PNG/WebP">
+            {{#if ../canBrowse}}<button type="button" class="afti-btn small" data-action="pick" data-target="poses.{{index}}.img"><i class="fa-solid fa-file-image"></i></button>{{/if}}
+            <button type="button" class="afti-btn small" data-action="preview" data-target="poses.{{index}}.img" title="{{localize "AFTI.TALKTO.Preview"}}"><i class="fa-solid fa-eye"></i></button>
+          </div>
+          <div class="afti-row afti-talkto-nums">
+            <label>{{localize "AFTI.TALKTO.Scale"}} <input type="number" name="poses.{{index}}.scale" value="{{scale}}" step="0.05" min="0.1"></label>
+            <label>X <input type="number" name="poses.{{index}}.offsetX" value="{{offsetX}}" step="5"></label>
+            <label>Y <input type="number" name="poses.{{index}}.offsetY" value="{{offsetY}}" step="5"></label>
+            <label><input type="checkbox" name="poses.{{index}}.mirror" {{checked mirror}}> {{localize "AFTI.TALKTO.Mirror"}}</label>
+          </div>
+        </div>
+        <button type="button" class="afti-btn small danger" data-action="removePose" data-index="{{index}}"><i class="fa-solid fa-trash"></i></button>
+      </div>
+    </div>
+    {{else}}
+    <p class="afti-empty">{{localize "AFTI.TALKTO.NoPoses"}}</p>
+    {{/each}}
+  </div>
+  <div class="afti-row">
+    <button type="button" class="afti-btn afti-grow" data-action="addPose"><i class="fa-solid fa-plus"></i> {{localize "AFTI.TALKTO.AddPose"}}</button>
+    <button type="submit" class="afti-btn primary afti-grow"><i class="fa-solid fa-save"></i> {{localize "AFTI.CORE.Save"}}</button>
+  </div>
+</div>

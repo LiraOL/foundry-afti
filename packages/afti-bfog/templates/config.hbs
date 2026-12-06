@@ -1,0 +1,15 @@
+<div class="afti-col">
+  <label class="afti-row"><input type="checkbox" name="tokenVision" {{checked tokenVision}}> {{localize "AFTI.BFOG.TokenVision"}}</label>
+  <label class="afti-row">{{localize "AFTI.BFOG.FogExploration"}}
+    <select name="fogMode" class="afti-grow">{{#each fogModes}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+  <div class="afti-bfog-diagbox"></div>
+  <hr>
+  <label class="afti-row"><input type="checkbox" name="enabled" {{checked cfg.enabled}}> {{localize "AFTI.BFOG.Styled"}}</label>
+  <label class="afti-row">{{localize "AFTI.BFOG.Saturation"}}
+    <input type="range" name="exploredSaturation" min="0" max="1" step="0.05" value="{{cfg.exploredSaturation}}" class="afti-grow"></label>
+  <label class="afti-row">{{localize "AFTI.BFOG.Brightness"}}
+    <input type="range" name="exploredBrightness" min="0" max="1" step="0.05" value="{{cfg.exploredBrightness}}" class="afti-grow"></label>
+  <label class="afti-row"><input type="checkbox" name="ghosts" {{checked cfg.ghosts}}> {{localize "AFTI.BFOG.Ghosts"}}</label>
+  <p class="afti-hint">{{localize "AFTI.BFOG.ConfigHint"}}</p>
+  <button type="submit" class="afti-btn primary"><i class="fa-solid fa-floppy-disk"></i> {{localize "AFTI.CORE.Save"}}</button>
+</div>

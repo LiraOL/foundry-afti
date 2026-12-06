@@ -1,0 +1,7 @@
+<div class="afti-col">
+  <p class="afti-hint">{{localize "AFTI.BHIDE.ModsHint"}}</p>
+  {{#each rows}}
+  <label class="afti-row">{{label}} <span class="afti-grow"></span><input type="number" name="{{key}}" value="{{value}}" step="1" style="width:5rem"></label>
+  {{/each}}
+  <button type="submit" class="afti-btn primary"><i class="fa-solid fa-floppy-disk"></i> {{localize "AFTI.CORE.Save"}}</button>
+</div>

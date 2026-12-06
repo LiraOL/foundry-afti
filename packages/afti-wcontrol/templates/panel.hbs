@@ -1,0 +1,39 @@
+<div class="afti-wcontrol-frame" style="zoom: {{scale}}">
+  <header class="afti-wcontrol-bar">
+    <h2><i class="fa-solid fa-tablet-screen-button"></i> W.Control</h2>
+    <span class="afti-wcontrol-scene">{{sceneName}}</span>
+    <span class="afti-grow"></span>
+    <button type="button" class="afti-btn {{#if paused}}danger{{/if}}" data-action="pause">
+      {{#if paused}}<i class="fa-solid fa-play"></i> <span>{{localize "AFTI.WCONTROL.Unpause"}}</span>
+      {{else}}<i class="fa-solid fa-pause"></i> <span>{{localize "AFTI.WCONTROL.Pause"}}</span>{{/if}}
+    </button>
+    <button type="button" class="afti-btn danger" data-action="stopAll"><i class="fa-solid fa-hand"></i> <span>{{localize "AFTI.WCONTROL.StopAll"}}</span></button>
+    <button type="button" class="afti-btn" data-action="zoom" data-delta="-0.1" title="{{localize "AFTI.WCONTROL.Smaller"}}"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+    <button type="button" class="afti-btn" data-action="zoom" data-delta="0.1" title="{{localize "AFTI.WCONTROL.Bigger"}}"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+    <button type="button" class="afti-btn" data-action="closePanel" title="{{localize "AFTI.CORE.Close"}}"><i class="fa-solid fa-xmark"></i></button>
+  </header>
+  <nav class="afti-wcontrol-nav">
+    {{#each sections}}
+    <button type="button" class="afti-btn small {{#unless hidden}}active{{/unless}}" data-action="toggleSection" data-id="{{id}}" {{#if pinned}}disabled{{/if}}>
+      <i class="{{icon}}"></i> <span>{{label}}</span>
+    </button>
+    {{/each}}
+  </nav>
+  <main class="afti-wcontrol-grid {{#if focused}}is-focused{{/if}}">
+    <div class="afti-wcontrol-cols">
+    {{#each visible}}
+    <section class="afti-wcontrol-section {{#if pinned}}pinned{{/if}}" data-section="{{id}}">
+      <header>
+        <i class="{{icon}}"></i> <span class="afti-grow">{{label}}</span>
+        <button type="button" class="afti-btn small" data-action="focus" title="{{localize "AFTI.WCONTROL.Focus"}}">
+          <i class="fa-solid {{#if (eq ../focused id)}}fa-compress{{else}}fa-expand{{/if}}"></i>
+        </button>
+      </header>
+      <div class="afti-wcontrol-body" data-section-body="{{id}}"></div>
+    </section>
+    {{else}}
+    <p class="afti-empty">{{localize "AFTI.WCONTROL.NoSections"}}</p>
+    {{/each}}
+    </div>
+  </main>
+</div>

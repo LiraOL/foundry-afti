@@ -1,0 +1,44 @@
+.afti-wallet-coins { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.afti-wallet-coin { display: flex; flex-direction: column; gap: 0.2rem; }
+.afti-wallet-coin input { width: 4rem; }
+.afti-wallet-chip {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 1.8rem; height: 1.8rem;
+  border-radius: 50%; font-weight: 700; color: #1b1408; background: #d9a441; font-size: 0.85rem;
+}
+.coin-pp .afti-wallet-chip { background: #e5e4e2; }
+.coin-ep .afti-wallet-chip { background: #b8c9a3; }
+.coin-sp .afti-wallet-chip { background: #c0c0c0; }
+.coin-cp .afti-wallet-chip { background: #c47a3a; }
+.afti-wallet-log li.afti-undone, .afti-wallet-log .afti-undone { text-decoration: line-through; opacity: 0.6; }
+.afti-wallet-msg i.fa-coins { color: #d9a441; }
+.afti-wallet-msg ul { margin: 0.25rem 0 0 1rem; padding: 0; }
+/* Aviso animado de monedas */
+#afti-wallet-hud {
+  position: fixed; top: 96px; left: 50%; transform: translateX(-50%); z-index: 80;
+  display: flex; flex-direction: column; align-items: center; gap: 0.4rem; pointer-events: none;
+}
+.afti-wallet-hud-row {
+  display: flex; align-items: center; gap: 0.6rem; min-width: 220px; padding: 0.4rem 0.9rem 0.4rem 0.45rem;
+  background: linear-gradient(90deg, rgba(14, 10, 20, 0.92), rgba(14, 10, 20, 0.75));
+  border: 1px solid rgba(217, 164, 65, 0.55); border-left: 4px solid #d9a441; border-radius: 10px;
+  color: #f2eadb; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55); font-variant-numeric: tabular-nums;
+  opacity: 0; transform: translateY(-8px) scale(0.97); transition: opacity 0.35s ease, transform 0.35s ease;
+}
+.afti-wallet-hud-row.pop { opacity: 1; transform: none; }
+.afti-wallet-hud-row.out { opacity: 0; transform: translateY(-6px); }
+.afti-wallet-hud-row.up { border-left-color: #7bc67b; }
+.afti-wallet-hud-row.down { border-left-color: #e5534b; }
+.afti-wallet-hud-row img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 1px solid rgba(255, 255, 255, 0.2); }
+.afti-wallet-hud-body { display: flex; flex-direction: column; line-height: 1.15; }
+.afti-wallet-hud-name { font-size: 0.75rem; color: #bfb6a6; text-transform: uppercase; letter-spacing: 0.06em; }
+.afti-wallet-hud-delta { font-size: 1.15rem; font-weight: 800; letter-spacing: 0.02em; transition: opacity 0.3s ease, font-size 0.3s ease; }
+.afti-wallet-hud-row.up .afti-wallet-hud-delta { color: #8fe08f; text-shadow: 0 0 10px rgba(123, 198, 123, 0.45); }
+.afti-wallet-hud-row.down .afti-wallet-hud-delta { color: #ff8a80; text-shadow: 0 0 10px rgba(229, 83, 75, 0.45); }
+.afti-wallet-hud-row.counting .afti-wallet-hud-delta, .afti-wallet-hud-row.done .afti-wallet-hud-delta { opacity: 0.65; font-size: 0.85rem; }
+.afti-wallet-hud-total { font-size: 1rem; color: #f2eadb; }
+.afti-wallet-hud-total i { color: #d9a441; }
+.afti-wallet-hud-row.counting .afti-wallet-hud-total { font-size: 1.25rem; font-weight: 800; }
+.afti-wallet-hud-row.counting.up .num { color: #8fe08f; }
+.afti-wallet-hud-row.counting.down .num { color: #ff8a80; }
+.afti-wallet-hud-row.done .afti-wallet-hud-total { font-size: 1.15rem; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .afti-wallet-hud-row { transition: none; } }

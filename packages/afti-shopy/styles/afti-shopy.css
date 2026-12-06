@@ -1,0 +1,18 @@
+.afti-shopy-drop {
+  border: 2px dashed var(--afti-accent); border-radius: 10px; padding: 1rem; text-align: center;
+  color: var(--afti-muted); min-height: 56px;
+}
+.afti-shopy-drop.over { background: rgba(217, 164, 65, 0.15); color: var(--afti-text); }
+.afti-shopy-items { overflow-y: auto; flex: 1; }
+.afti-shopy-items li label { display: flex; align-items: center; gap: 0.25rem; font-size: 0.85rem; }
+.afti-shopy-out { opacity: 0.5; }
+.afti-shopy-view { display: flex; flex-direction: column; gap: 0.5rem; }
+.afti-shopy-view .afti-btn { color: #eee; }
+.afti-shopy-list { max-height: 40vh; overflow-y: auto; }
+.afti-shopy-list li { background: rgba(255, 255, 255, 0.06); }
+.afti-shopy-cart { border-top: 1px solid rgba(217, 164, 65, 0.5); padding-top: 0.5rem; }
+.afti-shopy-view input, .afti-shopy-view select { min-height: 40px; background: rgba(255,255,255,0.08); color: #fff; }
+.afti-shopy-msg i { color: #d9a441; }
+.afti-shopy-msg ul { margin: 0.25rem 0 0 1rem; padding: 0; }
+.afti-shopy-editor .afti-shopy-icon-prev { width: 32px; height: 32px; border-radius: 50%; border: 2px solid #d9a441; background: #15101f; padding: 3px; object-fit: contain; }
+.afti-shopy-editor file-picker { display: flex; gap: 0.25rem; }

@@ -1,0 +1,29 @@
+<div class="afti-col">
+  <fieldset class="afti-fieldset">
+    <legend><i class="fa-solid fa-clock"></i> {{localize "AFTI.WLIGHT.Schedule.title"}}</legend>
+    <select name="mode">{{selectOptions modes selected=mode}}</select>
+    <div class="afti-row">
+      <label>{{localize "AFTI.WLIGHT.On"}} <input type="text" name="on" value="{{on}}" placeholder="19:00" style="width:5rem"></label>
+      <label>{{localize "AFTI.WLIGHT.Off"}} <input type="text" name="off" value="{{off}}" placeholder="07:00" style="width:5rem"></label>
+    </div>
+    <div class="afti-row">
+      {{#each phases}}<label class="afti-row"><input type="checkbox" name="phase.{{id}}" {{checked checked}}> {{label}}</label>{{/each}}
+    </div>
+    <p class="afti-hint">{{localize "AFTI.WLIGHT.Schedule.hint"}}</p>
+  </fieldset>
+  <fieldset class="afti-fieldset">
+    <legend><i class="fa-solid fa-sun"></i> {{localize "AFTI.WLIGHT.Projection.title"}}</legend>
+    <label class="afti-row"><input type="checkbox" name="projection.enabled" {{checked projection.enabled}}> {{localize "AFTI.WLIGHT.Projection.enabled"}}</label>
+    <div class="afti-row">
+      <label>{{localize "AFTI.WLIGHT.Projection.length"}} <input type="number" name="projection.length" value="{{projection.length}}" min="0.5" step="0.5" style="width:4rem"></label>
+      <label>{{localize "AFTI.WLIGHT.Projection.width"}} <input type="number" name="projection.width" value="{{projection.width}}" min="0.25" step="0.25" style="width:4rem"></label>
+    </div>
+    <div class="afti-row">
+      <label>{{localize "AFTI.WLIGHT.Projection.color"}} <input type="color" name="projection.color" value="{{projection.color}}"></label>
+      <label>{{localize "AFTI.WLIGHT.Projection.alpha"}} <input type="number" name="projection.alpha" value="{{projection.alpha}}" min="0" max="1" step="0.05" style="width:4rem"></label>
+    </div>
+    <p class="afti-hint">{{localize "AFTI.WLIGHT.Projection.hint"}}</p>
+  </fieldset>
+  <label class="afti-row"><input type="checkbox" name="flicker" {{checked flicker}}> {{localize "AFTI.WLIGHT.Flicker"}}</label>
+  <button type="submit" class="afti-btn primary"><i class="fa-solid fa-floppy-disk"></i> {{localize "AFTI.CORE.Save"}}</button>
+</div>

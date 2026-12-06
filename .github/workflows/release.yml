@@ -1,0 +1,41 @@
+# Publica una versión de Afti Tools: al subir la etiqueta v<VERSION> (p. ej. v0.1.0)
+# genera los module.json, empaqueta los 18 módulos y los adjunta a la release.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Comprobar versión y usuario
+        run: |
+          V=$(python -c "import sys; sys.path.insert(0, 'tools'); import modules_meta as m; print(m.VERSION)")
+          U=$(python -c "import sys; sys.path.insert(0, 'tools'); import modules_meta as m; print(m.GITHUB_USER)")
+          if [ "v$V" != "$GITHUB_REF_NAME" ]; then echo "::error::La etiqueta $GITHUB_REF_NAME no coincide con VERSION=$V (tools/modules_meta.py)"; exit 1; fi
+          if [ "$U" = "<usuario>" ]; then echo "::error::Pon tu usuario de GitHub en GITHUB_USER (tools/modules_meta.py)"; exit 1; fi
+
+      - name: Manifiestos y zips
+        run: |
+          python tools/build.py manifests
+          python tools/build.py zip
+
+      - name: Crear la release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Afti Tools ${{ github.ref_name }}
+          files: |
+            dist/*.zip
+            dist/*.json
+            catalog.json

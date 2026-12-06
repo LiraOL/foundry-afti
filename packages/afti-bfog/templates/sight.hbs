@@ -1,0 +1,7 @@
+<div class="afti-col">
+  <p>{{localize "AFTI.BFOG.SightHint" name=name}}</p>
+  {{#each users}}
+  <label class="afti-row"><input type="checkbox" name="{{id}}" {{checked checked}}> <span style="color: {{color}}">●</span> {{name}}</label>
+  {{else}}<p class="afti-empty">{{localize "AFTI.BFOG.NoPlayers"}}</p>{{/each}}
+  <button type="submit" class="afti-btn primary"><i class="fa-solid fa-floppy-disk"></i> {{localize "AFTI.CORE.Save"}}</button>
+</div>

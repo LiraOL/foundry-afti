@@ -1,0 +1,155 @@
+export const MODULE_ID = "afti-bhide";
+const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
+const setting = k => game.settings.get(MODULE_ID, k);
+
+export const DEFAULT_MODIFIERS = { night: 2, dim: 2, dark: 5, fog: 3, rain: 1, storm: 2, snow: 1 };
+
+export function modifiers() {
+  return { ...DEFAULT_MODIFIERS, ...(setting("modifiers") ?? {}) };
+}
+
+/** Reglas: "2014" o "2024". En automático, según el ajuste de reglas de dnd5e. */
+export function rules() {
+  const r = setting("rules");
+  if (r === "2014" || r === "2024") return r;
+  try { return game.settings.get("dnd5e", "rulesVersion") === "legacy" ? "2014" : "2024"; } catch { return "2024"; }
+}
+
+export function state(tokenDoc) {
+  return tokenDoc?.flags?.[MODULE_ID] ?? null;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Entorno                                                            */
+/* ------------------------------------------------------------------ */
+
+/** Nivel de luz en un punto: "bright", "dim" o "dark". */
+export function lightLevel(point) {
+  const scene = canvas.scene;
+  const darkness = canvas.environment?.darknessLevel ?? scene?.environment?.darknessLevel ?? 0;
+  const gl = scene?.environment?.globalLight;
+  let level = "dark";
+  if (gl?.enabled && darkness >= (gl.darkness?.min ?? 0) && darkness <= (gl.darkness?.max ?? 1)) level = "bright";
+  else if (darkness < 0.35) level = "bright";
+  else if (darkness < 0.7) level = "dim";
+  if (level === "bright") return level;
+  for (const src of canvas.effects?.lightSources ?? []) {
+    if (!src.active || src.isPreview || src.data?.disabled) continue;
+    if (src.constructor.name.includes("Global")) continue;
+    if (!src.shape?.contains?.(point.x, point.y)) continue;
+    const d = Math.hypot(point.x - src.data.x, point.y - src.data.y);
+    if (d <= (src.data.bright ?? 0)) return "bright";
+    level = "dim";
+  }
+  return level;
+}
+
+function hideSpotBonus(point) {
+  if (!AFTI.core.has("afti-binteract")) return 0;
+  let best = 0;
+  for (const tile of canvas.scene?.tiles ?? []) {
+    const f = tile.flags?.["afti-binteract"];
+    if (f?.type !== "hideSpot") continue;
+    const gs = canvas.grid.size;
+    const cx = tile.x + tile.width / 2, cy = tile.y + tile.height / 2;
+    const reach = Math.max(tile.width, tile.height) / 2 + (Number(f.range ?? 1)) * gs;
+    if (Math.hypot(point.x - cx, point.y - cy) <= reach) best = Math.max(best, Number(f.hideBonus ?? 2));
+  }
+  return best;
+}
+
+/**
+ * Suma de modificadores del entorno en un punto (para quien se esconde).
+ * @returns {{total:number, breakdown:{label:string,value:number}[], light:string}}
+ */
+export function environmentModifier(point, scene = canvas.scene) {
+  const mods = modifiers();
+  const out = [];
+  const add = (label, value) => { if (value) out.push({ label, value }); };
+  const p = { x: point.x, y: point.y, elevation: point.elevation ?? 0 };
+
+  if (AFTI.core.has("afti-wclock") && AFTI.wclock.now().phase === "night") add(L("AFTI.BHIDE.Mod.night"), mods.night);
+  const light = lightLevel(p);
+  if (light === "dim") add(L("AFTI.BHIDE.Mod.dim"), mods.dim);
+  if (light === "dark") add(L("AFTI.BHIDE.Mod.dark"), mods.dark);
+  if (AFTI.core.has("afti-wweather") && !AFTI.wweather.isIndoor(p, scene)) {
+    const w = AFTI.wweather.get(scene);
+    if (["fog", "rain", "storm", "snow"].includes(w.type)) add(L(`AFTI.BHIDE.Mod.${w.type}`), mods[w.type]);
+  }
+  const spot = hideSpotBonus(p);
+  if (spot) add(L("AFTI.BHIDE.Mod.hideSpot"), spot);
+  for (const region of scene?.regions ?? []) {
+    const zones = region.behaviors.filter(b => b.type === `${MODULE_ID}.zone` && !b.disabled);
+    const flagMod = Number(region.flags?.[MODULE_ID]?.modifier ?? 0);
+    if (!zones.length && !flagMod) continue;
+    if (!region.testPoint(p)) continue;
+    for (const z of zones) add(z.system.label || region.name, Number(z.system.modifier) || 0);
+    if (flagMod) add(region.flags[MODULE_ID].label || region.name, flagMod);
+  }
+  return { total: out.reduce((s, x) => s + x.value, 0), breakdown: out, light };
+}
+
+/* ------------------------------------------------------------------ */
+/*  Quién ve a quién                                                   */
+/* ------------------------------------------------------------------ */
+
+function center(token) {
+  const t = token.object ?? token;
+  if (t.center) return { x: t.center.x, y: t.center.y, elevation: t.document?.elevation ?? 0 };
+  const gs = canvas.grid.size;
+  return { x: token.x + token.width * gs / 2, y: token.y + token.height * gs / 2, elevation: token.elevation ?? 0 };
+}
+
+export function darkvisionOf(actor) {
+  const s = actor?.system?.attributes?.senses;
+  return Number(s?.ranges?.darkvision ?? s?.darkvision ?? 0) || 0;
+}
+
+export function passiveOf(actor) {
+  return Number(actor?.system?.skills?.prc?.passive ?? 10);
+}
+
+/**
+ * ¿El observador detecta al escondido?
+ * @returns {{visible:boolean, dc:number, passive:number, breakdown:{label,value}[]}}
+ */
+export function canSee(observer, target) {
+  const obs = observer.document ?? observer;
+  const tgt = target.document ?? target;
+  const st = state(tgt);
+  const base = { visible: true, dc: 0, passive: passiveOf(obs.actor), breakdown: [] };
+  if (!st?.hidden) return base;
+  if (st.force === "visible") return { ...base, forced: "visible" };
+  if (st.force === "hidden") return { ...base, visible: false, forced: "hidden", dc: Infinity };
+  const env = environmentModifier(center(tgt), tgt.parent);
+  const breakdown = [...env.breakdown];
+  // Con visión en la oscuridad, la oscuridad cuenta como penumbra.
+  let obsMod = 0;
+  if (env.light === "dark" && darkvisionOf(obs.actor) > 0) {
+    const m = modifiers();
+    obsMod = -(m.dark - m.dim);
+    breakdown.push({ label: L("AFTI.BHIDE.Mod.darkvision"), value: obsMod });
+  }
+  const dc = Number(st.roll ?? 0) + env.total + obsMod;
+  const passive = passiveOf(obs.actor);
+  return { visible: passive >= dc, dc, passive, roll: st.roll, breakdown };
+}
+
+/** Grupo: miembros del grupo principal o actores con propietario jugador. */
+export function partyActors() {
+  const members = game.actors.party?.system?.members?.map(m => m.actor).filter(Boolean) ?? [];
+  return members.length ? members : game.actors.filter(a => a.hasPlayerOwner && a.type === "character");
+}
+
+export function isAlly(user, tokenDoc) {
+  const party = new Set(partyActors().map(a => a.id));
+  if (!party.has(tokenDoc.actor?.id)) return false;
+  return game.actors.some(a => party.has(a.id) && a.testUserPermission(user, "OWNER"));
+}
+
+/** Tokens con los que este cliente mira: controlados o, si no, los suyos en la escena. */
+export function observersFor(user = game.user) {
+  const controlled = canvas.tokens?.controlled?.filter(t => t.actor) ?? [];
+  if (controlled.length) return controlled;
+  return (canvas.tokens?.placeables ?? []).filter(t => t.actor && t.document.testUserPermission(user, "OWNER") && !t.document.hidden);
+}

@@ -1,0 +1,17 @@
+/* Afti Tools · W.Travel */
+.afti-wtravel-root input, .afti-wtravel-root select { min-height: 40px; }
+.afti-wtravel-root h3 { margin: 0; border: none; font-size: 1.15rem; }
+.afti-wtravel-bar { position: relative; height: 14px; border-radius: 7px; background: rgba(255, 255, 255, 0.1); margin: 0.9rem 0 0.2rem; }
+.afti-wtravel-bar > span { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 7px; background: linear-gradient(90deg, #8a6a2a, var(--afti-accent, #d9a441)); }
+.afti-wtravel-bar > i { position: absolute; top: -1.15rem; transform: translateX(-50%); color: var(--afti-accent, #d9a441); font-size: 1rem; }
+.afti-wtravel-info { gap: 0.9rem; font-size: 0.95rem; }
+.afti-wtravel-controls .afti-btn { min-width: 64px; }
+.afti-wtravel-who img { width: 28px; height: 28px; border: none; border-radius: 6px; }
+.afti-wtravel-root .afti-btn small { opacity: 0.8; font-weight: 400; }
+.afti-wtravel-est { background: rgba(217, 164, 65, 0.12); border-radius: 8px; padding: 0.4rem 0.6rem; margin: 0; }
+.afti-wtravel-log summary { cursor: pointer; color: var(--afti-muted); }
+.afti-wtravel-log ul { margin: 0.25rem 0 0; padding-left: 1rem; max-height: 180px; overflow-y: auto; font-size: 0.9em; }
+.afti-wtravel-msg ul { margin: 0.25rem 0 0 1rem; padding: 0; }
+.afti-wtravel-msg i.fa-sun, .afti-wtravel-msg i.fa-flag-checkered { color: var(--afti-accent, #d9a441); }
+.afti-wtravel-bad { color: #e0675f; font-weight: 700; }
+.afti-tools-section .afti-wtravel-open { width: 100%; }

@@ -1,0 +1,79 @@
+<div class="afti-talkto-root">
+  {{#if collapsed}}
+  <button type="button" class="afti-talkto-bar" data-action="minimize">
+    <i class="fa-solid fa-comments"></i> {{localize "AFTI.TALKTO.With" name=title}} — {{localize "AFTI.TALKTO.Show"}}
+  </button>
+  {{else}}
+  <div class="afti-talkto-stage">
+    <div class="afti-talkto-bg" {{#if background}}style="background-image:url('{{background}}')"{{/if}}></div>
+    <div class="afti-talkto-side left">
+      {{#each left}}
+      <div class="afti-talkto-sprite {{#if speaking}}speaking{{/if}} {{#if dimmed}}dimmed{{/if}} {{#if isNpc}}npc{{/if}}" data-actor="{{uuid}}" data-name="{{name}}" style="--i: {{@index}}">
+        <img src="{{img}}" alt="{{name}}" style="transform: {{transform}}">
+      </div>
+      {{/each}}
+    </div>
+    <div class="afti-talkto-side right">
+      {{#each right}}
+      <div class="afti-talkto-sprite {{#if speaking}}speaking{{/if}} {{#if dimmed}}dimmed{{/if}} {{#if isNpc}}npc{{/if}}" data-actor="{{uuid}}" data-name="{{name}}" style="--i: {{@index}}">
+        <img src="{{img}}" alt="{{name}}" style="transform: {{transform}}">
+      </div>
+      {{/each}}
+    </div>
+    {{#if hasModeSlot}}<div class="afti-talkto-mode"></div>{{/if}}
+
+    <div class="afti-talkto-topbar">
+      {{#if isGM}}
+      {{#each modes}}<button type="button" class="afti-btn small {{#if active}}active{{/if}}" data-action="mode" data-mode="{{id}}">{{label}}</button>{{/each}}
+      <button type="button" class="afti-btn small" data-action="addNpc" title="{{localize "AFTI.TALKTO.AddNpc"}}"><i class="fa-solid fa-user-plus"></i></button>
+      <button type="button" class="afti-btn small {{#if audienceAll}}active{{/if}}" data-action="audience" title="{{localize "AFTI.TALKTO.ShowAll"}}"><i class="fa-solid fa-users"></i></button>
+      <button type="button" class="afti-btn small danger" data-action="end" title="{{localize "AFTI.TALKTO.End"}}"><i class="fa-solid fa-xmark"></i></button>
+      {{else}}
+      <button type="button" class="afti-btn small" data-action="leave"><i class="fa-solid fa-door-open"></i> {{localize "AFTI.TALKTO.Leave"}}</button>
+      {{/if}}
+      <button type="button" class="afti-btn small" data-action="minimize" title="{{localize "AFTI.TALKTO.Minimize"}}"><i class="fa-solid fa-window-minimize"></i></button>
+    </div>
+
+    <div class="afti-talkto-box">
+      <div class="afti-talkto-name">{{speakerName}}</div>
+      <div class="afti-talkto-lines">
+        {{#each log}}
+        <div class="afti-talkto-line {{#if last}}last{{/if}} vol-{{volume}}"><span class="who">{{name}}{{#if volIcon}} <i class="{{volIcon}}" title="{{volLabel}}"></i>{{/if}}:</span> <span class="afti-talkto-text">{{text}}</span></div>
+        {{else}}
+        <div class="afti-talkto-line afti-muted">{{localize "AFTI.TALKTO.Empty"}}</div>
+        {{/each}}
+      </div>
+      <div class="afti-talkto-controls">
+        {{#if isGM}}
+        <div class="afti-row">
+          {{#each people}}<button type="button" class="afti-btn small {{#if active}}active{{/if}}" data-action="speaker" data-actor="{{uuid}}">{{name}}{{#if removable}} <span class="afti-talkto-x" data-action="removeNpc" data-actor="{{uuid}}" title="{{localize "AFTI.TALKTO.RemoveFromConversation"}}"><i class="fa-solid fa-xmark"></i></span>{{/if}}</button>{{/each}}
+          <button type="button" class="afti-btn small" data-action="speaker" data-actor="" title="{{localize "AFTI.TALKTO.NoSpeaker"}}"><i class="fa-solid fa-ban"></i></button>
+          {{#each npcPoses}}<button type="button" class="afti-btn small {{#if active}}active{{/if}}" data-action="pose" data-actor="{{../focusNpc}}" data-pose="{{id}}"><i class="fa-solid fa-masks-theater"></i> {{name}}</button>{{/each}}
+        </div>
+        {{#if replies.length}}
+        <div class="afti-row">{{#each replies}}<button type="button" class="afti-btn small" data-action="reply" data-text="{{this}}">{{this}}</button>{{/each}}</div>
+        {{/if}}
+        {{/if}}
+        {{#if myPoses.length}}{{#unless isGM}}
+        <div class="afti-row">
+          {{#each myPoses}}<button type="button" class="afti-btn small {{#if active}}active{{/if}}" data-action="pose" data-actor="{{../myActor}}" data-pose="{{id}}"><i class="fa-solid fa-masks-theater"></i> {{name}}</button>{{/each}}
+        </div>
+        {{/unless}}{{/if}}
+        {{#if showVolume}}
+        <div class="afti-row afti-talkto-volume" title="{{localize "AFTI.TALKTO.VolumeHint"}}">
+          {{#each volumes}}<button type="button" class="afti-btn small {{#if active}}active{{/if}}" data-action="volume" data-volume="{{id}}"><i class="{{icon}}"></i> {{label}}</button>{{/each}}
+        </div>
+        {{/if}}
+        <div class="afti-row">
+          {{#if isGM}}
+          <select name="sayAs" title="{{localize "AFTI.TALKTO.SayAs"}}">{{#each people}}<option value="{{uuid}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select>
+          {{/if}}
+          <input type="text" name="say" class="afti-grow" placeholder="{{localize "AFTI.TALKTO.SayHint"}}" autocomplete="off">
+          <button type="button" class="afti-btn primary" data-action="say"><i class="fa-solid fa-paper-plane"></i></button>
+          {{#if showSpeakBtn}}<button type="button" class="afti-btn" data-action="speakBtn"><i class="fa-solid fa-microphone"></i> {{localize "AFTI.TALKTO.ISpeak"}}</button>{{/if}}
+        </div>
+      </div>
+    </div>
+  </div>
+  {{/if}}
+</div>

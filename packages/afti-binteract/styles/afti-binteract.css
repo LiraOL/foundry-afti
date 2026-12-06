@@ -1,0 +1,3 @@
+.afti-binteract-hud.active, .afti-binteract-use.active { color: var(--afti-accent); }
+.afti-binteract-config textarea { width: 100%; min-height: 4rem; }
+.afti-binteract-config .window-content { overflow-y: auto; }

@@ -1,0 +1,17 @@
+.afti-callgm-reasons { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.afti-callgm-reasons .afti-btn { justify-content: flex-start; white-space: normal; text-align: left; }
+.afti-callgm-btn.player {
+  display: flex; align-items: center; gap: 0.4rem; justify-content: center;
+  min-height: 40px; padding: 0 0.8rem; border-radius: 8px; margin-left: auto;
+  background: #d9a441; color: #1b1408; border: none; font-weight: 700; cursor: pointer;
+}
+.afti-callgm-btn.gm { position: relative; }
+.afti-callgm-btn.gm.has-calls { color: #ff6b5b; animation: afti-callgm-pulse 1.2s infinite; }
+.afti-callgm-btn.gm[data-count]:not([data-count=""])::after {
+  content: attr(data-count); position: absolute; top: -4px; right: -4px; font-size: 0.65rem;
+  background: #d9534f; color: #fff; border-radius: 999px; padding: 0 4px; font-family: sans-serif;
+}
+@keyframes afti-callgm-pulse { 50% { opacity: 0.45; } }
+.afti-callgm-call.urgent { border-color: #d9534f; box-shadow: 0 0 8px rgba(217, 83, 79, 0.6); }
+.afti-callgm-call.status-seen { opacity: 0.85; }
+.afti-callgm-text { margin: 0; padding: 0.3rem 0.6rem; border-left: 3px solid #d9a441; font-style: italic; }

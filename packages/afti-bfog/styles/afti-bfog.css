@@ -1,0 +1,12 @@
+/* B.Fog: el estilo de lo recordado va en el shader (scripts/filter.js). */
+.afti-bfog-hud.active { color: var(--afti-accent); }
+/* Comprobación de la niebla */
+.afti-bfog-diag { list-style: none; margin: 0.3rem 0; padding: 0; display: flex; flex-direction: column; gap: 0.3rem; }
+.afti-bfog-diag li { display: flex; align-items: center; gap: 0.45rem; padding: 0.35rem 0.5rem; border-radius: 6px; background: rgba(255,255,255,0.05); font-size: 0.85rem; line-height: 1.25; }
+.afti-bfog-diag li.danger { border-left: 3px solid #e5534b; }
+.afti-bfog-diag li.warn { border-left: 3px solid #d9a441; }
+.afti-bfog-diag li.info { border-left: 3px solid #6ea8fe; }
+.afti-bfog-diag li.danger > i { color: #e5534b; }
+.afti-bfog-diag li.warn > i { color: #d9a441; }
+.afti-bfog-diag li.info > i { color: #6ea8fe; }
+.afti-bfog-ok { color: #7bc67b; font-size: 0.85rem; margin: 0.3rem 0; }

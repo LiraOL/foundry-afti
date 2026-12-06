@@ -1,0 +1,97 @@
+/* Afti Tools · estilos comunes. Clases .afti-<parte> */
+:root {
+  --afti-accent: #d9a441;
+  --afti-accent-2: #7fb6d9;
+  --afti-danger: #d9534f;
+  --afti-ok: #5cb85c;
+  --afti-bg: rgba(20, 18, 24, 0.92);
+  --afti-bg-2: rgba(255, 255, 255, 0.06);
+  --afti-border: rgba(255, 255, 255, 0.15);
+  --afti-text: #eee6d8;
+  --afti-muted: #a89f92;
+  --afti-radius: 10px;
+  --afti-touch: 48px;
+}
+
+.afti-app .window-content { padding: 0.75rem; gap: 0.6rem; overflow-y: auto; }
+.afti-app { --afti-text: var(--color-text-primary, #eee6d8); }
+
+/* Botones táctiles */
+.afti-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+  min-height: var(--afti-touch); min-width: var(--afti-touch); padding: 0 0.9rem;
+  border-radius: var(--afti-radius); border: 1px solid var(--afti-border);
+  background: var(--afti-bg-2); color: inherit; font-size: 1rem; cursor: pointer;
+  line-height: 1.1; white-space: nowrap; touch-action: manipulation; user-select: none;
+}
+.afti-btn:hover, .afti-btn:focus-visible { border-color: var(--afti-accent); box-shadow: 0 0 6px var(--afti-accent); }
+.afti-btn.primary { background: var(--afti-accent); color: #1b1408; border-color: transparent; font-weight: 600; }
+.afti-btn.danger { background: var(--afti-danger); color: #fff; border-color: transparent; }
+.afti-btn.ok { background: var(--afti-ok); color: #fff; border-color: transparent; }
+.afti-btn.active { outline: 2px solid var(--afti-accent); }
+.afti-btn.small { min-height: 36px; min-width: 36px; padding: 0 0.6rem; font-size: 0.9rem; }
+.afti-btn[disabled] { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+.afti-btn i { font-size: 1.1em; }
+
+.afti-row { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+.afti-row.spread { justify-content: space-between; }
+.afti-col { display: flex; flex-direction: column; gap: 0.5rem; }
+.afti-grow { flex: 1; }
+.afti-grid { display: grid; gap: 0.6rem; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.afti-muted { color: var(--afti-muted); font-size: 0.9em; }
+.afti-hint { color: var(--afti-muted); font-size: 0.85em; font-style: italic; }
+.afti-title { font-size: 1.2rem; font-weight: 700; margin: 0; }
+.afti-badge {
+  display: inline-block; padding: 0.1rem 0.5rem; border-radius: 999px; font-size: 0.8rem;
+  background: var(--afti-bg-2); border: 1px solid var(--afti-border);
+}
+.afti-badge.warn { background: #8a5a00; color: #fff; border-color: transparent; }
+.afti-badge.ok { background: #2e6b2e; color: #fff; border-color: transparent; }
+.afti-badge.danger { background: #8b1e1b; color: #fff; border-color: transparent; }
+
+.afti-card {
+  border: 1px solid var(--afti-border); border-radius: var(--afti-radius);
+  background: var(--afti-bg-2); padding: 0.6rem; display: flex; flex-direction: column; gap: 0.4rem;
+}
+.afti-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.35rem; }
+.afti-list > li {
+  display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.5rem;
+  border-radius: 8px; background: var(--afti-bg-2); min-height: var(--afti-touch);
+}
+.afti-list > li .afti-grow { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.afti-list img { width: 40px; height: 40px; object-fit: contain; border: none; border-radius: 6px; }
+
+.afti-form label { font-weight: 600; }
+.afti-form .form-group { margin: 0.25rem 0; }
+.afti-form input[type="text"], .afti-form input[type="number"], .afti-form select, .afti-form textarea {
+  min-height: 40px; font-size: 1rem;
+}
+.afti-input-big { min-height: var(--afti-touch) !important; font-size: 1.2rem !important; text-align: center; }
+
+.afti-tabs { display: flex; gap: 0.3rem; flex-wrap: wrap; }
+.afti-empty { text-align: center; color: var(--afti-muted); padding: 1rem; font-style: italic; }
+.afti-prose { max-height: 60vh; overflow-y: auto; }
+.afti-section-title { display: flex; align-items: center; gap: 0.4rem; font-weight: 700; margin: 0.4rem 0 0.2rem; }
+
+/* Bloques inyectados en configuraciones nativas */
+fieldset.afti-fieldset { border: 1px solid var(--afti-accent); border-radius: 8px; padding: 0.5rem 0.75rem; margin-top: 0.5rem; }
+fieldset.afti-fieldset legend { color: var(--afti-accent); font-weight: 700; padding: 0 0.3rem; }
+
+/* Botones de HUD propios */
+.afti-hud-btn.control-icon { display: flex; align-items: center; justify-content: center; }
+.afti-hud-btn.active { border-color: var(--afti-accent); box-shadow: 0 0 8px var(--afti-accent); }
+.afti-tools-section { gap: 0.25rem; }
+.afti-tools-section button { width: 100%; }
+
+/* Editor de acciones */
+.afti-actions-editor { display: flex; flex-direction: column; gap: 0.35rem; }
+.afti-action-row { flex-wrap: nowrap; }
+.afti-action-row select { max-width: 11rem; }
+
+/* Menú de acciones del doble clic sobre un token */
+.afti-token-menu { position: fixed; z-index: 1000; min-width: 190px; display: flex; flex-direction: column; gap: 4px; padding: 6px;
+  background: rgba(21, 16, 31, 0.96); border: 1px solid #d9a441; border-radius: 10px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.6); }
+.afti-token-menu-title { font-weight: 700; color: #f1d9a8; padding: 2px 6px 4px; border-bottom: 1px solid rgba(217, 164, 65, 0.4); }
+.afti-token-menu button { display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 4px 10px; text-align: left;
+  background: rgba(255, 255, 255, 0.06); color: #f3efe6; border: 1px solid transparent; border-radius: 6px; cursor: pointer; }
+.afti-token-menu button:hover { border-color: #d9a441; background: rgba(217, 164, 65, 0.18); }

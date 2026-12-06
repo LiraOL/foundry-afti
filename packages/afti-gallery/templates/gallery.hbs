@@ -1,0 +1,47 @@
+<div class="afti-gallery">
+  <div class="afti-row afti-gallery-toolbar">
+    <input type="search" name="search" class="afti-grow afti-input-big" value="{{search}}" placeholder="{{localize "AFTI.GALLERY.Search"}}">
+    <button type="button" class="afti-btn" data-action="reload" title="{{localize "AFTI.GALLERY.Reload"}}"><i class="fa-solid fa-rotate"></i></button>
+  </div>
+  <div class="afti-tabs">
+    {{#each categories}}
+    <button type="button" class="afti-btn small {{#if active}}active{{/if}}" data-action="category" data-category="{{id}}">{{label}}</button>
+    {{/each}}
+  </div>
+  <div class="afti-gallery-cards afti-grid">
+    {{#each cards}}
+    <article class="afti-gallery-card afti-card state-{{state}}" data-id="{{id}}" data-category="{{category}}"
+             data-search="{{searchText}}">
+      <div class="afti-gallery-img" style="background-image:url('{{image}}')">
+        <span class="afti-badge afti-gallery-state">{{stateLabel}}</span>
+      </div>
+      <div class="afti-row spread">
+        <h3 class="afti-title">{{name}}</h3>
+        <span class="afti-muted">v{{#if installedVersion}}{{installedVersion}}{{else}}{{version}}{{/if}}</span>
+      </div>
+      <span class="afti-badge">{{categoryLabel}}</span>
+      <p class="afti-gallery-desc">{{description}}</p>
+      {{#if missing.length}}
+      <div class="afti-gallery-missing">
+        <i class="fa-solid fa-triangle-exclamation"></i> {{localize "AFTI.GALLERY.MissingDeps"}}:
+        {{#each missing}}<span class="afti-badge warn">{{label}}</span> {{/each}}
+      </div>
+      {{/if}}
+      <div class="afti-row afti-gallery-actions">
+        {{#if (eq state "notInstalled")}}
+        <button type="button" class="afti-btn afti-grow" data-action="copy"><i class="fa-solid fa-copy"></i> {{localize "AFTI.GALLERY.CopyManifest"}}</button>
+        {{/if}}
+        {{#if canActivate}}
+        <button type="button" class="afti-btn primary afti-grow" data-action="activate"><i class="fa-solid fa-power-off"></i> {{localize "AFTI.GALLERY.Activate"}}</button>
+        {{/if}}
+        {{#if (eq state "active")}}
+        <button type="button" class="afti-btn ok afti-grow" data-action="openModule"><i class="fa-solid fa-up-right-from-square"></i> {{localize "AFTI.GALLERY.Open"}}</button>
+        {{/if}}
+      </div>
+    </article>
+    {{else}}
+    <p class="afti-empty">{{localize "AFTI.GALLERY.Empty"}}</p>
+    {{/each}}
+  </div>
+  <p class="afti-hint">{{localize "AFTI.GALLERY.InstallHint"}}</p>
+</div>

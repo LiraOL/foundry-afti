@@ -1,0 +1,26 @@
+.afti-wweather-panel { display: flex; flex-direction: column; gap: 0.5rem; }
+.afti-wweather-types { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 0.4rem; }
+.afti-wweather-types .afti-btn { flex-direction: column; min-height: 64px; gap: 0.2rem; }
+.afti-wweather-types .afti-btn i { font-size: 1.5rem; }
+.afti-wweather-panel.big .afti-wweather-types .afti-btn { min-height: 84px; }
+.afti-wweather-panel input[type=range] { min-height: 40px; }
+.afti-wweather-int { min-width: 3rem; text-align: right; }
+.afti-wweather-app .window-content { padding: 0.75rem; }
+/* Relámpago: destello a pantalla completa, sin bloquear clics. */
+.afti-wweather-flash {
+  position: fixed; inset: 0; z-index: 9999; pointer-events: none; background: #eef3ff; opacity: 0;
+  animation-name: afti-wweather-flash; animation-timing-function: ease-out; animation-fill-mode: forwards;
+}
+@keyframes afti-wweather-flash {
+  0% { opacity: 0; }
+  8% { opacity: var(--peak); }
+  18% { opacity: calc(var(--peak) * 0.2); }
+  28% { opacity: calc(var(--peak) * 0.8); }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .afti-wweather-flash { animation-duration: 2s !important; }
+}
+.afti-wweather-sound-grid { display: grid; grid-template-columns: max-content 1fr 1fr; gap: 0.35rem 0.5rem; align-items: center; }
+.afti-wweather-sound-grid input[type=text] { min-width: 0; font-size: 0.85em; }
+.afti-wweather-sound-label { font-weight: 600; }

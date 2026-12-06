@@ -1,0 +1,45 @@
+<div class="afti-col afti-form">
+  <div class="afti-row">
+    <label class="afti-row"><input type="checkbox" name="enabled" {{checked shop.enabled}}> <strong>{{localize "AFTI.SHOPY.Enabled"}}</strong></label>
+    <input type="text" name="name" value="{{shop.name}}" class="afti-grow" placeholder="{{localize "AFTI.SHOPY.Name"}}">
+  </div>
+  <div class="afti-row" title="{{localize "AFTI.SHOPY.IconHint"}}">
+    <img src="{{iconPreview}}" class="afti-shopy-icon-prev" alt="">
+    <span>{{localize "AFTI.SHOPY.Icon"}}</span>
+    <file-picker name="icon" type="image" value="{{shop.icon}}" placeholder="{{defaultIcon}}" class="afti-grow"></file-picker>
+  </div>
+  <div class="afti-row">
+    <label>{{localize "AFTI.SHOPY.Multiplier"}} <input type="number" name="priceMultiplier" value="{{shop.priceMultiplier}}" step="0.05" min="0" style="width:5rem"></label>
+    <label>{{localize "AFTI.SHOPY.SellRatio"}} <input type="number" name="sellRatio" value="{{shop.sellRatio}}" step="0.05" min="0" max="1" style="width:5rem"></label>
+    <label>{{localize "AFTI.SHOPY.RestockDays"}} <input type="number" name="restockDays" value="{{shop.restockDays}}" min="0" step="1" style="width:4rem"></label>
+  </div>
+  <div class="afti-row">
+    <label class="afti-row"><input type="checkbox" name="hoursOn" {{checked hoursOn}}> {{localize "AFTI.SHOPY.Hours"}}</label>
+    <input type="text" name="open" value="{{#if shop.hours}}{{shop.hours.open}}{{else}}08:00{{/if}}" placeholder="08:00" style="width:5rem">
+    <span>–</span>
+    <input type="text" name="close" value="{{#if shop.hours}}{{shop.hours.close}}{{else}}19:00{{/if}}" placeholder="19:00" style="width:5rem">
+    <span class="afti-hint">{{localize "AFTI.SHOPY.HoursHint"}}</span>
+  </div>
+
+  <div class="afti-shopy-drop"><i class="fa-solid fa-hand-pointer"></i> {{localize "AFTI.SHOPY.DropHere"}}</div>
+
+  <ul class="afti-list afti-shopy-items">
+    {{#each items}}
+    <li class="{{#if missing}}afti-shopy-out{{/if}}">
+      <img src="{{img}}">
+      <span class="afti-grow"><strong>{{name}}</strong><br><span class="afti-muted">{{localize "AFTI.SHOPY.Base"}}: {{base}}</span></span>
+      <label title="{{localize "AFTI.SHOPY.PriceHint"}}">{{localize "AFTI.SHOPY.Price"}} <input type="number" name="items.{{index}}.price" value="{{price}}" step="0.01" min="0" placeholder="auto" style="width:5rem"></label>
+      <label>{{localize "AFTI.SHOPY.Stock"}} <input type="number" name="items.{{index}}.stock" value="{{stock}}" min="0" step="1" style="width:3.5rem"></label>
+      <label>{{localize "AFTI.SHOPY.Max"}} <input type="number" name="items.{{index}}.maxStock" value="{{maxStock}}" min="0" step="1" style="width:3.5rem"></label>
+      <label title="{{localize "AFTI.SHOPY.Unlimited"}}"><input type="checkbox" name="items.{{index}}.unlimited" {{checked unlimited}}> ∞</label>
+      <button type="button" class="afti-btn small danger" data-action="remove" data-index="{{index}}"><i class="fa-solid fa-trash"></i></button>
+    </li>
+    {{else}}
+    <li class="afti-empty">{{localize "AFTI.SHOPY.Empty"}}</li>
+    {{/each}}
+  </ul>
+  <div class="afti-row">
+    <button type="button" class="afti-btn afti-grow" data-action="restock"><i class="fa-solid fa-boxes-stacked"></i> {{localize "AFTI.SHOPY.Restock"}}</button>
+    <button type="submit" class="afti-btn primary afti-grow"><i class="fa-solid fa-save"></i> {{localize "AFTI.CORE.Save"}}</button>
+  </div>
+</div>

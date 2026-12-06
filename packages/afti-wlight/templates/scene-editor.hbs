@@ -1,0 +1,31 @@
+<div class="afti-col">
+  <div class="afti-row">
+    <label class="afti-row"><input type="checkbox" name="enabled" {{checked draft.enabled}}> {{localize "AFTI.WLIGHT.FollowClock"}}</label>
+    <label class="afti-row"><input type="checkbox" name="indoor" {{checked draft.indoor}}> {{localize "AFTI.WLIGHT.Indoor"}}</label>
+  </div>
+  <label class="afti-row">{{localize "AFTI.WLIGHT.Transition"}}
+    <input type="number" name="transitionSeconds" value="{{draft.transitionSeconds}}" min="0" step="1" style="width:5rem"> s</label>
+  <div class="afti-wlight-graph" title="{{localize "AFTI.WLIGHT.Darkness"}}">
+    {{#each bars}}<div class="bar" style="height: {{height}}%; {{#if tint}}background: {{tint}};{{/if}}" title="{{h}}:00 · {{height}}%"><span>{{h}}</span></div>{{/each}}
+  </div>
+  <table class="afti-wlight-curve">
+    <thead><tr><th>{{localize "AFTI.WLIGHT.Hour"}}</th><th>{{localize "AFTI.WLIGHT.Darkness"}} %</th><th colspan="2">{{localize "AFTI.WLIGHT.Tint"}}</th><th></th></tr></thead>
+    <tbody>
+      {{#each rows}}
+      <tr>
+        <td><input type="number" name="curve.{{index}}.hour" value="{{hour}}" min="0" max="24" step="0.25"></td>
+        <td><input type="number" name="curve.{{index}}.pct" value="{{pct}}" min="0" max="100" step="5"></td>
+        <td><input type="checkbox" name="curve.{{index}}.hasColor" {{checked hasColor}}></td>
+        <td><input type="color" name="curve.{{index}}.color" value="{{colorValue}}"></td>
+        <td><button type="button" class="afti-btn small danger" data-action="removePoint" data-index="{{index}}"><i class="fa-solid fa-trash"></i></button></td>
+      </tr>
+      {{/each}}
+    </tbody>
+  </table>
+  <div class="afti-row">
+    <button type="button" class="afti-btn small" data-action="addPoint"><i class="fa-solid fa-plus"></i> {{localize "AFTI.WLIGHT.AddPoint"}}</button>
+    <button type="button" class="afti-btn small" data-action="reset"><i class="fa-solid fa-rotate-left"></i> {{localize "AFTI.WLIGHT.Reset"}}</button>
+    <span class="afti-grow"></span>
+    <button type="submit" class="afti-btn primary"><i class="fa-solid fa-floppy-disk"></i> {{localize "AFTI.CORE.Save"}}</button>
+  </div>
+</div>

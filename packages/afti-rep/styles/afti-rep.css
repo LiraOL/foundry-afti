@@ -1,0 +1,44 @@
+/* Afti Tools · Rep */
+.afti-rep-app .window-content { gap: 0.5rem; }
+.afti-rep-top { position: sticky; top: -0.75rem; z-index: 2; background: var(--color-cool-5, #1d1a22); padding: 0.4rem 0; border-bottom: 1px solid rgba(217, 164, 65, 0.4); }
+.afti-rep-top select, .afti-rep-top input { min-height: 40px; }
+.afti-rep-h { margin: 0.4rem 0 0; border: none; font-size: 1.05rem; color: var(--afti-accent); }
+.afti-rep-list > li { flex-direction: column; align-items: stretch; }
+.afti-rep-row img { width: 40px; height: 40px; object-fit: contain; border: none; border-radius: 6px; }
+.afti-rep-main { gap: 0.25rem; min-width: 0; }
+.afti-rep-num { min-width: 2.5rem; text-align: right; font-size: 1.1rem; }
+.afti-rep-buttons { justify-content: center; }
+.afti-rep-buttons .afti-btn { min-width: 48px; }
+.afti-rep-bar { position: relative; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+.afti-rep-fill { position: absolute; top: 0; bottom: 0; border-radius: 4px; }
+.afti-rep-zero { position: absolute; left: 50%; top: -2px; bottom: -2px; width: 2px; background: rgba(255, 255, 255, 0.5); }
+.afti-rep-tier {
+  display: inline-block; padding: 0.05rem 0.5rem; border-radius: 999px; font-size: 0.85rem; font-weight: 700;
+  color: #fff; background: #666; white-space: nowrap;
+}
+.tier-hostile { background: #8b1e1b; }
+.tier-wary { background: #a85d12; }
+.tier-neutral { background: #5d6470; }
+.tier-friendly { background: #2e7d4a; }
+.tier-ally { background: #2f5fa8; }
+.afti-rep-details { padding: 0.35rem 0 0 0.5rem; border-left: 3px solid rgba(217, 164, 65, 0.4); margin-top: 0.35rem; display: flex; flex-direction: column; gap: 0.35rem; }
+.afti-rep-actors, .afti-rep-log { list-style: none; margin: 0; padding: 0; }
+.afti-rep-actors img { width: 28px; height: 28px; }
+.afti-rep-log li { font-size: 0.9em; padding: 0.1rem 0; }
+.afti-rep-log .up { color: #5fbf7a; }
+.afti-rep-log .down { color: #e0675f; }
+.afti-rep-drop { border: 2px dashed var(--afti-accent); border-radius: 10px; padding: 0.75rem; text-align: center; color: var(--afti-muted); }
+.afti-rep-drop.over { background: rgba(217, 164, 65, 0.15); color: var(--afti-text); }
+.afti-rep-table { width: 100%; border-collapse: collapse; }
+.afti-rep-table th { text-align: left; font-size: 0.85rem; color: var(--afti-muted); }
+.afti-rep-table td { padding: 0.2rem; }
+.afti-rep-table input { min-height: 38px; width: 100%; }
+.afti-rep-msg i.fa-handshake { color: var(--afti-accent, #d9a441); }
+.afti-rep-talk {
+  position: absolute; top: 14%; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column;
+  align-items: center; gap: 0.2rem; z-index: 3; pointer-events: none; text-shadow: 0 1px 3px #000;
+}
+.afti-rep-talk .afti-rep-tier { font-size: 1rem; padding: 0.15rem 0.8rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6); }
+.afti-rep-talk-faction { color: #f2eadb; font-size: 0.85rem; background: rgba(0, 0, 0, 0.55); padding: 0 0.4rem; border-radius: 6px; }
+.afti-rep-talk-num { color: #d9a441; font-weight: 700; }
+.afti-tools-section .afti-rep-open { width: 100%; }

@@ -1,0 +1,7 @@
+.afti-wlight-graph { display: flex; align-items: flex-end; gap: 2px; height: 90px; padding: 4px; background: linear-gradient(#fff6d8, #1b1f3a); border-radius: 8px; }
+.afti-wlight-graph .bar { flex: 1; background: rgba(10, 10, 30, 0.75); position: relative; min-height: 2px; border-radius: 2px 2px 0 0; }
+.afti-wlight-graph .bar span { position: absolute; bottom: -1.1rem; left: 0; right: 0; text-align: center; font-size: 0.6rem; color: var(--color-text-secondary, #999); }
+.afti-wlight-graph { margin-bottom: 1.1rem; }
+.afti-wlight-curve { width: 100%; }
+.afti-wlight-curve input[type=number] { width: 5rem; }
+.afti-wlight-open { margin-bottom: 0.5rem; }

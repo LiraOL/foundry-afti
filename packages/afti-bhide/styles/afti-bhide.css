@@ -1,0 +1,4 @@
+.afti-bhide-hud.active { color: var(--afti-accent); }
+.afti-bhide-table { width: 100%; }
+.afti-bhide-table td, .afti-bhide-table th { padding: 0.25rem; text-align: left; }
+.afti-bhide-mods li { padding: 0.2rem 0.4rem; min-height: auto; }

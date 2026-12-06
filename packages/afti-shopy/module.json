@@ -1,0 +1,83 @@
+{
+  "id": "afti-shopy",
+  "title": "Afti Tools · Shopy",
+  "description": "Tiendas visuales en NPC: inventario, carrito, compra segura y venta.",
+  "version": "0.1.0",
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14.367"
+  },
+  "authors": [
+    {
+      "name": "Xia"
+    }
+  ],
+  "esmodules": [
+    "scripts/main.js"
+  ],
+  "styles": [
+    "styles/afti-shopy.css"
+  ],
+  "languages": [
+    {
+      "lang": "es",
+      "name": "Español",
+      "path": "lang/es.json"
+    },
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ],
+  "relationships": {
+    "requires": [
+      {
+        "id": "afti-core",
+        "type": "module",
+        "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-core.json"
+      },
+      {
+        "id": "afti-talkto",
+        "type": "module",
+        "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-talkto.json"
+      },
+      {
+        "id": "afti-wallet",
+        "type": "module",
+        "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-wallet.json"
+      }
+    ],
+    "systems": [
+      {
+        "id": "dnd5e",
+        "type": "system",
+        "compatibility": {
+          "minimum": "5.3.0"
+        }
+      }
+    ],
+    "recommends": [
+      {
+        "id": "afti-wclock",
+        "type": "module",
+        "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-wclock.json"
+      },
+      {
+        "id": "afti-rep",
+        "type": "module",
+        "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-rep.json"
+      }
+    ]
+  },
+  "url": "https://github.com/LiraOL/foundry-afti",
+  "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-shopy.json",
+  "download": "https://github.com/LiraOL/foundry-afti/releases/download/v0.1.0/afti-shopy.zip",
+  "flags": {
+    "afti": {
+      "key": "shopy",
+      "category": "economia",
+      "code": "SHP"
+    }
+  }
+}

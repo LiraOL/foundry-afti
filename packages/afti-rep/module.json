@@ -1,0 +1,64 @@
+{
+  "id": "afti-rep",
+  "title": "Afti Tools · Rep",
+  "description": "Reputación con facciones y NPC que cambia precios y reacciones.",
+  "version": "0.1.0",
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14.367"
+  },
+  "authors": [
+    {
+      "name": "Xia"
+    }
+  ],
+  "esmodules": [
+    "scripts/main.js"
+  ],
+  "styles": [
+    "styles/afti-rep.css"
+  ],
+  "languages": [
+    {
+      "lang": "es",
+      "name": "Español",
+      "path": "lang/es.json"
+    },
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ],
+  "relationships": {
+    "requires": [
+      {
+        "id": "afti-core",
+        "type": "module",
+        "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-core.json"
+      }
+    ],
+    "recommends": [
+      {
+        "id": "afti-talkto",
+        "type": "module",
+        "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-talkto.json"
+      },
+      {
+        "id": "afti-shopy",
+        "type": "module",
+        "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-shopy.json"
+      }
+    ]
+  },
+  "url": "https://github.com/LiraOL/foundry-afti",
+  "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-rep.json",
+  "download": "https://github.com/LiraOL/foundry-afti/releases/download/v0.1.0/afti-rep.zip",
+  "flags": {
+    "afti": {
+      "key": "rep",
+      "category": "rol",
+      "code": "REP"
+    }
+  }
+}

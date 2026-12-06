@@ -1,0 +1,60 @@
+<div class="afti-wallet afti-col afti-form">
+  <div class="afti-row afti-tabs">
+    {{#if canEarn}}
+    <button type="button" class="afti-btn afti-grow {{#if isEarn}}active ok{{/if}}" data-action="mode" data-mode="earn"><i class="fa-solid fa-plus"></i> {{localize "AFTI.WALLET.Earn"}}</button>
+    {{/if}}
+    <button type="button" class="afti-btn afti-grow {{#if isPay}}active danger{{/if}}" data-action="mode" data-mode="pay"><i class="fa-solid fa-minus"></i> {{localize "AFTI.WALLET.Pay"}}</button>
+  </div>
+
+  <div class="form-group">
+    <label>{{localize "AFTI.WALLET.Target"}}</label>
+    <select name="actor">
+      {{#each targets}}<option value="{{uuid}}" {{#if (eq uuid ../actorUuid)}}selected{{/if}}>{{name}}</option>{{/each}}
+      {{#if isGM}}<option value="party" {{#if (eq actorUuid "party")}}selected{{/if}}>{{#if isEarn}}{{localize "AFTI.WALLET.SplitParty"}}{{else}}{{localize "AFTI.WALLET.EachParty"}}{{/if}}</option>{{/if}}
+    </select>
+  </div>
+  {{#if balanceText}}<p class="afti-muted"><i class="fa-solid fa-sack-dollar"></i> {{balanceText}}</p>{{/if}}
+
+  <div class="afti-wallet-coins">
+    {{#each coins}}
+    <div class="afti-wallet-coin coin-{{key}}">
+      <label for="afti-wallet-{{key}}"><span class="afti-wallet-chip">{{letter}}</span> {{label}} <span class="afti-muted">= {{dnd}}</span></label>
+      <div class="afti-row">
+        <button type="button" class="afti-btn small" data-action="step" data-coin="{{key}}" data-step="-1"><i class="fa-solid fa-minus"></i></button>
+        <input id="afti-wallet-{{key}}" type="number" name="{{key}}" min="0" step="1" inputmode="numeric" class="afti-grow afti-input-big" placeholder="0">
+        <button type="button" class="afti-btn small" data-action="step" data-coin="{{key}}" data-step="1"><i class="fa-solid fa-plus"></i></button>
+      </div>
+      {{#if (ne have null)}}<span class="afti-muted">{{localize "AFTI.WALLET.Have"}}: {{have}}</span>{{/if}}
+    </div>
+    {{/each}}
+  </div>
+
+  {{#if isPay}}{{#unless isGM}}
+  <div class="form-group">
+    <label>{{localize "AFTI.WALLET.PayTo"}}</label>
+    <select name="to"><option value="">{{localize "AFTI.WALLET.NoOne"}}</option>{{#each payTargets}}<option value="{{uuid}}">{{name}}</option>{{/each}}</select>
+  </div>
+  {{/unless}}{{/if}}
+
+  <div class="form-group">
+    <label>{{localize "AFTI.WALLET.Reason"}}</label>
+    <input type="text" name="reason" placeholder="{{localize "AFTI.WALLET.ReasonHint"}}">
+  </div>
+
+  <button type="submit" class="afti-btn primary"><i class="fa-solid fa-check"></i> {{#if isEarn}}{{localize "AFTI.WALLET.Earn"}}{{else}}{{localize "AFTI.WALLET.Pay"}}{{/if}}</button>
+
+  {{#if log.length}}
+  <h4 class="afti-section-title"><i class="fa-solid fa-list"></i> {{localize "AFTI.WALLET.LogTitle"}}</h4>
+  <ul class="afti-list afti-wallet-log">
+    {{#each log}}
+    <li class="{{#if undone}}afti-undone{{/if}}">
+      <i class="fa-solid {{icon}}"></i>
+      <span class="afti-grow">{{text}} <span class="afti-muted">{{reason}}</span><br><span class="afti-muted">{{date}}</span></span>
+      {{#if ../isGM}}{{#unless undone}}{{#if (ne kind "undo")}}
+      <button type="button" class="afti-btn small" data-action="undo" data-id="{{id}}" title="{{localize "AFTI.WALLET.Undo"}}"><i class="fa-solid fa-rotate-left"></i></button>
+      {{/if}}{{/unless}}{{/if}}
+    </li>
+    {{/each}}
+  </ul>
+  {{/if}}
+</div>

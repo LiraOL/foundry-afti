@@ -1,0 +1,16 @@
+.afti-gallery { display: flex; flex-direction: column; gap: 0.6rem; height: 100%; }
+.afti-gallery-cards { overflow-y: auto; flex: 1; align-content: start; padding-right: 0.25rem; }
+.afti-gallery-card { position: relative; }
+.afti-gallery-img {
+  height: 120px; border-radius: 8px; background-size: cover; background-position: center;
+  background-color: rgba(0,0,0,0.3); position: relative;
+}
+.afti-gallery-state { position: absolute; top: 6px; right: 6px; }
+.afti-gallery-card.state-active .afti-gallery-state { background: #2e6b2e; color: #fff; }
+.afti-gallery-card.state-installed .afti-gallery-state { background: #6b5a2e; color: #fff; }
+.afti-gallery-card.state-notInstalled { opacity: 0.85; }
+.afti-gallery-card.state-planned { opacity: 0.6; filter: grayscale(0.6); }
+.afti-gallery-desc { margin: 0; flex: 1; font-size: 0.92rem; }
+.afti-gallery-missing { font-size: 0.85rem; color: #f0ad4e; }
+.afti-tools-section { gap: 0.25rem; }
+.afti-tools-section button { width: 100%; }

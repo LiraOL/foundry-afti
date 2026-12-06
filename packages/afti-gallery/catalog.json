@@ -1,0 +1,248 @@
+{
+  "modules": [
+    {
+      "id": "afti-core",
+      "name": "Núcleo",
+      "category": "control",
+      "description": "Núcleo de Afti Tools: permisos, comunicación entre clientes, acciones, audio y estilos comunes.",
+      "image": "modules/afti-gallery/assets/core.webp",
+      "version": "0.1.0",
+      "status": "released",
+      "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-core.json",
+      "requires": []
+    },
+    {
+      "id": "afti-gallery",
+      "name": "Afti Tools",
+      "category": "control",
+      "description": "Galería de Afti Tools: muestra todos los módulos, su estado y dependencias.",
+      "image": "modules/afti-gallery/assets/gallery.webp",
+      "version": "0.1.0",
+      "status": "released",
+      "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-gallery.json",
+      "requires": [
+        "afti-core"
+      ]
+    },
+    {
+      "id": "afti-wallet",
+      "name": "Wallet",
+      "category": "economia",
+      "description": "Dinero rápido para D&D 5e con /earn, /pay y /wallet, con cambio automático y registro.",
+      "image": "modules/afti-gallery/assets/wallet.webp",
+      "version": "0.1.0",
+      "status": "released",
+      "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-wallet.json",
+      "requires": [
+        "afti-core",
+        "dnd5e"
+      ]
+    },
+    {
+      "id": "afti-talkto",
+      "name": "TalkTo",
+      "category": "rol",
+      "description": "Conversaciones con retratos grandes, poses y caja de diálogo.",
+      "image": "modules/afti-gallery/assets/talkto.webp",
+      "version": "0.1.0",
+      "status": "released",
+      "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-talkto.json",
+      "requires": [
+        "afti-core"
+      ]
+    },
+    {
+      "id": "afti-shopy",
+      "name": "Shopy",
+      "category": "economia",
+      "description": "Tiendas visuales en NPC: inventario, carrito, compra segura y venta.",
+      "image": "modules/afti-gallery/assets/shopy.webp",
+      "version": "0.1.0",
+      "status": "released",
+      "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-shopy.json",
+      "requires": [
+        "afti-core",
+        "afti-talkto",
+        "afti-wallet",
+        "dnd5e"
+      ]
+    },
+    {
+      "id": "afti-wclock",
+      "name": "W.Clock",
+      "category": "mundo",
+      "description": "Reloj y calendario del mundo con modos manual, por turnos y tiempo real.",
+      "image": "modules/afti-gallery/assets/wclock.webp",
+      "version": "0.1.0",
+      "status": "released",
+      "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-wclock.json",
+      "requires": [
+        "afti-core"
+      ]
+    },
+    {
+      "id": "afti-wcontrol",
+      "name": "W.Control",
+      "category": "control",
+      "description": "Panel táctil a pantalla completa para dirigir la partida desde una tablet.",
+      "image": "modules/afti-gallery/assets/wcontrol.webp",
+      "version": "0.1.0",
+      "status": "released",
+      "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-wcontrol.json",
+      "requires": [
+        "afti-core"
+      ]
+    },
+    {
+      "id": "afti-wlight",
+      "name": "W.Light",
+      "category": "mundo",
+      "description": "La luz de cada escena sigue la hora: oscuridad, luces con horario y proyecciones de ventana.",
+      "image": "modules/afti-gallery/assets/wlight.webp",
+      "version": "0.1.0",
+      "status": "released",
+      "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-wlight.json",
+      "requires": [
+        "afti-core",
+        "afti-wclock"
+      ]
+    },
+    {
+      "id": "afti-wweather",
+      "name": "W.Weather",
+      "category": "mundo",
+      "description": "Clima con efectos visuales y sonoros, interiores amortiguados, niebla local y relámpagos.",
+      "image": "modules/afti-gallery/assets/wweather.webp",
+      "version": "0.1.0",
+      "status": "released",
+      "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-wweather.json",
+      "requires": [
+        "afti-core"
+      ]
+    },
+    {
+      "id": "afti-wsound",
+      "name": "W.Sound",
+      "category": "mundo",
+      "description": "Música y ambiente automáticos según escena, zona, hora, clima y combate.",
+      "image": "modules/afti-gallery/assets/wsound.webp",
+      "version": "0.1.0",
+      "status": "released",
+      "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-wsound.json",
+      "requires": [
+        "afti-core"
+      ]
+    },
+    {
+      "id": "afti-bfog",
+      "name": "B.Fog",
+      "category": "exploracion",
+      "description": "Niebla de guerra con memoria: zonas recordadas con estilo, últimas posiciones y excepciones.",
+      "image": "modules/afti-gallery/assets/bfog.webp",
+      "version": "0.1.0",
+      "status": "released",
+      "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-bfog.json",
+      "requires": [
+        "afti-core"
+      ]
+    },
+    {
+      "id": "afti-bhide",
+      "name": "B.Hide",
+      "category": "exploracion",
+      "description": "Esconderse con Sigilo contra la percepción pasiva de cada observador, con modificadores del entorno.",
+      "image": "modules/afti-gallery/assets/bhide.webp",
+      "version": "0.1.0",
+      "status": "released",
+      "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-bhide.json",
+      "requires": [
+        "afti-core",
+        "dnd5e"
+      ]
+    },
+    {
+      "id": "afti-binteract",
+      "name": "B.Interact",
+      "category": "exploracion",
+      "description": "Objetos interactivos: examinar, contenedores, palancas, trampas y escondites.",
+      "image": "modules/afti-gallery/assets/binteract.webp",
+      "version": "0.1.0",
+      "status": "released",
+      "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-binteract.json",
+      "requires": [
+        "afti-core",
+        "dnd5e"
+      ]
+    },
+    {
+      "id": "afti-loot",
+      "name": "Loot",
+      "category": "economia",
+      "description": "Botín de cofres y enemigos con reparto justo de objetos y monedas.",
+      "image": "modules/afti-gallery/assets/loot.webp",
+      "version": "0.1.0",
+      "status": "released",
+      "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-loot.json",
+      "requires": [
+        "afti-core",
+        "afti-wallet",
+        "dnd5e"
+      ]
+    },
+    {
+      "id": "afti-rep",
+      "name": "Rep",
+      "category": "rol",
+      "description": "Reputación con facciones y NPC que cambia precios y reacciones.",
+      "image": "modules/afti-gallery/assets/rep.webp",
+      "version": "0.1.0",
+      "status": "released",
+      "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-rep.json",
+      "requires": [
+        "afti-core"
+      ]
+    },
+    {
+      "id": "afti-wauto",
+      "name": "W.Auto",
+      "category": "mundo",
+      "description": "Rutinas de NPC y eventos de escena que siguen el reloj del mundo.",
+      "image": "modules/afti-gallery/assets/wauto.webp",
+      "version": "0.1.0",
+      "status": "released",
+      "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-wauto.json",
+      "requires": [
+        "afti-core",
+        "afti-wclock"
+      ]
+    },
+    {
+      "id": "afti-wtravel",
+      "name": "W.Travel",
+      "category": "exploracion",
+      "description": "Viajes que hacen pasar el tiempo, gastan provisiones y traen encuentros.",
+      "image": "modules/afti-gallery/assets/wtravel.webp",
+      "version": "0.1.0",
+      "status": "released",
+      "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-wtravel.json",
+      "requires": [
+        "afti-core",
+        "afti-wclock",
+        "dnd5e"
+      ]
+    },
+    {
+      "id": "afti-callgm",
+      "name": "CallGM",
+      "category": "control",
+      "description": "Los jugadores avisan al GM en privado con un botón; el aviso llega a la tablet.",
+      "image": "modules/afti-gallery/assets/callgm.webp",
+      "version": "0.1.0",
+      "status": "released",
+      "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-callgm.json",
+      "requires": [
+        "afti-core"
+      ]
+    }
+  ]
+}

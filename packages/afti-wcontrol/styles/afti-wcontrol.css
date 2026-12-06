@@ -1,0 +1,32 @@
+/* W.Control: panel táctil a pantalla completa */
+#afti-wcontrol {
+  position: fixed; inset: 0; z-index: 200; background: rgba(12, 10, 16, 0.97); color: var(--afti-text);
+  overflow: hidden; pointer-events: all;
+}
+.afti-wcontrol-frame { display: flex; flex-direction: column; height: 100%; width: 100%; }
+.afti-wcontrol-bar {
+  display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--afti-border); background: rgba(0, 0, 0, 0.35); flex-wrap: wrap;
+}
+.afti-wcontrol-bar h2 { margin: 0; border: none; font-size: 1.4rem; color: var(--afti-accent); white-space: nowrap; }
+.afti-wcontrol-scene { color: var(--afti-muted); font-size: 1rem; }
+.afti-wcontrol-nav { display: flex; gap: 0.35rem; padding: 0.4rem 0.75rem; overflow-x: auto; flex-shrink: 0; }
+.afti-wcontrol-nav .afti-btn:not(.active) { opacity: 0.55; }
+.afti-wcontrol-grid { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; padding: 0.75rem; -webkit-overflow-scrolling: touch; }
+.afti-wcontrol-cols { columns: 380px; column-gap: 0.75rem; }
+.afti-wcontrol-grid.is-focused .afti-wcontrol-cols { columns: auto; }
+.afti-wcontrol-section {
+  break-inside: avoid; margin-bottom: 0.75rem; border: 1px solid var(--afti-border); border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04); display: inline-block; width: 100%;
+}
+.afti-wcontrol-section.pinned { border-color: var(--afti-accent); }
+.afti-wcontrol-section > header {
+  display: flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0.6rem;
+  font-size: 1.1rem; font-weight: 700; border-bottom: 1px solid var(--afti-border);
+}
+.afti-wcontrol-section > header > i { color: var(--afti-accent); }
+.afti-wcontrol-body { padding: 0.6rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.afti-wcontrol-body select, .afti-wcontrol-body input { min-height: 40px; font-size: 1rem; }
+.afti-wcontrol-scenes img { width: 64px; height: 40px; object-fit: cover; border-radius: 6px; border: none; }
+.afti-wcontrol-scenes li.is-active { background: rgba(92, 184, 92, 0.12); }
+.afti-wcontrol-open { width: 100%; }

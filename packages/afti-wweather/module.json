@@ -1,0 +1,69 @@
+{
+  "id": "afti-wweather",
+  "title": "Afti Tools · W.Weather",
+  "description": "Clima con efectos visuales y sonoros, interiores amortiguados, niebla local y relámpagos.",
+  "version": "0.1.0",
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14.367"
+  },
+  "authors": [
+    {
+      "name": "Xia"
+    }
+  ],
+  "esmodules": [
+    "scripts/main.js"
+  ],
+  "styles": [
+    "styles/afti-wweather.css"
+  ],
+  "languages": [
+    {
+      "lang": "es",
+      "name": "Español",
+      "path": "lang/es.json"
+    },
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ],
+  "relationships": {
+    "requires": [
+      {
+        "id": "afti-core",
+        "type": "module",
+        "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-core.json"
+      }
+    ],
+    "recommends": [
+      {
+        "id": "afti-wclock",
+        "type": "module",
+        "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-wclock.json"
+      },
+      {
+        "id": "afti-wlight",
+        "type": "module",
+        "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-wlight.json"
+      },
+      {
+        "id": "afti-wsound",
+        "type": "module",
+        "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-wsound.json"
+      }
+    ]
+  },
+  "url": "https://github.com/LiraOL/foundry-afti",
+  "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-wweather.json",
+  "download": "https://github.com/LiraOL/foundry-afti/releases/download/v0.1.0/afti-wweather.zip",
+  "flags": {
+    "afti": {
+      "key": "wweather",
+      "category": "mundo",
+      "code": "WTH"
+    }
+  }
+}

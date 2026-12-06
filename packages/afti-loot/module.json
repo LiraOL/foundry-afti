@@ -1,0 +1,73 @@
+{
+  "id": "afti-loot",
+  "title": "Afti Tools · Loot",
+  "description": "Botín de cofres y enemigos con reparto justo de objetos y monedas.",
+  "version": "0.1.0",
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14.367"
+  },
+  "authors": [
+    {
+      "name": "Xia"
+    }
+  ],
+  "esmodules": [
+    "scripts/main.js"
+  ],
+  "styles": [
+    "styles/afti-loot.css"
+  ],
+  "languages": [
+    {
+      "lang": "es",
+      "name": "Español",
+      "path": "lang/es.json"
+    },
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ],
+  "relationships": {
+    "requires": [
+      {
+        "id": "afti-core",
+        "type": "module",
+        "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-core.json"
+      },
+      {
+        "id": "afti-wallet",
+        "type": "module",
+        "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-wallet.json"
+      }
+    ],
+    "systems": [
+      {
+        "id": "dnd5e",
+        "type": "system",
+        "compatibility": {
+          "minimum": "5.3.0"
+        }
+      }
+    ],
+    "recommends": [
+      {
+        "id": "afti-binteract",
+        "type": "module",
+        "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-binteract.json"
+      }
+    ]
+  },
+  "url": "https://github.com/LiraOL/foundry-afti",
+  "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-loot.json",
+  "download": "https://github.com/LiraOL/foundry-afti/releases/download/v0.1.0/afti-loot.zip",
+  "flags": {
+    "afti": {
+      "key": "loot",
+      "category": "economia",
+      "code": "LOT"
+    }
+  }
+}

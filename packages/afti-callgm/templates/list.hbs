@@ -1,0 +1,28 @@
+<div class="afti-col afti-callgm-calls">
+  {{#each calls}}
+  <div class="afti-card afti-callgm-call {{#if urgent}}urgent{{/if}} status-{{status}}" data-call-id="{{id}}">
+    <div class="afti-row spread">
+      <strong><i class="{{icon}}"></i> {{reasonLabel}}</strong>
+      <span class="afti-muted">{{hour}}</span>
+    </div>
+    <div><strong>{{userName}}</strong>{{#if actorName}} <span class="afti-muted">({{actorName}})</span>{{/if}}</div>
+    {{#if text}}<blockquote class="afti-callgm-text">{{text}}</blockquote>{{/if}}
+    {{#if reply}}<div class="afti-muted"><i class="fa-solid fa-reply"></i> {{reply}}</div>{{/if}}
+    <div class="afti-row">
+      {{#each ../quick}}
+      <button type="button" class="afti-btn small" data-call-action="quick" data-text="{{this}}">{{this}}</button>
+      {{/each}}
+    </div>
+    <div class="afti-row">
+      <input type="text" name="reply" class="afti-grow" placeholder="{{localize "AFTI.CALLGM.WriteReply"}}">
+      <button type="button" class="afti-btn small primary" data-call-action="write"><i class="fa-solid fa-paper-plane"></i></button>
+    </div>
+    <div class="afti-row">
+      {{#if (eq status "open")}}<button type="button" class="afti-btn small afti-grow" data-call-action="seen"><i class="fa-solid fa-eye"></i> {{localize "AFTI.CALLGM.MarkSeen"}}</button>{{/if}}
+      <button type="button" class="afti-btn small ok afti-grow" data-call-action="done"><i class="fa-solid fa-check"></i> {{localize "AFTI.CALLGM.MarkDone"}}</button>
+    </div>
+  </div>
+  {{else}}
+  <p class="afti-empty">{{localize "AFTI.CALLGM.NoCalls"}}</p>
+  {{/each}}
+</div>

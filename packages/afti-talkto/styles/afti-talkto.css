@@ -1,0 +1,82 @@
+/* TalkTo: escena de conversación */
+#afti-talkto-overlay {
+  position: fixed; inset: 0; z-index: 70; pointer-events: none; background: none; border: none; box-shadow: none;
+  --afti-dim: 0.5;
+}
+#afti-talkto-overlay .afti-talkto-root { width: 100%; height: 100%; position: relative; }
+#afti-talkto-overlay.collapsed { inset: auto; top: 8px; left: 50%; transform: translateX(-50%); }
+.afti-talkto-bar {
+  pointer-events: all; min-height: 44px; padding: 0 1rem; border-radius: 999px; border: 1px solid #d9a441;
+  background: rgba(20, 16, 24, 0.9); color: #eee; cursor: pointer; font-size: 1rem;
+}
+.afti-talkto-stage { position: absolute; inset: 0; pointer-events: all; overflow: hidden; }
+.afti-talkto-bg {
+  position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(40, 30, 50, 0.75), rgba(5, 3, 8, 0.92));
+  background-size: cover; background-position: center;
+}
+.afti-talkto-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0) 45%); }
+.afti-talkto-side { position: absolute; bottom: 0; width: 44%; height: 92%; display: flex; align-items: flex-end; }
+.afti-talkto-side.left { left: 0; justify-content: flex-start; padding-left: 2%; }
+.afti-talkto-side.right { right: 0; justify-content: flex-end; padding-right: 2%; }
+.afti-talkto-sprite {
+  position: relative; height: 100%; flex: 0 1 auto; display: flex; align-items: flex-end;
+  transition: filter 0.35s ease, transform 0.35s ease, opacity 0.35s ease;
+  margin-right: calc(var(--i) * -12%);
+}
+.afti-talkto-side.right .afti-talkto-sprite { margin-right: 0; margin-left: calc(var(--i) * -12%); }
+.afti-talkto-sprite img {
+  max-height: 100%; max-width: 38vw; object-fit: contain; object-position: bottom; border: none;
+  filter: drop-shadow(0 0 18px rgba(0, 0, 0, 0.8)); transform-origin: bottom center;
+}
+.afti-talkto-sprite.dimmed { filter: brightness(var(--afti-dim)) saturate(0.7); }
+.afti-talkto-sprite.speaking { filter: brightness(1.12) drop-shadow(0 0 22px rgba(255, 210, 122, 0.55)); z-index: 2; }
+.afti-talkto-side.left .afti-talkto-sprite.speaking { transform: translateX(4%) scale(1.03); }
+.afti-talkto-side.right .afti-talkto-sprite.speaking { transform: translateX(-4%) scale(1.03); }
+.afti-talkto-topbar { position: absolute; top: 10px; right: 320px; display: flex; gap: 0.35rem; z-index: 5; }
+.afti-talkto-topbar .afti-btn { background: rgba(20, 16, 24, 0.85); color: #eee; }
+.afti-talkto-box {
+  position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); width: min(980px, 72vw);
+  background: rgba(12, 9, 16, 0.88); border: 2px solid #d9a441; border-radius: 14px; padding: 0.6rem 1rem 0.8rem;
+  color: #f2eadb; z-index: 4; box-shadow: 0 6px 30px rgba(0,0,0,0.7);
+}
+.afti-talkto-name {
+  position: absolute; top: -18px; left: 22px; padding: 0.15rem 0.9rem; min-height: 1.6rem;
+  background: #d9a441; color: #1b1408; border-radius: 8px; font-weight: 800; font-size: 1.05rem; letter-spacing: 0.03em;
+}
+.afti-talkto-name:empty { display: none; }
+.afti-talkto-lines { max-height: 150px; overflow-y: auto; margin-top: 0.6rem; font-size: 1.15rem; line-height: 1.45; display: flex; flex-direction: column; gap: 0.2rem; }
+.afti-talkto-line { opacity: 0.55; }
+.afti-talkto-line.last { opacity: 1; font-size: 1.25rem; }
+.afti-talkto-line .who { color: #d9a441; font-weight: 700; }
+.afti-talkto-controls { margin-top: 0.5rem; display: flex; flex-direction: column; gap: 0.35rem; }
+.afti-talkto-controls input[name=say] { min-height: 44px; font-size: 1.05rem; background: rgba(255,255,255,0.08); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
+.afti-talkto-controls select { min-height: 44px; max-width: 160px; }
+.afti-talkto-controls .afti-btn { color: #eee; }
+.afti-talkto-mode {
+  position: absolute; left: 50%; top: 56px; transform: translateX(-50%); width: min(760px, 56vw);
+  max-height: calc(100% - 330px); overflow-y: auto; z-index: 3;
+  background: rgba(12, 9, 16, 0.92); border: 1px solid rgba(217, 164, 65, 0.6); border-radius: 12px; padding: 0.75rem; color: #f2eadb;
+}
+/* Editor de poses */
+.afti-talkto-thumb { width: 72px; height: 96px; object-fit: contain; border: 1px solid var(--afti-border); border-radius: 6px; background: rgba(0,0,0,0.3); }
+.afti-talkto-nums input[type=number] { width: 4.2rem; }
+.afti-talkto-poses { overflow-y: auto; }
+@media (max-width: 1100px) {
+  .afti-talkto-topbar { right: 10px; top: 56px; }
+  .afti-talkto-box { width: 94vw; }
+}
+/* Volumen de voz */
+.afti-talkto-volume .afti-btn.active { background: #d9a441; color: #1b1408; border-color: #d9a441; }
+.afti-talkto-box[data-volume=whisper] input[name=say] { font-style: italic; }
+.afti-talkto-box[data-volume=shout] input[name=say] { font-weight: 700; }
+.afti-talkto-line.vol-whisper .afti-talkto-text { font-style: italic; opacity: 0.85; }
+.afti-talkto-line.vol-shout .afti-talkto-text { font-weight: 800; letter-spacing: 0.02em; }
+.afti-talkto-line .who i { font-size: 0.8em; opacity: 0.8; }
+.afti-talkto-x { margin-left: 0.3rem; opacity: 0.6; padding: 0 0.2rem; }
+.afti-talkto-x:hover { opacity: 1; color: #ff8a80; }
+/* Burbujas y mensajes del chat */
+.chat-bubble.afti-vol-whisper { font-style: italic; opacity: 0.85; font-size: 0.9em; }
+.chat-bubble.afti-vol-shout { font-weight: 800; font-size: 1.15em; border-width: 3px; }
+.chat-message.afti-vol-whisper .message-content { font-style: italic; }
+.chat-message.afti-vol-shout .message-content { font-weight: 700; }
+.chat-message .afti-vol-icon { font-size: 0.8em; opacity: 0.7; margin-left: 0.25rem; }

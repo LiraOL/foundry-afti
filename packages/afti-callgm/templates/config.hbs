@@ -1,0 +1,18 @@
+<div class="afti-col afti-form">
+  <fieldset class="afti-fieldset">
+    <legend>{{localize "AFTI.CALLGM.Config.users"}}</legend>
+    {{#each gms}}
+    <label class="afti-row"><input type="checkbox" name="users" value="{{id}}" {{checked checked}}> {{name}}</label>
+    {{/each}}
+  </fieldset>
+  <div class="form-group stacked">
+    <label>{{localize "AFTI.CALLGM.Config.quick"}}</label>
+    <textarea name="quick" rows="4">{{quick}}</textarea>
+  </div>
+  <div class="form-group stacked">
+    <label>{{localize "AFTI.CALLGM.Config.reasons"}}</label>
+    <textarea name="reasons" rows="8" style="font-family: monospace; font-size: 0.8rem">{{reasons}}</textarea>
+    <p class="hint">{{localize "AFTI.CALLGM.Config.reasonsHint"}}</p>
+  </div>
+  <button type="submit" class="afti-btn primary"><i class="fa-solid fa-save"></i> {{localize "AFTI.CORE.Save"}}</button>
+</div>
