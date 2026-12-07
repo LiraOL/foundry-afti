@@ -26,7 +26,7 @@ export const shopIcon = shop => shop?.icon || game.settings.get(MODULE_ID, "shop
 function registerTokenUse() {
   const tokenActions = AFTI.core.tokenActions;
   tokenActions.register("shop", {
-    label: "AFTI.SHOPY.OpenShop", icon: "fa-solid fa-store", priority: 80, gm: false,
+    label: "AFTI.SHOPY.OpenShop", icon: "fa-solid fa-store", priority: 80, gm: false, range: token => AFTI.talkto.talkData(token.actor).range,
     test: (token, user) => !!token.actor && !token.actor.testUserPermission(user, "OWNER") && S.isShop(token.actor) && !AFTI.core.utils.isDead(token.actor),
     run: token => {
       if (!S.isOpenNow(token.actor)) return ui.notifications.warn(L("AFTI.SHOPY.ClosedNow", { name: S.getShop(token.actor).name || token.actor.name }));

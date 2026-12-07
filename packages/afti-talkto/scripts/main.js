@@ -903,12 +903,19 @@ Hooks.once("ready", () => {
   lastId = s.id ?? null;
   lastPeople = new Set((s.participants ?? []).map(p => p.actor));
   if (canView()) { overlay = new TalkOverlay(); overlay.render({ force: true }); }
+  // En el móvil, el gesto de «atrás» la minimiza.
+  Hooks.on("afti.core.mobileBack", () => {
+    if (!overlay?.rendered || overlay.collapsed) return;
+    overlay.collapsed = true;
+    overlay.render();
+    return false;
+  });
   registerControlSection();
   watchChatTyping();
 
   // Doble clic de un jugador sobre un PNJ con conversación → hablar con él.
   AFTI.core.tokenActions.register("talk", {
-    label: "AFTI.TALKTO.Talk", icon: "fa-solid fa-comments", priority: 60, gm: false,
+    label: "AFTI.TALKTO.Talk", icon: "fa-solid fa-comments", priority: 60, gm: false, range: token => talkData(token.actor).range,
     // También un PNJ o un compañero que ya está hablando: así se une quien se acerca.
     test: (token, user) => joinable(token, user) || (!!token.actor && !token.actor.testUserPermission(user, "OWNER") && canTalkTo(token.actor)),
     run: token => talk(token, { mode: "talk" })   // elegir «Hablar» abre la charla aunque tenga tienda

@@ -165,7 +165,7 @@ export class RoutineApp extends ApplicationV2 {
     await this.doc.update({
       [`flags.${A.MODULE_ID}.routine.enabled`]: this.draft.enabled,
       [`flags.${A.MODULE_ID}.routine.steps`]: steps
-    }, A.SRC);
+    }, A.stamp());
     ui.notifications.info(L("AFTI.WAUTO.Saved"));
     sync(this.doc.parent);
     this.render();
@@ -183,7 +183,7 @@ export class RoutineApp extends ApplicationV2 {
   static async #onRemove() {
     const ok = await AFTI.core.utils.confirm(L("AFTI.WAUTO.RemoveRoutine"), L("AFTI.WAUTO.RemoveConfirm", { name: this.doc.name }));
     if (!ok) return;
-    await this.doc.update({ [`flags.${A.MODULE_ID}.routine`]: new foundry.data.operators.ForcedDeletion() }, A.SRC);
+    await this.doc.update({ [`flags.${A.MODULE_ID}.routine`]: new foundry.data.operators.ForcedDeletion() }, A.stamp());
     this.close();
   }
 }

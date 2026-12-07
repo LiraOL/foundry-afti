@@ -2,7 +2,7 @@
   "id": "afti-wcontrol",
   "title": "Afti Tools · W.Control",
   "description": "Panel táctil a pantalla completa para dirigir la partida desde una tablet.",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "compatibility": {
     "minimum": "14",
     "verified": "14.367"
@@ -41,7 +41,7 @@
   },
   "url": "https://github.com/LiraOL/foundry-afti",
   "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-wcontrol.json",
-  "download": "https://github.com/LiraOL/foundry-afti/releases/download/v0.1.2/afti-wcontrol.zip",
+  "download": "https://github.com/LiraOL/foundry-afti/releases/download/v0.2.0/afti-wcontrol.zip",
   "flags": {
     "afti": {
       "key": "wcontrol",

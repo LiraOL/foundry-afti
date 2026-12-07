@@ -1,6 +1,6 @@
 import * as A from "./api.js";
 
-const { MODULE_ID, SRC } = A;
+const { MODULE_ID, stamp } = A;
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
 
 const lastTime = new Map();     // escena -> último instante procesado
@@ -100,21 +100,21 @@ async function applyState(doc, T0, T1, { instant }) {
   if (!st) return;
   const update = {};
   if (st.hidden !== undefined && doc.hidden !== st.hidden) update.hidden = st.hidden;
-  if (!foundry.utils.isEmpty(update)) await doc.update(update, SRC);
+  if (!foundry.utils.isEmpty(update)) await doc.update(update, stamp());
   if (!st.center) return;
   const here = A.centerOf(doc);
   if (Math.hypot(here.x - st.center.x, here.y - st.center.y) < 2) return;
   if (instant) {
     moving.delete(doc.id);
     const { x, y } = A.topLeft(doc, st.center);
-    await doc.move({ x, y, action: "displace" }, { ...SRC, animate: false });      // con update() lo pararían las paredes
+    await doc.move({ x, y, action: "displace" }, { ...stamp(), animate: false });      // con update() lo pararían las paredes
     return;
   }
   if (moving.has(doc.id)) return;
   const path = A.pathBetween(doc, T0, T1).map(c => A.topLeft(doc, c));
   if (!path.length) return;
   // El recorrido lo ha dibujado el GM: las paredes y las puertas cerradas no lo cortan.
-  const p = doc.move(path, { ...SRC, autoRotate: false, showRuler: false, constrainOptions: { ignoreWalls: true, ignoreCost: true } })
+  const p = doc.move(path, { ...stamp(), autoRotate: false, showRuler: false, constrainOptions: { ignoreWalls: true, ignoreCost: true } })
     .catch(err => console.warn("AFTI | W.Auto movimiento", err))
     .finally(() => moving.delete(doc.id));
   moving.set(doc.id, p);
@@ -125,7 +125,7 @@ async function applyState(doc, T0, T1, { instant }) {
 /* ------------------------------------------------------------------ */
 
 export async function setPaused(doc, paused, reason = "token") {
-  await doc.update({ [`flags.${MODULE_ID}.routine.paused`]: !!paused, [`flags.${MODULE_ID}.routine.pausedReason`]: paused ? reason : null }, SRC);
+  await doc.update({ [`flags.${MODULE_ID}.routine.paused`]: !!paused, [`flags.${MODULE_ID}.routine.pausedReason`]: paused ? reason : null }, stamp());
   if (!paused) sync(doc.parent);
 }
 

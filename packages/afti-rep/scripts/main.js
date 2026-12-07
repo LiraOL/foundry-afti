@@ -111,6 +111,8 @@ Hooks.once("init", () => {
     }
   });
 
+  AFTI.core.mobile.tile("rep", { icon: "fa-solid fa-scale-balanced", label: "AFTI.REP.Title", order: 30, run: () => RepApp.open() });
+
   game.keybindings.register(MODULE_ID, "open", {
     name: "AFTI.REP.Keybinding", editable: [{ key: "KeyR", modifiers: ["Shift"] }],
     onDown: () => { RepApp.open(); return true; }

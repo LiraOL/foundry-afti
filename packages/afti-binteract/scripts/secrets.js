@@ -3,7 +3,7 @@ import * as I from "./api.js";
 import * as Z from "./zones.js";
 
 const { MODULE_ID } = I;
-const SRC = { afti: { source: MODULE_ID } };
+const stamp = () => ({ afti: { source: MODULE_ID } });       // uno nuevo cada vez: Foundry escribe en el objeto que recibe
 const isZone = doc => doc.documentName === "RegionBehavior";
 
 /** Puntos por los que se puede ver: el centro y, en las losetas, los lados. */
@@ -31,16 +31,16 @@ export function list(scene = canvas.scene) {
 
 export async function setDC(doc, dc) {
   const n = Math.round(Number(dc)) > 0 ? Math.round(Number(dc)) : null;
-  if (isZone(doc)) await doc.update({ "system.detectDC": n }, SRC);
-  else await doc.update({ [`flags.${MODULE_ID}.detect`]: n ? { passive: n } : null }, SRC);
+  if (isZone(doc)) await doc.update({ "system.detectDC": n }, stamp());
+  else await doc.update({ [`flags.${MODULE_ID}.detect`]: n ? { passive: n } : null }, stamp());
   AFTI.core.search.forget(doc.uuid);
 }
 
 /** Lo esconde (GM): nadie lo ha descubierto todavía. Una loseta cualquiera pasa a ser un objeto que se puede examinar. */
 export async function conceal(doc, dc) {
   const n = Math.max(1, Math.round(Number(dc) || 15));
-  if (isZone(doc)) await doc.update({ "system.detectDC": n, [`flags.${MODULE_ID}.detectedBy`]: [], ...AFTI.core.search.tries.cleared(doc) }, SRC);
-  else await doc.update({ [`flags.${MODULE_ID}`]: { ...(I.dataOf(doc) ?? I.defaults()), detect: { passive: n }, detectedBy: [] }, ...AFTI.core.search.tries.cleared(doc) }, SRC);
+  if (isZone(doc)) await doc.update({ "system.detectDC": n, [`flags.${MODULE_ID}.detectedBy`]: [], ...AFTI.core.search.tries.cleared(doc) }, stamp());
+  else await doc.update({ [`flags.${MODULE_ID}`]: { ...(I.dataOf(doc) ?? I.defaults()), detect: { passive: n }, detectedBy: [] }, ...AFTI.core.search.tries.cleared(doc) }, stamp());
   AFTI.core.search.forget(doc.uuid);
 }
 

@@ -104,7 +104,7 @@ function reachFor(doc, user = game.user) {
 
 function registerTokenUse() {
   AFTI.core.tokenActions.register("loot", {
-    label: "AFTI.LOOT.Title", icon: "fa-solid fa-sack-dollar", priority: 100,
+    label: "AFTI.LOOT.Title", icon: "fa-solid fa-sack-dollar", priority: 100, range: () => Lt.setting("lootRange"),
     test: token => Lt.isLootable(token.document) && Lt.canOpen(token.document) && !Lt.isEmpty(token.document),
     run: token => {
       const doc = token.document;
@@ -115,6 +115,11 @@ function registerTokenUse() {
       return open(doc);
     }
   });
+  // En el móvil: los cofres del mapa. Las criaturas ya salen por la acción de arriba.
+  AFTI.core.mobile.nearby("loot", (token, { far } = {}) => Lt.nearby(token.document, far ? Infinity : 2).filter(d => d.documentName === "Tile" && !d.hidden).map(d => {
+    const rect = AFTI.core.utils.tileRect(d);
+    return { id: `loot.${d.id}`, icon: "fa-solid fa-sack-dollar", label: Lt.nameOf(d), rect, distance: AFTI.core.utils.distanceToPoint(token, rect.center), run: () => open(d) };
+  }));
   AFTI.core.tokenActions.marker("loot", {
     priority: 100,
     test: token => {

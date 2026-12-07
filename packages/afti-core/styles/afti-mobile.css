@@ -1,0 +1,357 @@
+/* Afti Tools · interfaz para móvil. Solo con la clase .afti-mobile en <body> (se enciende en cada dispositivo). */
+.afti-mobile, .am-offer {
+  --am-nav: 60px; --am-key: 48px; --am-gap: 10px;
+  --am-bg: #17121f; --am-bg2: #221b2d; --am-bg3: #30273e; --am-line: rgba(255, 255, 255, 0.12);
+  --am-text: #f3ecdf; --am-dim: #b5ab9c; --am-gold: #e0ad4c; --am-good: #4f9d5b; --am-bad: #c24a43;
+  --am-low: env(safe-area-inset-bottom, 0px);
+  --am-floor: calc(var(--am-nav) + var(--am-low));
+}
+
+/* ---------- Foundry: fuera lo que no cabe ---------- */
+.afti-mobile { overscroll-behavior: none; overflow: hidden; }
+.afti-mobile :is(#ui-left, #hotbar, #players, #scene-controls, #scene-navigation, #hud .placeable-hud, #camera-views) { display: none !important; }
+.afti-mobile #ui-middle { pointer-events: none; }
+.afti-mobile #interface { width: 100%; }
+.afti-mobile #pause { top: 30%; bottom: auto; transform: scale(0.75); pointer-events: none; }
+.afti-mobile #tooltip { display: none !important; }       /* con el dedo se quedan pegados */
+.afti-mobile :is(input, select, textarea) { font-size: max(16px, 1em) !important; }       /* por debajo de 16 px, el iPhone amplía la página */
+
+/* Avisos de Foundry: arriba, estrechos, sin tapar los botones */
+.afti-mobile #notifications { top: calc(env(safe-area-inset-top, 0px) + 60px); left: 8px; right: 8px; bottom: auto; width: auto; max-width: none; margin: 0; padding: 0; pointer-events: none; }
+@media (orientation: portrait) { .afti-mobile:has(.am-turn:not([hidden])) #notifications { top: calc(env(safe-area-inset-top, 0px) + 112px); } }       /* debajo del turno */
+.afti-mobile #notifications .notification { width: 100%; max-width: none; min-height: 0; font-size: 0.95rem; pointer-events: all; }
+.afti-mobile #notifications .notification:nth-child(n+3) { display: none; }
+
+/* ---------- Piezas ---------- */
+#afti-mobile, .am-offer { color: var(--am-text); font-family: var(--font-sans, "Signika", sans-serif); font-size: 16px; line-height: 1.25; }
+#afti-mobile *, .am-offer * { box-sizing: border-box; }
+#afti-mobile :is(button, h2, h3, p, ul, li, img, input), .am-offer :is(button, h2, p) { margin: 0; padding: 0; border: none; border-radius: 0; background: none; box-shadow: none; color: inherit; font: inherit; text-shadow: none; min-height: 0; height: auto; width: auto; outline: none; list-style: none; letter-spacing: normal; text-transform: none; }
+#afti-mobile button, .am-offer button { cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; transition: transform 0.08s, background 0.15s; }
+#afti-mobile button:active, .am-offer button:active { transform: scale(0.96); }
+#afti-mobile button:focus-visible { outline: 2px solid var(--am-gold); outline-offset: 1px; }
+#afti-mobile [hidden] { display: none !important; }
+#afti-mobile .grow { flex: 1 1 0; min-width: 0; }
+#afti-mobile small { color: var(--am-dim); font-size: 0.8rem; }
+
+#afti-mobile .am-btn, .am-offer .am-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--am-key); min-width: var(--am-key); padding: 4px 14px;
+  border-radius: 12px; background: var(--am-bg3); color: var(--am-text); font-weight: 600; text-align: center;
+}
+#afti-mobile .am-btn.primary, .am-offer .am-btn.primary { background: var(--am-gold); color: #1d1406; }
+#afti-mobile .am-btn.primary small { color: inherit; }
+#afti-mobile .am-btn.ghost, .am-offer .am-btn.ghost { background: rgba(255, 255, 255, 0.07); }
+#afti-mobile .am-btn.good { background: var(--am-good); color: #fff; }
+#afti-mobile .am-btn.bad { background: var(--am-bad); color: #fff; }
+#afti-mobile .am-btn.on { background: #5a3a12; box-shadow: inset 0 0 0 2px var(--am-gold); }
+#afti-mobile .am-btn.tall, .am-offer .am-btn.tall { min-height: 56px; font-size: 1.1rem; }
+
+#afti-mobile .am-row { display: flex; align-items: center; gap: 8px; }
+#afti-mobile .am-wrap { flex-wrap: wrap; }
+#afti-mobile .am-wrap .grow { flex-basis: 30%; white-space: nowrap; }
+#afti-mobile .am-stack { display: flex; flex-direction: column; gap: 8px; }
+#afti-mobile .am-empty { padding: 24px 12px; text-align: center; color: var(--am-dim); }
+#afti-mobile .am-note { color: var(--am-dim); font-size: 0.85rem; text-align: center; }
+
+/* ---------- Barra inferior ---------- */
+#afti-mobile .am-nav {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 9000; display: flex; height: var(--am-floor); padding: 0 4px var(--am-low);
+  background: var(--am-bg); border-top: 1px solid var(--am-line);
+}
+#afti-mobile .am-nav button { position: relative; flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--am-dim); font-size: 0.72rem; }
+#afti-mobile .am-nav i { font-size: 1.3rem; }
+#afti-mobile .am-nav .on { color: var(--am-gold); }
+#afti-mobile .am-nav .on::before { content: ""; position: absolute; top: 0; left: 22%; right: 22%; height: 3px; border-radius: 0 0 3px 3px; background: var(--am-gold); }
+#afti-mobile .am-nav [data-count]:not([data-count=""])::after {
+  content: attr(data-count); position: absolute; top: 6px; left: calc(50% + 6px); min-width: 18px; padding: 0 4px; border-radius: 9px;
+  background: var(--am-bad); color: #fff; font-size: 0.7rem; font-weight: 700; line-height: 18px; text-align: center;
+}
+
+/* ---------- Arriba: quién soy y el turno ---------- */
+#afti-mobile .am-top { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 8px); left: 8px; z-index: 40; max-width: 64vw; }
+#afti-mobile .am-me { display: flex; align-items: center; gap: 8px; min-height: 44px; max-width: 100%; padding: 4px 12px 4px 4px; border-radius: 22px; background: rgba(23, 18, 31, 0.9); border: 1px solid var(--am-line); }
+#afti-mobile .am-me > img { flex: none; width: 36px; height: 36px; border-radius: 50%; object-fit: cover; object-position: top; }
+#afti-mobile .am-me > span { display: flex; flex-direction: column; gap: 4px; min-width: 64px; overflow: hidden; text-align: left; }
+#afti-mobile .am-me b { font-size: 0.9rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#afti-mobile .am-me em { flex: none; font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; }
+#afti-mobile .am-me sup { color: #8ec7f0; font-size: 0.65em; }
+#afti-mobile .am-me .ac { color: var(--am-dim); }
+#afti-mobile .am-me .ac i { margin-right: 3px; font-size: 0.8em; }
+#afti-mobile .am-mini { display: block; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.15); overflow: hidden; }
+#afti-mobile .am-mini > i { display: block; height: 100%; background: #62b56e; }
+#afti-mobile .am-mini.mid > i { background: #d9a02f; }
+#afti-mobile .am-mini.low > i { background: #d9534f; }
+
+#afti-mobile .am-turn { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 60px); left: 8px; right: 8px; z-index: 40; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 6px 4px 10px; border-radius: 14px; background: rgba(23, 18, 31, 0.9); border: 1px solid var(--am-line); }
+#afti-mobile .am-turn.mine { border-color: var(--am-gold); box-shadow: 0 0 14px rgba(224, 173, 76, 0.5); }
+#afti-mobile .am-turn > b { flex: 1; min-width: 0; font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#afti-mobile .am-turn .am-btn { min-height: 40px; padding: 0 12px; font-size: 0.9rem; white-space: nowrap; }
+#afti-mobile .am-order { flex: 0 1 auto; display: flex; gap: 4px; max-width: 38vw; overflow: hidden; }
+#afti-mobile .am-order img { display: block; width: 30px; height: 30px; border-radius: 50%; object-fit: cover; object-position: top; opacity: 0.6; border: 2px solid transparent; }
+#afti-mobile .am-order .own img { border-color: #8ec7f0; }
+#afti-mobile .am-order .now img { opacity: 1; border-color: var(--am-gold); }
+#afti-mobile .am-order .out { filter: grayscale(1) brightness(0.5); }
+
+#afti-mobile .am-toast {
+  position: fixed; top: calc(env(safe-area-inset-top, 0px) + 10px); left: 50%; z-index: 9100; display: flex; align-items: center; gap: 14px; max-width: calc(100vw - 24px); padding: 8px 18px 8px 12px;
+  border-radius: 16px; background: var(--am-bg2); border: 2px solid var(--am-gold); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+  opacity: 0; translate: -50% -140%; pointer-events: none; transition: opacity 0.2s, translate 0.25s;
+}
+#afti-mobile .am-toast.show { opacity: 1; translate: -50% 0; pointer-events: all; }
+#afti-mobile .am-toast > b { min-width: 46px; font-size: 2.2rem; font-weight: 800; line-height: 1; text-align: center; font-variant-numeric: tabular-nums; }
+#afti-mobile .am-toast span { display: flex; flex-direction: column; min-width: 0; text-align: left; }
+#afti-mobile .am-toast :is(strong, small) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#afti-mobile .am-toast.good { border-color: #62b56e; } #afti-mobile .am-toast.good > b { color: #8fe08f; }
+#afti-mobile .am-toast.bad { border-color: #d9534f; } #afti-mobile .am-toast.bad > b { color: #ff8a80; }
+
+/* ---------- Junto al pulgar: andar y lo que hay cerca ---------- */
+#afti-mobile .am-thumb { position: fixed; left: 8px; right: 8px; bottom: calc(var(--am-floor) + 10px); z-index: 40; display: flex; align-items: flex-end; gap: 10px; pointer-events: none; }
+.am-left #afti-mobile .am-thumb { flex-direction: row-reverse; }
+#afti-mobile .am-near { flex: 1; min-width: 0; display: flex; flex-direction: column-reverse; align-items: flex-end; gap: 8px; }
+.am-left #afti-mobile .am-near { align-items: flex-start; }
+#afti-mobile .am-near-btn { display: flex; align-items: center; gap: 8px; max-width: 100%; min-height: var(--am-key); padding: 4px 14px 4px 12px; border-radius: 24px; background: var(--am-gold); color: #1d1406; font-weight: 600; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5); pointer-events: all; animation: am-in 0.2s ease-out; }
+#afti-mobile .am-near-btn + .am-near-btn { background: var(--am-bg3); color: var(--am-text); border: 1px solid var(--am-line); }
+#afti-mobile .am-near-btn span { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; font-size: 0.92rem; text-align: left; line-height: 1.15; }
+#afti-mobile .am-pad { flex: none; display: grid; grid-template-columns: repeat(3, 48px); grid-auto-rows: 48px; border-radius: 24px; background: rgba(23, 18, 31, 0.62); border: 1px solid var(--am-line); pointer-events: all; touch-action: none; }
+#afti-mobile .am-pad button { display: grid; place-content: center; font-size: 1.15rem; touch-action: none; -webkit-touch-callout: none; border-radius: 16px; }
+#afti-mobile .am-pad .diag { color: var(--am-dim); font-size: 0.8rem; }
+#afti-mobile .am-pad .held { background: rgba(224, 173, 76, 0.45); }
+.am-nopad #afti-mobile .am-pad { display: none; }
+@keyframes am-in { from { opacity: 0; translate: 0 10px; } }
+
+/* Confirmar: ir a una casilla, colocar una zona */
+#afti-mobile .am-ask { position: fixed; left: 8px; right: 8px; bottom: calc(var(--am-floor) + 8px); z-index: 45; display: flex; gap: 8px; padding: 8px; border-radius: 18px; background: var(--am-bg2); border: 1px solid var(--am-line); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55); }
+#afti-mobile .am-ask .am-btn { min-height: 52px; }
+#afti-mobile:has(.am-ask:not([hidden])) .am-thumb { display: none; }
+
+/* ---------- Hojas ---------- */
+#afti-mobile .am-sheet {
+  position: fixed; left: 0; right: 0; bottom: max(var(--am-floor), var(--am-kb, 0px)); display: flex; flex-direction: column; max-height: min(82dvh, calc(var(--am-vh, 100dvh) - 60px));
+  background: var(--am-bg); border-radius: 20px 20px 0 0; border-top: 1px solid var(--am-line); box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.55); animation: am-up 0.2s ease-out;
+}
+@keyframes am-up { from { translate: 0 40px; opacity: 0.4; } }
+#afti-mobile .am-grab { flex: none; display: grid; place-content: center; height: 26px; cursor: grab; touch-action: none; }
+#afti-mobile .am-grab i { width: 44px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.28); }
+#afti-mobile .am-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 12px; padding: 0 12px 14px; scrollbar-width: none; }
+#afti-mobile .am-body > * { flex: none; }
+#afti-mobile .am-foot { flex: none; display: flex; flex-direction: column; gap: 8px; padding: 8px 12px 10px; border-top: 1px solid var(--am-line); background: var(--am-bg2); }
+#afti-mobile .am-foot:empty { display: none; }
+#afti-mobile h2 { font-size: 1.15rem; font-weight: 700; }
+#afti-mobile h3 { display: flex; align-items: center; gap: 8px; margin-top: 4px; color: var(--am-gold); font-size: 0.85rem; font-weight: 700; }
+#afti-mobile .am-head { display: flex; align-items: center; gap: 12px; }
+#afti-mobile .am-head img { flex: none; width: 52px; height: 52px; border-radius: 12px; object-fit: cover; object-position: top; background: var(--am-bg3); }
+#afti-mobile .am-head > div { flex: 1; min-width: 0; }
+#afti-mobile .am-card { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 14px; background: var(--am-bg2); }
+#afti-mobile .am-card.am-row { flex-direction: row; }
+#afti-mobile .am-conc { border: 1px solid #6f58a8; }
+
+#afti-mobile .am-seg { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: rgba(0, 0, 0, 0.3); }
+#afti-mobile .am-seg button { flex: 1 1 0; min-height: 40px; border-radius: 10px; color: var(--am-dim); font-size: 0.9rem; font-weight: 600; }
+#afti-mobile .am-seg.big button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 48px; font-size: 0.76rem; }
+#afti-mobile .am-seg .on { background: var(--am-bg3); color: var(--am-text); }
+#afti-mobile .am-seg .on.good { background: var(--am-good); } #afti-mobile .am-seg .on.bad { background: var(--am-bad); }
+#afti-mobile .am-seg.big .on { background: var(--am-gold); color: #1d1406; }
+
+/* Personaje */
+#afti-mobile .am-hpbar { position: relative; height: 36px; border-radius: 10px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+#afti-mobile .am-hpbar > i { position: absolute; inset: 0 auto 0 0; background: #3f8a4c; transition: width 0.3s; }
+#afti-mobile .am-hpbar.mid > i { background: #a8761c; } #afti-mobile .am-hpbar.low > i { background: #b03a35; }
+#afti-mobile .am-hpbar b { position: absolute; inset: 0; display: grid; grid-auto-flow: column; gap: 8px; place-content: center; font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+#afti-mobile .am-hpbar em { color: #a9d8f7; font-style: normal; }
+#afti-mobile .am-amount input { flex: 1; min-width: 0; height: var(--am-key); border-radius: 12px; background: rgba(0, 0, 0, 0.35); text-align: center; font-size: 1.35rem !important; font-weight: 700; }
+#afti-mobile .am-amount .am-btn { padding: 0 10px; }
+#afti-mobile .am-thirds > * { flex: 1 1 0; min-width: 0; padding: 4px; }
+#afti-mobile .am-pips { display: flex; gap: 5px; } #afti-mobile .am-pips i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--am-dim); }
+#afti-mobile .am-pips .good.on { background: #62b56e; border-color: #62b56e; } #afti-mobile .am-pips .bad.on { background: #d9534f; border-color: #d9534f; }
+#afti-mobile .am-cells { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+#afti-mobile .am-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 56px; padding: 6px 4px; border-radius: 12px; background: var(--am-bg2); text-align: center; }
+#afti-mobile button.am-cell { background: var(--am-bg3); }
+#afti-mobile .am-cell b { font-size: 1.15rem; font-weight: 700; } #afti-mobile .am-cell.on b { color: var(--am-gold); }
+#afti-mobile .am-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+#afti-mobile .am-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 4px 12px; border-radius: 20px; background: var(--am-bg3); font-size: 0.9rem; }
+#afti-mobile .am-chip.ghost { background: none; border: 1px dashed var(--am-line); color: var(--am-dim); }
+#afti-mobile .am-chip img { width: 22px; height: 22px; object-fit: contain; }
+#afti-mobile .am-abil { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+#afti-mobile .am-abil > div { display: flex; flex-direction: column; border-radius: 14px; background: var(--am-bg3); overflow: hidden; }
+#afti-mobile .am-abil button:first-child { position: relative; display: flex; flex-direction: column; align-items: center; min-height: 58px; padding: 7px 4px 4px; }
+#afti-mobile .am-abil small { font-size: 0.75rem; } #afti-mobile .am-abil b { font-size: 1.5rem; font-weight: 800; line-height: 1.1; }
+#afti-mobile .am-abil em { position: absolute; right: 8px; bottom: 6px; color: var(--am-dim); font-size: 0.75rem; font-style: normal; }
+#afti-mobile .am-abil button:last-child { min-height: 44px; background: rgba(0, 0, 0, 0.28); font-size: 0.9rem; font-weight: 600; }
+#afti-mobile .am-abil .prof { color: var(--am-gold); }
+#afti-mobile .am-skills { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+#afti-mobile .am-skills button { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 46px; padding: 4px 10px; border-radius: 10px; background: var(--am-bg2); border-left: 4px solid transparent; font-size: 0.9rem; text-align: left; line-height: 1.1; }
+#afti-mobile .am-skills .p1 { border-left-color: var(--am-gold); } #afti-mobile .am-skills .p2 { border-left-color: var(--am-gold); background: #3b2b14; }
+#afti-mobile .am-skills b { font-size: 1.05rem; font-weight: 700; }
+#afti-mobile .am-states { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+#afti-mobile .am-states button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 76px; padding: 6px 4px; border-radius: 12px; background: var(--am-bg2); font-size: 0.8rem; overflow-wrap: anywhere; }
+#afti-mobile .am-states img { width: 28px; height: 28px; } #afti-mobile .am-states .on { background: #5a3a12; box-shadow: inset 0 0 0 2px var(--am-gold); }
+
+/* Acciones */
+#afti-mobile .am-list { display: flex; flex-direction: column; gap: 6px; }
+#afti-mobile .am-list li { display: flex; align-items: stretch; gap: 6px; }
+#afti-mobile .am-item { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: flex-start; gap: 10px; min-height: 56px; padding: 6px 8px; border-radius: 12px; background: var(--am-bg2); text-align: left; }
+#afti-mobile .am-item.on { box-shadow: inset 0 0 0 2px var(--am-gold); }
+#afti-mobile .am-item img { flex: none; width: 38px; height: 38px; border-radius: 8px; object-fit: cover; }
+#afti-mobile .am-item span { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+#afti-mobile .am-item b { font-size: 0.97rem; font-weight: 600; line-height: 1.15; } #afti-mobile .am-item em { color: var(--am-gold); font-style: normal; font-size: 0.85em; }
+#afti-mobile .am-item small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+#afti-mobile .am-item small:empty { display: none; }
+#afti-mobile .am-act { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 64px; padding: 4px; border-radius: 12px; background: #4a3a1b; color: #ffe2a8; }
+#afti-mobile .am-act.dmg { width: 74px; background: #4d2422; color: #ffc9c4; }
+#afti-mobile .am-act.one { background: var(--am-bg3); color: var(--am-text); width: 70px; }
+#afti-mobile .am-act small { color: inherit; opacity: 0.8; font-size: 0.72rem; } #afti-mobile .am-act b { font-size: 0.95rem; font-weight: 700; overflow-wrap: anywhere; line-height: 1.1; }
+#afti-mobile .am-slots { display: inline-flex; gap: 4px; } #afti-mobile .am-slots i { width: 12px; height: 12px; border-radius: 3px; border: 2px solid var(--am-gold); opacity: 0.5; rotate: 45deg; scale: 0.8; }
+#afti-mobile .am-slots .on { background: var(--am-gold); opacity: 1; }
+#afti-mobile .am-prose { line-height: 1.45; overflow-wrap: anywhere; } #afti-mobile .am-prose p { margin: 0 0 0.7em; } #afti-mobile .am-prose img { max-width: 100%; }
+#afti-mobile .am-prose table { width: 100%; }
+
+/* Dados y «Más» */
+#afti-mobile .am-dice { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+#afti-mobile .am-dice button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 72px; border-radius: 14px; background: var(--am-bg3); }
+#afti-mobile .am-dice i { font-size: 1.5rem; } #afti-mobile .am-dice .on { box-shadow: inset 0 0 0 2px var(--am-gold); } #afti-mobile .am-dice .ghost { background: var(--am-bg2); color: var(--am-dim); font-size: 0.85rem; }
+#afti-mobile .am-dice em { position: absolute; top: 4px; right: 6px; min-width: 22px; border-radius: 11px; background: var(--am-gold); color: #1d1406; font-style: normal; font-weight: 700; line-height: 22px; text-align: center; }
+#afti-mobile .am-mod { justify-content: center; } #afti-mobile .am-mod .am-btn { width: 72px; font-size: 1.4rem; } #afti-mobile .am-mod b { width: 72px; font-size: 1.4rem; font-weight: 700; text-align: center; }
+#afti-mobile .am-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+#afti-mobile .am-tiles button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 84px; padding: 8px 4px; border-radius: 14px; background: var(--am-bg2); font-size: 0.85rem; line-height: 1.15; text-align: center; }
+#afti-mobile .am-tiles .primary { background: var(--am-gold); color: #1d1406; font-weight: 700; }
+#afti-mobile .am-tiles i { font-size: 1.5rem; } #afti-mobile .am-tiles img { width: 34px; height: 34px; border-radius: 8px; }
+
+/* Ofrecerla en un teléfono */
+.am-offer { position: fixed; left: 10px; right: 10px; bottom: 14px; z-index: 100000; display: flex; flex-direction: column; gap: 12px; padding: 20px 16px 14px; border-radius: 20px; background: var(--am-bg); border: 1px solid var(--am-gold); box-shadow: 0 10px 40px #000; text-align: center; max-width: 480px; margin: 0 auto; }
+.am-offer > i { color: var(--am-gold); font-size: 2rem; } .am-offer h2 { font-size: 1.25rem; font-weight: 700; } .am-offer p { color: var(--am-dim); }
+
+/* ---------- Chat y demás pestañas de Foundry, a pantalla completa ---------- */
+.afti-mobile #ui-right { position: fixed; inset: auto 0 calc(var(--am-floor) + 170px) 0; width: auto; height: auto; max-height: 42dvh; padding: 0 8px; pointer-events: none; display: block; }
+.afti-mobile #ui-right-column-1 { width: 100%; height: auto; padding: 0; margin: 0; }
+.afti-mobile:not(.am-side) #sidebar { display: none; }
+.afti-mobile #chat-notifications { display: flex; flex-direction: column; justify-content: flex-end; width: 100%; height: auto; max-height: 42dvh; margin: 0; padding: 0; pointer-events: none; opacity: 1; }
+.afti-mobile #chat-notifications > :not(.overflow, .chat-log) { display: none !important; }
+.afti-mobile #chat-notifications :is(.overflow, .chat-log) { position: static; width: 100%; max-height: 42dvh; margin: 0; padding: 0; }
+.afti-mobile #chat-notifications .message { pointer-events: all; max-height: 34dvh; overflow-y: auto; scrollbar-width: none; }
+.afti-mobile.am-placing #ui-right { display: none; }
+.afti-mobile #chat-notifications .message:not(:nth-last-child(-n+2)), .afti-mobile #chat-notifications .am-own-roll { display: none; }
+.afti-mobile.am-nopad #ui-right { bottom: calc(var(--am-floor) + 70px); }
+.afti-mobile.am-side #ui-right { inset: 0 0 max(var(--am-floor), var(--am-kb, 0px)) 0; max-height: none; padding: 0; background: var(--am-bg); pointer-events: all; }
+.afti-mobile.am-side #ui-right-column-1 { display: none; }
+.afti-mobile.am-side #sidebar { display: flex; width: 100%; height: 100%; }
+.afti-mobile #sidebar #sidebar-tabs { display: none; }
+.afti-mobile #sidebar #sidebar-content { width: 100%; max-width: none; height: 100%; margin: 0; padding: env(safe-area-inset-top, 0px) 8px 8px; border: none; transform: none; translate: none; }
+.afti-mobile #sidebar .tab { width: 100%; }
+.afti-mobile #sidebar { --sidebar-width: 100%; }
+.afti-mobile.am-side #sidebar-content { pointer-events: all; }
+.afti-mobile #sidebar :is(.chat-scroll, .directory-list) { scrollbar-width: none; overscroll-behavior: contain; }
+.afti-mobile #sidebar .chat-form { padding-inline: 0; }
+.afti-mobile #sidebar #chat-controls { display: flex; align-items: center; }
+.afti-mobile #sidebar #message-modes button { width: 40px; height: 44px; font-size: 1rem; }
+.afti-mobile #sidebar #chat-message { flex: 0 0 auto; min-height: 52px; max-height: 96px; height: auto !important; width: calc(100% - 56px); }
+.afti-mobile #chat-message .menu-container { display: none; }
+.am-send { display: none; }
+.afti-mobile #chat .chat-form .am-send { display: grid; place-content: center; position: absolute; right: 2px; bottom: 2px; width: 48px; height: 48px; min-height: 0; margin: 0; padding: 0; border: none; border-radius: 10px; background: var(--am-gold); color: #1d1406; font-size: 1.1rem; }
+/* Al saltar una tarjeta sobre el mapa basta con el título y los botones; el texto está en el chat */
+.afti-mobile #chat-notifications .message :is(.card-header .details, .card-header .fa-chevron-down, .card-footer, .supplement, [data-action=consumeResource], [data-action=refundResource], [data-action=placeTemplate]) { display: none; }
+.afti-mobile #chat-notifications .message .card-buttons button { min-height: 44px; font-size: 1rem; }
+.afti-mobile #chat .card-buttons button { min-height: 44px; }
+.afti-mobile.am-typing #afti-mobile .am-nav { display: none; }
+.afti-mobile.am-typing { --am-nav: 0px; }
+.afti-mobile:is(.am-typing, .am-open) #afti-mobile .am-thumb { visibility: hidden; }
+
+/* ---------- Ventanas: a pantalla completa; las preguntas, abajo ---------- */
+.afti-mobile > .application:has(> .window-header), .afti-mobile > .window-app {
+  top: env(safe-area-inset-top, 0px) !important; left: 0 !important; width: 100vw !important; min-width: 0 !important; max-width: none !important;
+  height: auto !important; bottom: max(var(--am-floor), var(--am-kb, 0px)) !important; max-height: none !important; min-height: 0 !important; transform: none !important; border-radius: 0; margin: 0;
+}
+.afti-mobile > .application > .window-header { min-height: 44px; flex: none; }
+.afti-mobile > .application > .window-header .header-control { min-width: 40px; min-height: 40px; display: grid; place-content: center; }
+.afti-mobile > .application.minimizing { opacity: 0 !important; pointer-events: none; transition: opacity 0.12s; }
+.afti-mobile > .application .window-resize-handle { display: none; }
+.afti-mobile > .application:is(.dialog, .afti-app, .roll-configuration, .activity-usage, .rest, .short-rest, .long-rest) > .window-header [data-action=toggleControls] { display: none; }
+.afti-mobile > .application:is(.dialog, .afti-app, .roll-configuration, .activity-usage, .rest, .short-rest, .long-rest):has(> .window-header) {
+  top: auto !important; max-height: calc(var(--am-vh, 100dvh) - 70px) !important; border-radius: 18px 18px 0 0; box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.6); overflow: hidden;
+}
+.afti-mobile > .application:is(.dialog, .afti-app) .window-content { overflow-y: auto; }
+.afti-mobile > .application.afti-app { background: var(--am-bg); }
+.afti-mobile > .application :is(.form-footer, .dialog-buttons) button { min-height: 48px; font-size: 1rem; }
+/* Ventanas de Afti Tools: el título y la X, abajo, donde llega el pulgar */
+.afti-mobile > .application.afti-app:not(.dialog):has(> .window-header) > .window-header { order: 10; border-radius: 0; }
+
+/* Ficha completa de dnd5e (pensada para 800 px): una columna y las pestañas abajo, en horizontal */
+.afti-mobile > .dnd5e2.sheet.vertical-tabs > .window-content { display: flex; flex-direction: column; }
+.afti-mobile > .dnd5e2.sheet.vertical-tabs .sheet-header { order: 0; flex: none; grid-template: auto / minmax(0, 1fr) 190px; gap: 8px; height: auto; min-height: 0; padding: 48px 12px 6px; }
+.afti-mobile > .dnd5e2.sheet.vertical-tabs .sheet-header .left { padding: 0; }
+.afti-mobile > .dnd5e2.sheet.vertical-tabs .sheet-header .document-name { font-size: 1.5rem; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.afti-mobile > .dnd5e2.sheet.vertical-tabs .sheet-header .right { width: auto; min-width: 0; padding: 0; }
+.afti-mobile > .dnd5e2.sheet.vertical-tabs .ability-scores { order: 1; position: static; flex: none; width: auto; }
+.afti-mobile > .dnd5e2.sheet.vertical-tabs .ability-scores .rows { zoom: 0.74; width: auto; margin: 0; padding: 0 0 10px; justify-content: center; }
+.afti-mobile > .dnd5e2.sheet.vertical-tabs .ability-scores .rows > .top { min-height: 0; margin: 0 auto; padding: 0; }
+.afti-mobile > .dnd5e2.sheet.vertical-tabs .sheet-body { order: 2; flex: 1; min-height: 0; }
+.afti-mobile > .dnd5e2.sheet.vertical-tabs .main-content { display: block; overscroll-behavior: contain; }
+.afti-mobile > .dnd5e2.sheet.vertical-tabs .main-content > :is(.sidebar, .tab-body) { width: 100%; max-width: 100%; }
+.afti-mobile > .dnd5e2.sheet.vertical-tabs.character:not(.tab-details) .main-content > .sidebar { display: none; }
+.afti-mobile > .dnd5e2.sheet.vertical-tabs .sidebar .portrait { height: 200px; }
+.afti-mobile > .dnd5e2.sheet.vertical-tabs .sidebar .portrait > :is(img, video) { height: 100%; max-height: 100%; object-fit: cover; object-position: top; }
+.afti-mobile > .dnd5e2.sheet.vertical-tabs .ability-scores .rows > .top:not(:has(*)) { display: none; }
+.afti-mobile > .dnd5e2.sheet.vertical-tabs .tab-body .col-2.active { display: flex; flex-direction: column; }
+.afti-mobile > .dnd5e2.sheet.vertical-tabs nav.tabs.tabs-right { order: 3; position: relative; inset: auto; z-index: 3; flex: none; flex-direction: row; justify-content: space-around; align-items: center; width: auto; height: 50px; margin: 0; padding: 0; background: var(--am-bg2); border: none; border-top: 1px solid var(--am-line); }
+.afti-mobile > .dnd5e2.sheet.vertical-tabs nav.tabs.tabs-right > .item { flex: 1; height: 46px; margin: 0; font-size: 1.1rem; }
+
+/* Ajustes de Foundry: las categorías arriba, en fila, y los ajustes a todo el ancho */
+.afti-mobile > .category-browser > .window-content { flex-direction: column; gap: 8px; padding: 8px; }
+.afti-mobile > .category-browser > .window-content > aside { flex: none; width: 100%; padding: 0; border: none; }
+.afti-mobile > .category-browser > .window-content > aside > nav.tabs.vertical { flex-flow: row wrap; gap: 6px; height: auto; margin: 6px 0 0; padding: 0; }
+.afti-mobile > .category-browser > .window-content > aside > nav.tabs.vertical > button { width: auto; min-height: 40px; padding: 4px 10px; border: 1px solid var(--am-line); border-radius: 999px; }
+.afti-mobile > .category-browser > .window-content > aside > nav.tabs.vertical > button.active { border-color: var(--am-gold); }
+.afti-mobile > .category-browser > .window-content > aside > .form-footer { display: none; }
+.afti-mobile > .category-browser > .window-content > .main { flex: 1; min-height: 0; width: 100%; }
+.afti-mobile > .dnd5e2.dialog-lg :is(.window-title, .window-subtitle), .afti-mobile > .dnd5e2.roll-configuration :is(.window-title, .window-subtitle) { padding-inline: 44px; font-size: 1.15rem; white-space: normal; }
+
+/* Diario (las cartas que enseña el GM): el texto a todo el ancho y las páginas en una tira, abajo */
+.afti-mobile > .journal-sheet > .window-content { flex-direction: column; }
+.afti-mobile > .journal-sheet .journal-entry-content { order: 1; flex: 1 1 0; width: 100%; min-width: 0; margin: 0; padding: 0 14px; }
+.afti-mobile > .journal-sheet .journal-header { display: none; }       /* el título ya está arriba */
+.afti-mobile > .journal-sheet .journal-entry-pages { padding: 8px 0 24px; overscroll-behavior: contain; }
+.afti-mobile > .journal-sheet .journal-sidebar { order: 2; flex: none !important; flex-direction: row; align-items: center; width: 100% !important; height: 58px; padding: 0; border: none; border-top: 1px solid var(--am-line); background: var(--am-bg2); }
+.afti-mobile > .journal-sheet .journal-sidebar:not(:has(.toc .page ~ .page)), .afti-mobile > .journal-sheet .journal-sidebar > search, .afti-mobile > .journal-sheet .toc .headings { display: none !important; }
+.afti-mobile > .journal-sheet .toc { flex: 1; min-width: 0; height: auto; overflow: auto hidden; scrollbar-width: none; }
+.afti-mobile > .journal-sheet .toc > ol { display: flex; gap: 6px; margin: 0; padding: 0 8px; }
+.afti-mobile > .journal-sheet .toc .page { flex: none; border: none; }
+.afti-mobile > .journal-sheet .toc .page-heading { min-height: 42px; padding: 0 14px; border: 1px solid var(--am-line); border-radius: 999px; white-space: nowrap; }
+.afti-mobile > .journal-sheet .toc .page.active .page-heading { border-color: var(--am-gold); }
+.afti-mobile > .journal-sheet .journal-sidebar > .action-buttons { flex: none; width: auto; gap: 4px; padding: 0 8px 0 0; }
+.afti-mobile > .journal-sheet .journal-sidebar > .action-buttons button { flex: none; width: 42px; height: 42px; }
+
+/* Avisos con contador y banda de «elige en el mapa» */
+.afti-mobile #afti-counter-hud { top: 64px; width: calc(100vw - 16px); }
+.afti-mobile .afti-map-banner { top: 62px; width: max-content; max-width: 96vw; }
+.afti-mobile .afti-token-menu { left: 8px !important; right: 8px; top: auto !important; bottom: calc(var(--am-floor) + 8px); }
+.afti-mobile .afti-token-menu button { min-height: 48px; font-size: 1rem; }
+
+/* ---------- Apaisado: la barra pasa al lado del pulgar ---------- */
+@media (orientation: landscape) and (max-height: 560px) {
+  .afti-mobile { --am-floor: var(--am-low); --am-rail: 64px; }
+  #afti-mobile .am-nav { top: 0; left: auto; right: 0; width: var(--am-rail); height: auto; flex-direction: column; padding: 4px 0; border-top: none; border-left: 1px solid var(--am-line); }
+  .am-left #afti-mobile .am-nav { right: auto; left: 0; border-left: none; border-right: 1px solid var(--am-line); }
+  #afti-mobile .am-nav .on::before { inset: 20% auto 20% 0; width: 3px; height: auto; }
+  #afti-mobile :is(.am-thumb, .am-ask) { right: calc(var(--am-rail) + 8px); left: 8px; }
+  .am-left #afti-mobile :is(.am-thumb, .am-ask) { left: calc(var(--am-rail) + 8px); right: 8px; }
+  #afti-mobile .am-ask { left: auto; width: 360px; } .am-left #afti-mobile .am-ask { right: auto; }
+  #afti-mobile .am-sheet { left: auto; right: var(--am-rail); top: 0; width: min(430px, 62vw); max-height: none; border-radius: 0; border-left: 1px solid var(--am-line); }
+  .am-left #afti-mobile .am-sheet { right: auto; left: var(--am-rail); }
+  #afti-mobile .am-turn { left: calc(34vw + 16px); right: calc(var(--am-rail) + 116px); top: 8px; }       /* el hueco de la derecha es del reloj */
+  .am-left #afti-mobile .am-turn { left: calc(34vw + var(--am-rail) + 16px); right: 116px; }
+  .am-left #afti-mobile .am-top { left: calc(var(--am-rail) + 8px); }
+  #afti-mobile .am-top { max-width: 34vw; }
+  .afti-mobile #ui-right { left: 8px; right: auto; width: 300px; bottom: 8px; max-height: 50dvh; }
+  .afti-mobile.am-side #ui-right { left: auto; right: var(--am-rail); width: min(430px, 62vw); bottom: 0; }
+  .afti-mobile.am-side.am-left #ui-right { right: auto; left: var(--am-rail); }
+  .afti-mobile > .application:has(> .window-header), .afti-mobile > .window-app { width: calc(100vw - var(--am-rail)) !important; }
+  .afti-mobile.am-left > .application:has(> .window-header) { left: var(--am-rail) !important; }
+  .afti-mobile.am-typing { --am-rail: 0px; }
+  .afti-mobile > .dnd5e2.sheet.vertical-tabs .sheet-header { grid-template-columns: minmax(0, 1fr) 170px; padding: 2px 150px 0 44px; }
+  .afti-mobile > .dnd5e2.sheet.vertical-tabs .sheet-header :is(.xp-label, .xp-bar) { display: none; }
+  .afti-mobile > .dnd5e2.sheet.vertical-tabs .sheet-header .level-badge { zoom: 0.7; }
+  .afti-mobile > .dnd5e2.sheet.vertical-tabs .sheet-header .sheet-header-buttons { top: 12px; }
+  .afti-mobile > .dnd5e2.sheet.vertical-tabs .ability-scores .rows { zoom: 0.62; padding-bottom: 4px; }
+  .afti-mobile > .dnd5e2.sheet.vertical-tabs.character.tab-details .main-content { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 8px; }
+  .afti-mobile > .dnd5e2.sheet.vertical-tabs nav.tabs.tabs-right { height: 42px; }
+  .afti-mobile > .dnd5e2.sheet.vertical-tabs nav.tabs.tabs-right > .item { height: 40px; }
+}
+@media (prefers-reduced-motion: reduce) { #afti-mobile *, #afti-mobile .am-sheet { animation: none !important; transition: none !important; } }

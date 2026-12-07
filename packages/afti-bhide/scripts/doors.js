@@ -4,7 +4,7 @@
  */
 import { MODULE_ID } from "./api.js";
 
-const SRC = { afti: { source: MODULE_ID } };
+const stamp = () => ({ afti: { source: MODULE_ID } });       // uno nuevo cada vez: Foundry escribe en el objeto que recibe
 const T = () => CONST.WALL_DOOR_TYPES;
 const setting = k => game.settings.get(MODULE_ID, k);
 
@@ -20,19 +20,19 @@ export function list(scene = canvas.scene) {
 
 /** Esconde una puerta (GM). */
 export async function conceal(wall, dc = dcOf(wall) ?? setting("objectDC")) {
-  await wall.update({ door: T().SECRET, [`flags.${MODULE_ID}`]: { dc: Math.max(1, Math.round(Number(dc) || 15)), found: false }, ...AFTI.core.search.tries.cleared(wall) }, SRC);
+  await wall.update({ door: T().SECRET, [`flags.${MODULE_ID}`]: { dc: Math.max(1, Math.round(Number(dc) || 15)), found: false }, ...AFTI.core.search.tries.cleared(wall) }, stamp());
   AFTI.core.search.forget(wall.uuid);
 }
 
 export async function setDC(wall, dc) {
   const n = Math.round(Number(dc));
-  await wall.update({ [`flags.${MODULE_ID}.dc`]: n > 0 ? n : null }, SRC);
+  await wall.update({ [`flags.${MODULE_ID}.dc`]: n > 0 ? n : null }, stamp());
   AFTI.core.search.forget(wall.uuid);
 }
 
 /** La puerta queda a la vista de todos (GM). */
 export async function reveal(wall) {
-  await wall.update({ door: T().DOOR, [`flags.${MODULE_ID}.found`]: true }, SRC);
+  await wall.update({ door: T().DOOR, [`flags.${MODULE_ID}.found`]: true }, stamp());
   Hooks.callAll("afti.bhide.doorFound", wall);
 }
 

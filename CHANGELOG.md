@@ -1,6 +1,20 @@
 # Cambios
 
-## Sin publicar
+## 0.2.0 — 2026-12-07
+
+### Jugar desde el móvil
+
+- **Interfaz para móvil (Núcleo):** una interfaz pensada para el pulgar que sustituye a la de Foundry en pantallas pequeñas. Se enciende en cada dispositivo, y a quien entra con un teléfono se le ofrece.
+- **Mapa:** un dedo mueve la vista y dos la acercan. Al tocar una casilla se ve el camino, que rodea paredes, y los metros antes de confirmar. Las flechas mueven el token de casilla en casilla.
+- **Lo que hay cerca:** botones junto al pulgar para hablar, comprar, abrir una puerta o un cofre y usar una palanca.
+- **Ficha resumida de D&D 5e:** vida, estados, tiradas, armas, conjuros, mochila y rasgos en botones grandes. Después de atacar, el botón de daño aparece junto al pulgar.
+- **Combate:** orden de turnos, iniciativa, movimiento gastado y *Terminar turno*.
+- **Ventanas:** conversación, tienda, botín, chat, diarios, ajustes y ficha completa, adaptadas a la pantalla, también en horizontal y para zurdos.
+- **Conexión:** si el teléfono pierde la red, sigue intentándolo y vuelve solo a la partida.
+
+### Al recargar la página
+
+- **Núcleo:** quien estaba en otra escena con su personaje vuelve a ella. Antes Foundry lo dejaba en la escena activa.
 
 ### Conversaciones
 

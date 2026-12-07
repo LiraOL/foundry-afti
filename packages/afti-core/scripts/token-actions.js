@@ -161,9 +161,10 @@ const refreshMarkers = foundry.utils.debounce(() => {
 /* ------------------------------------------------------------------ */
 
 export const tokenActions = {
-  register(id, { label, icon = "fa-solid fa-hand-pointer", priority = 0, gm = true, test, run: fn } = {}) {
+  /** range(token): hasta cuántas casillas vale (para ofrecerla en el móvil al acercarse; 2 si no se dice). */
+  register(id, { label, icon = "fa-solid fa-hand-pointer", priority = 0, gm = true, range, test, run: fn } = {}) {
     if (typeof test !== "function" || typeof fn !== "function") throw new Error("tokenActions.register: faltan test o run");
-    actions.set(id, { id, label: label ?? id, icon, priority, gm, test, run: fn });
+    actions.set(id, { id, label: label ?? id, icon, priority, gm, range, test, run: fn });
   },
   unregister(id) { actions.delete(id); },
   /** Acciones disponibles para ese token y usuario (por prioridad). */

@@ -30,3 +30,9 @@
 .afti-loot-prep { margin-top: 0.5rem; }
 .afti-loot-prep > li.off { opacity: 0.55; }
 .afti-loot-purse { margin-top: 0.5rem; }
+/* Interfaz para móvil */
+.afti-mobile .afti-loot-app .window-content { min-width: 0; }
+.afti-mobile .afti-loot-items { max-height: none; overflow: visible; }
+.afti-mobile .afti-loot-items > li { flex-wrap: wrap; }
+.afti-mobile .afti-loot-items > li > .afti-grow { flex-basis: 6rem; }
+.afti-mobile .afti-loot-items input[name=qty] { width: 3rem; padding: 0; }

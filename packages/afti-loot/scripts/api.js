@@ -3,7 +3,7 @@ export const MODULE_ID = "afti-loot";
 export const ITEM_TYPES = ["weapon", "equipment", "consumable", "tool", "loot", "container"];
 export const COINS = ["pp", "gp", "ep", "sp", "cp"];
 const STACKABLE = ["consumable", "loot"];
-const SRC = { afti: { source: MODULE_ID } };
+const stamp = () => ({ afti: { source: MODULE_ID } });       // uno nuevo cada vez: Foundry escribe en el objeto que recibe
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
 
 export function setting(key) { return game.settings.get(MODULE_ID, key); }
@@ -119,8 +119,8 @@ export const isEmpty = doc => !itemsOf(doc).length && !hasCoins(currencyOf(doc))
 export async function setCurrency(doc, money) {
   const clean = {};
   for (const k of COINS) clean[k] = Math.max(0, Math.floor(Number(money?.[k]) || 0));
-  if (isToken(doc)) return doc.actor.update({ "system.currency": clean }, SRC);
-  return doc.update({ [`flags.${MODULE_ID}.currency`]: clean }, SRC);
+  if (isToken(doc)) return doc.actor.update({ "system.currency": clean }, stamp());
+  return doc.update({ [`flags.${MODULE_ID}.currency`]: clean }, stamp());
 }
 
 /** Datos del objeto en la fuente (para copiarlo al receptor). */
@@ -141,8 +141,8 @@ async function removeFromSource(doc, itemId, qty) {
     if (source) return source.remove(doc.actor, id, qty);
     const item = doc.actor.items.get(itemId);
     const have = qtyOf(item);
-    if (qty >= have) return item.delete(SRC);
-    return item.update({ "system.quantity": have - qty }, SRC);
+    if (qty >= have) return item.delete(stamp());
+    return item.update({ "system.quantity": have - qty }, stamp());
   }
   const items = foundry.utils.deepClone(flagsOf(doc).items ?? []);
   const i = items.findIndex(d => d._id === itemId);
@@ -150,7 +150,7 @@ async function removeFromSource(doc, itemId, qty) {
   const have = qtyOf(items[i]);
   if (qty >= have) items.splice(i, 1);
   else foundry.utils.setProperty(items[i], "system.quantity", have - qty);
-  return doc.update({ [`flags.${MODULE_ID}.items`]: items }, SRC);
+  return doc.update({ [`flags.${MODULE_ID}.items`]: items }, stamp());
 }
 
 /** Añade objetos a una fuente: token, loseta o actor (el GM suelta objetos en la ventana). */
@@ -165,14 +165,14 @@ export async function addItems(doc, datas) {
   if (!datas.length) return [];
   if (isToken(doc) || doc.documentName === "Actor") {
     for (const d of datas) delete d._id;
-    return (doc.actor ?? doc).createEmbeddedDocuments("Item", datas, SRC);
+    return (doc.actor ?? doc).createEmbeddedDocuments("Item", datas, stamp());
   }
   const items = foundry.utils.deepClone(flagsOf(doc).items ?? []);
   for (const d of datas) {
     d._id = foundry.utils.randomID();
     items.push(d);
   }
-  await doc.update({ [`flags.${MODULE_ID}.lootable`]: true, [`flags.${MODULE_ID}.items`]: items }, SRC);
+  await doc.update({ [`flags.${MODULE_ID}.lootable`]: true, [`flags.${MODULE_ID}.items`]: items }, stamp());
   return datas;
 }
 
@@ -186,9 +186,9 @@ async function giveItem(actor, data, qty) {
   if (STACKABLE.includes(data.type)) {
     const same = actor.items.find(i => i.type === data.type && i.name === data.name
       && (i.system.identifier ?? "") === (data.system?.identifier ?? "") && !i.system.container);
-    if (same) return same.update({ "system.quantity": qtyOf(same) + qty }, SRC);
+    if (same) return same.update({ "system.quantity": qtyOf(same) + qty }, stamp());
   }
-  const [created] = await actor.createEmbeddedDocuments("Item", [data], SRC);
+  const [created] = await actor.createEmbeddedDocuments("Item", [data], stamp());
   return created;
 }
 
@@ -225,7 +225,7 @@ export function recipients(user = game.user, { assigning = false } = {}) {
 
 async function log(doc, entry) {
   const taken = [...(flagsOf(doc).taken ?? []), { time: game.time.worldTime, ...entry }].slice(-50);
-  await doc.update({ [`flags.${MODULE_ID}.taken`]: taken }, SRC);
+  await doc.update({ [`flags.${MODULE_ID}.taken`]: taken }, stamp());
 }
 
 async function checkEmptied(doc) {
@@ -316,7 +316,7 @@ export async function makeLootable(doc, { mode } = {}) {
     update[`flags.${MODULE_ID}.items`] = f.items ?? [];
     update[`flags.${MODULE_ID}.currency`] = f.currency ?? {};
   }
-  await doc.update(update, SRC);
+  await doc.update(update, stamp());
   Hooks.callAll("afti.loot.lootable", doc, true);
   return doc;
 }
@@ -325,9 +325,9 @@ export async function makeLootable(doc, { mode } = {}) {
 export async function unmakeLootable(doc) {
   doc = await resolve(doc);
   if (!doc) return null;
-  await doc.update({ [`flags.${MODULE_ID}`]: new foundry.data.operators.ForcedDeletion() }, SRC);
+  await doc.update({ [`flags.${MODULE_ID}`]: new foundry.data.operators.ForcedDeletion() }, stamp());
   // Un PNJ sería botín automático al morir: se marca como «no» para que el GM pueda quitarlo.
-  if (isToken(doc)) await doc.update({ [`flags.${MODULE_ID}.lootable`]: false }, SRC);
+  if (isToken(doc)) await doc.update({ [`flags.${MODULE_ID}.lootable`]: false }, stamp());
   Hooks.callAll("afti.loot.lootable", doc, false);
   return doc;
 }
@@ -335,7 +335,7 @@ export async function unmakeLootable(doc) {
 /** Lo ejecuta el GM: apunta qué usuarios abrieron un contenedor de B.Interact. */
 export async function markOpened(doc, userIds) {
   const set = new Set([...(flagsOf(doc).openedBy ?? []), ...userIds]);
-  return doc.update({ [`flags.${MODULE_ID}.openedBy`]: [...set] }, SRC);
+  return doc.update({ [`flags.${MODULE_ID}.openedBy`]: [...set] }, stamp());
 }
 
 /** Fuentes de botín de la escena al alcance de un token (en casillas). */

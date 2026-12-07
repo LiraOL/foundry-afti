@@ -5,7 +5,7 @@ import { triesFields, bindTries, readTries } from "./apps/tries.js";
 
 const { MODULE_ID } = H;
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
-const SRC = { afti: { source: MODULE_ID } };
+const stamp = () => ({ afti: { source: MODULE_ID } });       // uno nuevo cada vez: Foundry escribe en el objeto que recibe
 const seenBefore = new Map();      // targetId -> boolean (para afti.bhide.detected)
 
 /* ------------------------------------------------------------------ */
@@ -59,7 +59,7 @@ async function hide(token, { mode = "all", roll = null } = {}) {
 async function applyHide(doc, { total, mode = "all", env = H.environmentModifier(doc.object?.center ?? doc, doc.parent), force = null, method = "roll" }) {
   if (method === "fixed") env = { total: 0, breakdown: [] };
   const data = { hidden: true, roll: total, mode, force, method, found: [], breakdown: env.breakdown, rules: H.rules(), time: game.time.worldTime };
-  await doc.update({ [`flags.${MODULE_ID}`]: data, ...AFTI.core.search.tries.cleared(doc) }, SRC);
+  await doc.update({ [`flags.${MODULE_ID}`]: data, ...AFTI.core.search.tries.cleared(doc) }, stamp());
   try { await doc.actor.toggleStatusEffect?.("hiding", { active: true }); } catch (err) { /* sin estado */ }
   Hooks.callAll("afti.bhide.hidden", doc, data);
   return data;
@@ -97,14 +97,14 @@ async function setValue(token, value) {
   const doc = token.document ?? token;
   const total = value === "roll" ? await stealthOf(doc.actor, "roll") : Math.round(Number(value));
   if (!Number.isFinite(total)) return;
-  await doc.update({ [`flags.${MODULE_ID}`]: { roll: total, force: null, method: value === "roll" ? "roll" : "fixed", found: [] }, ...AFTI.core.search.tries.cleared(doc) }, SRC);
+  await doc.update({ [`flags.${MODULE_ID}`]: { roll: total, force: null, method: value === "roll" ? "roll" : "fixed", found: [] }, ...AFTI.core.search.tries.cleared(doc) }, stamp());
 }
 
 async function reveal(token, { silent = false } = {}) {
   const doc = token.document ?? token;
   if (!doc) return;
   if (!doc.isOwner) return AFTI.core.askGM(`${MODULE_ID}.reveal`, { token: doc.uuid });
-  await doc.update({ [`flags.${MODULE_ID}`]: { hidden: false, force: null, found: [] } }, SRC);
+  await doc.update({ [`flags.${MODULE_ID}`]: { hidden: false, force: null, found: [] } }, stamp());
   try { await doc.actor?.toggleStatusEffect?.("hiding", { active: false }); } catch (err) { /* sin estado */ }
   if (!silent) ui.notifications.info(L("AFTI.BHIDE.Revealed", { name: doc.name }));
   Hooks.callAll("afti.bhide.revealed", doc);
@@ -116,7 +116,7 @@ async function force(token, value) {
   const f = value === "visible" || value === "hidden" ? value : null;
   const update = { [`flags.${MODULE_ID}.force`]: f };
   if (f === "hidden" && !H.state(doc)?.hidden) Object.assign(update, { [`flags.${MODULE_ID}.hidden`]: true, [`flags.${MODULE_ID}.roll`]: 99, [`flags.${MODULE_ID}.mode`]: "all" });
-  await doc.update(update, SRC);
+  await doc.update(update, stamp());
 }
 
 /* ------------------------------------------------------------------ */
@@ -370,6 +370,10 @@ Hooks.once("init", () => {
     onDown: () => { api.search(); return true; }
   });
 
+  const mine = () => AFTI.core.utils.userToken();
+  AFTI.core.mobile.tile("search", { icon: "fa-solid fa-magnifying-glass", label: "AFTI.BHIDE.Search", order: 20, test: () => !!mine(), run: () => api.search(mine()) });
+  AFTI.core.mobile.tile("hide", { icon: "fa-solid fa-user-ninja", label: "AFTI.BHIDE.HideTitle", order: 21, test: () => !!mine(), run: () => hideDialog(mine()) });
+
   // Criaturas escondidas: las descubre una tirada de Percepción (la pasiva ya se compara en cada cliente).
   AFTI.core.search.register(`${MODULE_ID}.tokens`, {
     list: scene => (scene?.tokens ?? []).filter(t => H.state(t)?.hidden && !H.state(t).force && !t.hidden && t.actor).map(t => ({
@@ -379,7 +383,7 @@ Hooks.once("init", () => {
       isFound: actor => H.isFoundBy(t, actor)
     })),
     async reveal(t, actors) {
-      await t.update({ [`flags.${MODULE_ID}.found`]: [...new Set([...(H.state(t)?.found ?? []), ...actors.map(a => a.id)])] }, SRC);
+      await t.update({ [`flags.${MODULE_ID}.found`]: [...new Set([...(H.state(t)?.found ?? []), ...actors.map(a => a.id)])] }, stamp());
       Hooks.callAll("afti.bhide.found", t, actors);
     }
   });

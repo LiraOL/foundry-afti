@@ -50,6 +50,10 @@ Los módulos son independientes: se activa solo lo que hace falta y, cuando hay 
 - Varios grupos de personajes en el mismo mundo.
 - Avisos privados de los jugadores al GM.
 
+**Jugar desde el móvil**
+
+- Interfaz opcional para teléfonos: el mapa con los dedos, ficha resumida de D&D 5e, dados, chat, tiendas y conversaciones a una mano. Se enciende en cada dispositivo y no cambia nada para los demás.
+
 ## Requisitos
 
 | | Versión |
@@ -83,7 +87,7 @@ Todos necesitan el **Núcleo** (`afti-core`), que se instala solo.
 | Módulo | Identificador | Necesita | Descripción |
 |---|---|---|---|
 | **Control** | | | |
-| Núcleo | `afti-core` | — | Permisos, comunicación entre clientes, grupos, acciones, audio y estilos comunes. |
+| Núcleo | `afti-core` | — | Permisos, comunicación entre clientes, grupos, acciones, audio, estilos comunes e interfaz para móvil. |
 | Afti Tools | `afti-gallery` | — | Galería para ver, activar y abrir los módulos. |
 | W.Control | `afti-wcontrol` | — | Panel táctil del GM, con secciones que se ordenan y se sacan a otra ventana. |
 | CallGM | `afti-callgm` | — | Avisos privados de los jugadores al GM. |
@@ -112,6 +116,7 @@ Todos necesitan el **Núcleo** (`afti-core`), que se instala solo.
 2. **Un PNJ con el que hablar.** En el menú de la cabecera de su ficha, abre **Poses y conversación**, marca *Se puede hablar con él* y escribe, si quieres, sus frases de saludo.
 3. **Una tienda.** En la pestaña **Tienda** de la ficha del PNJ, arrastra los objetos que vende.
 4. **Los jugadores** hacen doble clic en el token de un PNJ para hablar, comprar o saquear. Si hay varias opciones, aparece un menú.
+5. **Quien juega con el teléfono** acepta la interfaz para móvil al entrar. Está explicada en la [guía](docs/guia.md#jugar-desde-el-móvil).
 
 | Tecla | Acción |
 |---|---|
@@ -130,7 +135,7 @@ La [guía de uso](docs/guia.md) explica cada módulo con detalle.
 
 ## Configuración
 
-Todos los ajustes están en una sola pestaña, **Afti Tools**, dentro de **Configurar ajustes**. El GM ve los ajustes del mundo. Los jugadores solo ven sus preferencias: volúmenes, globos de diálogo, calidad de la luz, reducción de destellos, texto letra a letra, reloj y avisos.
+Todos los ajustes están en una sola pestaña, **Afti Tools**, dentro de **Configurar ajustes**. El GM ve los ajustes del mundo. Los jugadores solo ven sus preferencias: interfaz para móvil, volúmenes, globos de diálogo, calidad de la luz, reducción de destellos, texto letra a letra, reloj y avisos.
 
 ## Desarrollo
 

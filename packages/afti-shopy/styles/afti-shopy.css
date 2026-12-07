@@ -26,3 +26,17 @@
 .afti-shopy-msg i { color: #d9a441; }
 .afti-shopy-msg ul { margin: 0.25rem 0 0 1rem; padding: 0; }
 .afti-shopy-icon-prev { width: 32px; height: 32px; border-radius: 50%; border: 2px solid #d9a441; background: #15101f; padding: 3px; object-fit: contain; }
+/* Interfaz para móvil */
+.afti-mobile .afti-shopy-view { gap: 0.4rem; }
+.afti-mobile .afti-shopy-view .afti-row { gap: 0.35rem; }
+.afti-mobile .afti-shopy-view select { flex: 1 1 6rem; max-width: none; min-width: 0; }
+.afti-mobile .afti-shopy-view .afti-btn { min-height: 44px; min-width: 44px; }
+.afti-mobile .afti-shopy-list { scrollbar-width: none; overscroll-behavior: contain; }
+.afti-mobile .afti-shopy-list > li:has([data-s=all]) { flex-wrap: wrap; justify-content: flex-end; }
+.afti-mobile .afti-shopy-list > li:has([data-s=all]) > .afti-grow { flex: 1 1 calc(100% - 60px); }
+.afti-mobile .afti-shopy-cart .afti-grow { flex-basis: 4rem; }
+@media (orientation: landscape) and (max-height: 560px) {
+  .afti-mobile .afti-shopy-view > .afti-shopy-list { min-height: 72px; }
+  .afti-mobile .afti-shopy-view > .afti-row:not(.afti-shopy-cart) :is(.afti-btn, input, select) { min-height: 36px; height: 36px; }
+  .afti-mobile .afti-shopy-view > .afti-row:not(.afti-shopy-cart) :is(h2, h3) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}

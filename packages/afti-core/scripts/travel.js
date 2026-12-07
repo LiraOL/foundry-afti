@@ -6,7 +6,7 @@ import { pickPoint } from "./map-tools.js";
 import { partyOf } from "./parties.js";
 
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
-const SRC = { afti: { source: "afti-core" } };
+const stamp = () => ({ afti: { source: "afti-core" } });       // uno nuevo cada vez: Foundry escribe en el objeto que recibe
 const nameOf = scene => scene?.navName || scene?.name || "";
 
 /** Nombre del lugar, o "" si no se ha elegido o ya no existe. */
@@ -64,7 +64,7 @@ export async function travel(tokens, place, { userId = null } = {}) {
   const out = new Map(), create = [], remove = new Map();
   for (const [i, token] of tokens.entries()) {
     if (token.parent === dest) {
-      await token.move({ ...spots[i], action: "displace", ...(level && token.level !== level.id ? { level: level.id } : {}) }, { ...SRC, animate: false });
+      await token.move({ ...spots[i], action: "displace", ...(level && token.level !== level.id ? { level: level.id } : {}) }, { ...stamp(), animate: false });
       out.set(token, token);
       continue;
     }
@@ -78,9 +78,9 @@ export async function travel(tokens, place, { userId = null } = {}) {
   }
   const viewers = game.users.filter(u => u.active && !u.isGM).map(u => ({ user: u, scene: u.viewedScene }));
   const ops = [];
-  if (stale.length) ops.push({ action: "delete", documentName: "Token", ids: stale.map(t => t.id), parent: dest, ...SRC });
-  if (create.length) ops.push({ action: "create", documentName: "Token", parent: dest, data: create, keepId: true, ...SRC });
-  for (const [scene, replacements] of remove) ops.push({ action: "delete", documentName: "Token", ids: Object.keys(replacements), parent: scene, replacements, ...SRC });
+  if (stale.length) ops.push({ action: "delete", documentName: "Token", ids: stale.map(t => t.id), parent: dest, ...stamp() });
+  if (create.length) ops.push({ action: "create", documentName: "Token", parent: dest, data: create, keepId: true, ...stamp() });
+  for (const [scene, replacements] of remove) ops.push({ action: "delete", documentName: "Token", ids: Object.keys(replacements), parent: scene, replacements, ...stamp() });
   if (ops.length) await foundry.documents.modifyBatch(ops);
   const arrived = tokens.map(t => { const r = out.get(t); return typeof r === "string" ? dest.tokens.get(r) : r; }).filter(Boolean);
 
@@ -122,3 +122,27 @@ export async function pickPlace(initial = null) {
   if (here && scene !== here) await here.view(level ? { level } : {});
   return place;
 }
+
+/* ------------------------------------------------------------------ */
+/*  Al recargar la página                                              */
+/* ------------------------------------------------------------------ */
+
+// Foundry lleva a los jugadores a la escena activa. Quien estaba en otra con su personaje vuelve a ella,
+// salvo que el GM haya activado otra mientras tanto o se haya llevado el token.
+const placeKey = () => `afti-core.place.${game.world.id}.${game.user.id}`;
+const hasMine = scene => scene.tokens.some(t => !t.hidden && t.isOwner);
+
+Hooks.on("canvasReady", () => {
+  if (game.user.isGM || !game.ready) return;
+  const scene = canvas.scene, active = game.scenes.active;
+  if (scene && scene !== active && hasMine(scene)) localStorage.setItem(placeKey(), JSON.stringify({ scene: scene.id, active: active?.id ?? null }));
+  else localStorage.removeItem(placeKey());
+});
+
+Hooks.once("ready", () => {
+  if (game.user.isGM) return;
+  const { scene, active } = JSON.parse(localStorage.getItem(placeKey()) ?? "{}");
+  const dest = game.scenes.get(scene);
+  if (dest && !dest.isView && active === (game.scenes.active?.id ?? null) && hasMine(dest)) return dest.view();
+  if (!dest?.isView) localStorage.removeItem(placeKey());
+});

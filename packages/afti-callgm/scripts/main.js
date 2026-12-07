@@ -235,6 +235,8 @@ Hooks.once("init", () => {
   game.modules.get(MODULE_ID).api = api;
   AFTI.core.register({ id: MODULE_ID, key: "callgm", name: "CallGM", category: "control", api });
 
+  AFTI.core.mobile.tile("callgm", { icon: "fa-solid fa-hand", label: "AFTI.CALLGM.Button", order: 10, cls: "primary", run: () => api.open() });
+
   game.keybindings.register(MODULE_ID, "call", {
     name: "AFTI.CALLGM.Keybinding", editable: [{ key: "KeyG", modifiers: ["Shift"] }],
     onDown: () => { AFTI.callgm.open(); return true; }

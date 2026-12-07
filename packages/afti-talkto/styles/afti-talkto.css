@@ -135,3 +135,54 @@
 .afti-talkto-portrait-dlg > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.4rem; }
 .afti-talkto-hold { touch-action: none; -webkit-touch-callout: none; }
 .afti-talkto-hold.active { background: var(--afti-ok); color: #fff; border-color: transparent; }
+/* Interfaz para móvil: retratos arriba, caja pegada a la barra y todo al alcance del pulgar */
+.afti-mobile #afti-talkto-overlay:not(.collapsed) { bottom: max(var(--am-floor), var(--am-kb, 0px)); }
+.afti-mobile #afti-talkto-overlay.collapsed { top: auto; bottom: calc(var(--am-floor) + 170px); }
+.afti-mobile .afti-talkto-stage {
+  --w: min(34dvh, calc(45vw / (1 + (var(--n, 1) - 1) * 0.45)));
+  display: grid; grid-template: minmax(0, 1fr) auto / 1fr 1fr;
+}
+.afti-mobile.am-typing .afti-talkto-stage { --w: min(20dvh, calc(45vw / (1 + (var(--n, 1) - 1) * 0.45))); }
+.afti-mobile .afti-talkto-side { position: relative; bottom: auto; grid-row: 1; align-self: end; width: auto; min-width: 0; margin-bottom: -18px; }
+.afti-mobile .afti-talkto-side.left { grid-column: 1; }
+.afti-mobile .afti-talkto-side.right { grid-column: 2; }
+.afti-mobile .afti-talkto-topbar { top: calc(env(safe-area-inset-top, 0px) + 8px); right: 8px; left: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.afti-mobile .afti-talkto-topbar .afti-btn { min-height: 44px; min-width: 44px; border-radius: 22px; }
+.afti-mobile .afti-talkto-box {
+  position: relative; left: auto; bottom: auto; transform: none; grid-row: 2; grid-column: 1 / -1; width: auto; min-width: 0;
+  padding: 0.5rem 0.6rem 0.6rem; border-width: 2px 0 0; border-radius: 16px 16px 0 0;
+}
+.afti-mobile .afti-talkto-name { left: 14px; }
+.afti-mobile .afti-talkto-lines { max-height: 24dvh; font-size: 1rem; line-height: 1.35; }
+.afti-mobile .afti-talkto-line.last { font-size: 1.1rem; }
+.afti-mobile .afti-talkto-controls .afti-row { flex-wrap: nowrap; min-width: 0; }
+.afti-mobile .afti-talkto-controls > .afti-row:has(> [data-action=pose], > [data-action=reply], > [data-action=speaker]) { overflow-x: auto; scrollbar-width: none; }
+.afti-mobile .afti-talkto-controls .afti-btn { flex: none; min-height: 44px; }
+.afti-mobile .afti-talkto-controls input[name=say] { flex: 1 1 0; width: 0; min-width: 0; min-height: 48px; }
+.afti-mobile .afti-talkto-volume { gap: 4px; }
+.afti-mobile .afti-talkto-volume .afti-btn:not(.active) { width: 44px; padding: 0; gap: 0; font-size: 0; }
+.afti-mobile .afti-talkto-hold { width: 48px; padding: 0; gap: 0; font-size: 0; }
+.afti-mobile :is(.afti-talkto-volume, .afti-talkto-hold) i { font-size: 1.1rem; }
+.afti-mobile .afti-talkto-tongue { flex: 1 1 0; min-width: 0; }
+.afti-mobile .afti-talkto-tongue select { flex: 1 1 0; width: 0; min-height: 44px; max-width: none; }
+.afti-mobile .afti-talkto-tongue .hint:empty { display: none; }
+.afti-mobile .afti-talkto-mode {
+  position: relative; left: auto; top: auto; transform: none; grid-row: 1; grid-column: 1 / -1; width: auto; min-width: 0; max-height: none;
+  margin: calc(env(safe-area-inset-top, 0px) + 58px) 6px 24px; padding: 0.5rem;
+}
+.afti-mobile:has(#afti-talkto-overlay:not(.collapsed)) :is(#afti-mobile .am-top, #afti-mobile .am-thumb, #afti-wclock-widget, #chat-notifications) { visibility: hidden; }
+.afti-mobile:has(#afti-talkto-overlay:not(.collapsed)) #afti-counter-hud { top: calc(env(safe-area-inset-top, 0px) + 4px); left: 8px; width: auto; transform: none; }
+.afti-mobile:has(#afti-talkto-overlay:not(.collapsed)) .afti-counter { min-width: 0; max-width: 222px; padding: 2px 10px 2px 4px; }
+/* Con la tienda abierta la charla se encoge: lo que importa es la lista */
+.afti-mobile .afti-talkto-stage:has(.afti-talkto-mode) .afti-talkto-line:not(.last) { display: none; }
+.afti-mobile .afti-talkto-stage:has(.afti-talkto-mode) .afti-talkto-controls > .afti-row:not(:last-child) { display: none; }
+@media (orientation: landscape) and (max-height: 560px) {
+  .afti-mobile #afti-talkto-overlay:not(.collapsed) { right: var(--am-rail, 0px); }
+  .afti-mobile.am-left #afti-talkto-overlay:not(.collapsed) { right: 0; left: var(--am-rail, 0px); }
+  .afti-mobile .afti-talkto-stage { --w: min(40dvh, calc(30vw / (1 + (var(--n, 1) - 1) * 0.45))); grid-template: minmax(0, 1fr) / 1fr 1fr minmax(300px, 46%); }
+  .afti-mobile .afti-talkto-side { margin-bottom: 0; }
+  .afti-mobile .afti-talkto-box { grid-row: 1; grid-column: 3; align-self: end; border-width: 2px 0 0 2px; border-radius: 16px 0 0 0; }
+  .afti-mobile .afti-talkto-lines { max-height: 40dvh; }
+  .afti-mobile .afti-talkto-topbar { right: auto; left: 8px; }
+  .afti-mobile .afti-talkto-mode { grid-column: 1 / 3; margin: 58px 6px 6px; }
+}

@@ -2,7 +2,7 @@
   "id": "afti-callgm",
   "title": "Afti Tools · CallGM",
   "description": "Los jugadores avisan al GM en privado con un botón; el aviso llega a la tablet.",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "compatibility": {
     "minimum": "14",
     "verified": "14.367"
@@ -48,7 +48,7 @@
   },
   "url": "https://github.com/LiraOL/foundry-afti",
   "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-callgm.json",
-  "download": "https://github.com/LiraOL/foundry-afti/releases/download/v0.1.2/afti-callgm.zip",
+  "download": "https://github.com/LiraOL/foundry-afti/releases/download/v0.2.0/afti-callgm.zip",
   "flags": {
     "afti": {
       "key": "callgm",

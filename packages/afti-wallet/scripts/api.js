@@ -1,7 +1,7 @@
 export const MODULE_ID = "afti-wallet";
 export const COINS = ["pp", "gp", "ep", "sp", "cp"];          // de mayor a menor valor
 export const DEFAULT_ALIASES = { pl: "pp", e: "ep", g: "gp", p: "sp", c: "cp" };
-const SRC = { afti: { source: MODULE_ID } };
+const stamp = () => ({ afti: { source: MODULE_ID } });       // uno nuevo cada vez: Foundry escribe en el objeto que recibe
 
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
 const setting = k => game.settings.get(MODULE_ID, k);
@@ -180,7 +180,7 @@ async function writeCurrency(actor, after, entry) {
   log.push(entry);
   const size = Math.max(1, setting("logSize") || 50);
   while (log.length > size) log.shift();
-  await actor.update({ "system.currency": after, [`flags.${MODULE_ID}.log`]: log }, SRC);
+  await actor.update({ "system.currency": after, [`flags.${MODULE_ID}.log`]: log }, stamp());
   Hooks.callAll("afti.wallet.changed", actor, entry.delta, entry);
 }
 
@@ -303,7 +303,7 @@ export async function undo(actor, entryId) {
   const undoEntry = makeEntry(Object.fromEntries(COINS.map(k => [k, after[k] - currencyOf(actor)[k]])),
     L("AFTI.WALLET.UndoReason", { reason: entry.reason || "" }), { kind: "undo", undoOf: entry.id });
   log.push(undoEntry);
-  await actor.update({ "system.currency": after, [`flags.${MODULE_ID}.log`]: log }, SRC);
+  await actor.update({ "system.currency": after, [`flags.${MODULE_ID}.log`]: log }, stamp());
   Hooks.callAll("afti.wallet.changed", actor, undoEntry.delta, undoEntry);
   await announce(actor, "undo", Object.fromEntries(COINS.map(k => [k, Math.abs(entry.delta[k] || 0)])), { reason: entry.reason });
   return { ok: true };

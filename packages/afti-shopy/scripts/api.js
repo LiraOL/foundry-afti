@@ -1,6 +1,6 @@
 export const MODULE_ID = "afti-shopy";
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
-const SRC = { afti: { source: MODULE_ID } };
+const stamp = () => ({ afti: { source: MODULE_ID } });       // uno nuevo cada vez: Foundry escribe en el objeto que recibe
 export const SELLABLE = ["weapon", "equipment", "consumable", "tool", "loot", "container"];
 
 export function defaultShop(npc) {
@@ -35,7 +35,7 @@ export function getShop(npc) {
 
 /** Guarda la tienda entera (sustituye: así no quedan restos de datos viejos). */
 export async function saveShop(npc, shop) {
-  await keeper(npc).update({ flags: { [MODULE_ID]: { shop: foundry.data.operators.ForcedReplacement.create(shop) } } }, SRC);
+  await keeper(npc).update({ flags: { [MODULE_ID]: { shop: foundry.data.operators.ForcedReplacement.create(shop) } } }, stamp());
   AFTI.core.broadcast("afti-shopy.changed", { shop: npc.uuid });
 }
 
@@ -51,14 +51,14 @@ export async function setOwn(npc, own) {
   if (!npc.isToken) return;
   if (own) {
     const shop = { ...(getShop(npc) ?? defaultShop(npc)), own: true };
-    await npc.update({ flags: { [MODULE_ID]: { shop: foundry.data.operators.ForcedReplacement.create(shop) } } }, SRC);
+    await npc.update({ flags: { [MODULE_ID]: { shop: foundry.data.operators.ForcedReplacement.create(shop) } } }, stamp());
   } else await dropDelta(npc);
   AFTI.core.broadcast("afti-shopy.changed", { shop: npc.uuid });
 }
 
 /** Quita del token su copia de la tienda: vuelve a verse la de la ficha. */
 async function dropDelta(npc) {
-  await npc.update({ flags: { [MODULE_ID]: { shop: new foundry.data.operators.ForcedDeletion() } } }, SRC);
+  await npc.update({ flags: { [MODULE_ID]: { shop: new foundry.data.operators.ForcedDeletion() } } }, stamp());
 }
 
 /**
@@ -71,7 +71,7 @@ export async function mergeCopies() {
     const copy = token.actorLink ? null : token._source.delta?.flags?.[MODULE_ID]?.shop;
     const base = rawShop(game.actors.get(token.actorId));
     if (!copy || !base || copy.own || !token.actor) continue;
-    if (copy.name !== undefined && copy.name !== base.name) { await token.actor.update({ flags: { [MODULE_ID]: { shop: { own: true } } } }, SRC); continue; }
+    if (copy.name !== undefined && copy.name !== base.name) { await token.actor.update({ flags: { [MODULE_ID]: { shop: { own: true } } } }, stamp()); continue; }
     const missing = (copy.items ?? []).filter(e => !(base.items ?? []).some(b => b.uuid === e.uuid));
     if (missing.length) await editShop(game.actors.get(token.actorId), shop => { shop.items.push(...foundry.utils.deepClone(missing)); });
     await dropDelta(token.actor);
@@ -195,7 +195,7 @@ function sameItem(owned, sourceUuid, srcItem) {
 async function giveItem(actor, srcItem, sourceUuid, qty) {
   const existing = actor.items.find(i => sameItem(i, sourceUuid, srcItem));
   if (existing && "quantity" in (existing.system ?? {})) {
-    await existing.update({ "system.quantity": (existing.system.quantity || 0) + qty }, SRC);
+    await existing.update({ "system.quantity": (existing.system.quantity || 0) + qty }, stamp());
     return existing;
   }
   const data = srcItem.toObject();
@@ -203,7 +203,7 @@ async function giveItem(actor, srcItem, sourceUuid, qty) {
   foundry.utils.setProperty(data, "system.quantity", qty);
   foundry.utils.setProperty(data, "_stats.compendiumSource", sourceUuid);
   foundry.utils.setProperty(data, "system.equipped", false);
-  const [created] = await actor.createEmbeddedDocuments("Item", [data], SRC);
+  const [created] = await actor.createEmbeddedDocuments("Item", [data], stamp());
   return created;
 }
 
@@ -306,8 +306,8 @@ export async function gmSell({ shop: shopUuid, seller: sellerUuid, cart }, { use
     // 2) Objetos, dinero y existencias (si la tienda ya vende ese objeto).
     const gone = lines.filter(l => l.n >= l.have).map(l => l.id);
     const left = lines.filter(l => l.n < l.have).map(l => ({ _id: l.id, "system.quantity": l.have - l.n }));
-    if (left.length) await seller.updateEmbeddedDocuments("Item", left, SRC);
-    if (gone.length) await seller.deleteEmbeddedDocuments("Item", gone, SRC);
+    if (left.length) await seller.updateEmbeddedDocuments("Item", left, stamp());
+    if (gone.length) await seller.deleteEmbeddedDocuments("Item", gone, stamp());
     await AFTI.wallet.earn(seller, coins(total), { reason: `${shop.name}: ${lines.map(l => `${l.n}× ${l.name}`).join(", ")}`, silent: true });
     const items = foundry.utils.deepClone(shop.items);
     let stocked = false;

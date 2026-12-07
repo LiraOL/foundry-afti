@@ -1,7 +1,7 @@
 import * as Lt from "../api.js";
 
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
-const SRC = { afti: { source: Lt.MODULE_ID } };
+const stamp = () => ({ afti: { source: Lt.MODULE_ID } });       // uno nuevo cada vez: Foundry escribe en el objeto que recibe
 
 /** Pestaña «Botín» de un PNJ: lo que los jugadores podrán quitarle cuando muera. Se guarda al momento. */
 export async function renderLootPanel(body, actor, host) {
@@ -48,17 +48,17 @@ export async function renderLootPanel(body, actor, host) {
   AFTI.core.ui.dropZone(body.querySelector("[data-drop]"), add);
   const doing = {
     add: async () => { const uuids = await AFTI.core.ui.pickItems(); if (uuids.length) await add(uuids); },
-    keep: el => { const item = itemOf(el); host.run(() => item.update({ [`flags.${Lt.MODULE_ID}.keep`]: !el.checked }, SRC)); },
-    qty: el => { const item = itemOf(el); host.run(() => item.update({ "system.quantity": Math.max(0, Math.floor(Number(el.value) || 0)) }, SRC)); },
-    remove: el => { const item = itemOf(el); host.run(() => item.delete(SRC)); },
+    keep: el => { const item = itemOf(el); host.run(() => item.update({ [`flags.${Lt.MODULE_ID}.keep`]: !el.checked }, stamp())); },
+    qty: el => { const item = itemOf(el); host.run(() => item.update({ "system.quantity": Math.max(0, Math.floor(Number(el.value) || 0)) }, stamp())); },
+    remove: el => { const item = itemOf(el); host.run(() => item.delete(stamp())); },
     object: el => host.run(async () => {
       const change = { [`flags.${Lt.MODULE_ID}.object`]: el.checked, [`flags.${Lt.MODULE_ID}.lootable`]: el.checked || null };
-      for (const t of tokens) await t.update(change, SRC);
-      if (!actor.isToken) await actor.update({ prototypeToken: foundry.utils.expandObject(change) }, SRC);
+      for (const t of tokens) await t.update(change, stamp());
+      if (!actor.isToken) await actor.update({ prototypeToken: foundry.utils.expandObject(change) }, stamp());
       else host.draw();
     })
   };
   body.querySelectorAll("[data-do]").forEach(el => el.addEventListener(el.tagName === "INPUT" ? "change" : "click", () => doing[el.dataset.do]?.(el)));
   body.querySelectorAll("[data-coin]").forEach(el => el.addEventListener("change", () =>
-    host.run(() => actor.update({ [`system.currency.${el.dataset.coin}`]: Math.max(0, Math.floor(Number(el.value) || 0)) }, SRC))));
+    host.run(() => actor.update({ [`system.currency.${el.dataset.coin}`]: Math.max(0, Math.floor(Number(el.value) || 0)) }, stamp()))));
 }

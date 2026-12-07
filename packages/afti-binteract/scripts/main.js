@@ -194,6 +194,11 @@ Hooks.once("init", () => {
   });
 });
 
+// En el móvil, lo que está al alcance sale en un botón y también se usa tocándolo.
+Hooks.once("ready", () => AFTI.core.mobile.nearby(MODULE_ID, (token, { far } = {}) => I.inRange(token.document, far ? Infinity : 0)
+  .filter(t => !t.hidden && I.dataOf(t).type !== "trap" && !(I.dataOf(t).once && I.dataOf(t).used))
+  .map(t => ({ id: t.id, icon: I.ICONS[I.dataOf(t).type], label: I.labelOf(t), distance: I.distanceSquares(token.document, t), rect: AFTI.core.utils.tileRect(t), run: () => use(t, token) }))));
+
 Hooks.on("canvasReady", () => drawMarkers());
 Hooks.on("canvasTearDown", () => { markers?.destroy({ children: true }); markers = null; });
 Hooks.on("refreshTile", onRefreshTile);

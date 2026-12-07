@@ -6,7 +6,7 @@ export const ICONS = {
   plate: "fa-solid fa-shoe-prints", zone: "fa-solid fa-vector-square", pass: "fa-solid fa-person-walking-arrow-right", door: "fa-solid fa-door-open"
 };
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
-const SRC = { afti: { source: MODULE_ID } };
+const stamp = () => ({ afti: { source: MODULE_ID } });       // uno nuevo cada vez: Foundry escribe en el objeto que recibe
 
 export function defaults() {
   return {
@@ -38,14 +38,14 @@ export function distanceSquares(tokenDoc, tileDoc) {
   return Math.hypot(dx, dy) / gs;
 }
 
-/** Tiles interactivos al alcance de un token (los más cercanos primero). */
-export function inRange(tokenDoc) {
+/** Tiles interactivos al alcance de un token (los más cercanos primero). Con extra, también los que están esas casillas más lejos. */
+export function inRange(tokenDoc, extra = 0) {
   const scene = tokenDoc.parent;
   return scene.tiles.filter(t => {
     const d = dataOf(t);
     if (!d) return false;
     if (d.detect && !isDetected(t, tokenDoc.actor)) return false;   // secretos no detectados: no se ven
-    return distanceSquares(tokenDoc, t) <= (Number(d.range) || 1) + 0.5;
+    return distanceSquares(tokenDoc, t) <= (Number(d.range) || 1) + 0.5 + extra;
   }).sort((a, b) => distanceSquares(tokenDoc, a) - distanceSquares(tokenDoc, b));
 }
 
@@ -75,7 +75,7 @@ export async function markDetected(doc, actors) {
   const before = detectedList(doc);
   const list = [...new Set([...before, ...actors.map(a => a.id)])];
   if (list.length === before.length) return;
-  await doc.update({ [`flags.${MODULE_ID}.detectedBy`]: list }, SRC);
+  await doc.update({ [`flags.${MODULE_ID}.detectedBy`]: list }, stamp());
   for (const a of actors) if (!before.includes(a.id)) Hooks.callAll("afti.binteract.detected", doc, a);
 }
 
@@ -129,7 +129,7 @@ export async function gmUse({ target, token, roll = null, userId }) {
   if (d.type === "lever") update[`flags.${MODULE_ID}.state`] = d.state === "down" ? "up" : "down";
   if (success && d.once) update[`flags.${MODULE_ID}.used`] = true;
   if (d.type === "trap" && success) update[`flags.${MODULE_ID}.used`] = true;     // desactivada
-  if (!foundry.utils.isEmpty(update)) await tile.update(update, SRC);
+  if (!foundry.utils.isEmpty(update)) await tile.update(update, stamp());
 
   const who = tokenDoc.name;
   ChatMessage.create({
@@ -154,5 +154,5 @@ export async function gmUse({ target, token, roll = null, userId }) {
 export async function reset(doc) {
   doc = typeof doc === "string" ? await fromUuid(doc) : (doc.document ?? doc);
   if (doc.documentName === "RegionBehavior") return doc.update({ disabled: false, [`flags.${MODULE_ID}.detectedBy`]: [] });
-  return doc.update({ [`flags.${MODULE_ID}.used`]: false, [`flags.${MODULE_ID}.state`]: "up", [`flags.${MODULE_ID}.detectedBy`]: [] }, SRC);
+  return doc.update({ [`flags.${MODULE_ID}.used`]: false, [`flags.${MODULE_ID}.state`]: "up", [`flags.${MODULE_ID}.detectedBy`]: [] }, stamp());
 }

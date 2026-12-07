@@ -5,6 +5,7 @@ import { initSearch } from "./search.js";
 import { initEffects } from "./effects.js";
 import { patchSheets } from "./panels.js";
 import { initParties } from "./parties.js";
+import { initMobile, readyMobile } from "./mobile/index.js";
 
 const KEYS = ["gallery", "wallet", "talkto", "shopy", "wclock", "wcontrol", "wlight", "wweather",
   "wsound", "bfog", "bhide", "binteract", "loot", "rep", "wauto", "wtravel", "callgm"];
@@ -27,6 +28,7 @@ Hooks.once("init", () => {
   initEffects();
   initSearch();
   initParties();
+  initMobile();
 
   // Consulta común: ejecutar acciones en el GM activo (solo desde otro GM).
   AFTI.core.registerQuery("afti-core.runAction", async ({ action, context }, { user }) => {
@@ -53,6 +55,7 @@ Hooks.once("setup", () => {
 Hooks.once("ready", () => {
   prepareSettings();   // por si algún módulo registró ajustes después de «setup»
   patchSheets();       // pestañas de Tienda y Botín en la ficha de los PNJ
+  readyMobile();
   // Las capas de audio se crean bajo demanda; aquí solo avisamos de que el núcleo está listo.
   Hooks.callAll("afti.core.ready", AFTI.core);
 });

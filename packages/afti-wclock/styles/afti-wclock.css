@@ -45,3 +45,17 @@
 .afti-wclock-preview.bad { color: var(--afti-danger); }
 .afti-wclock-restgroup { border-bottom: 2px solid var(--party, var(--afti-border)); padding-bottom: 0.15rem; }
 .afti-wclock-restinfo { display: inline-flex; gap: 0.6rem; color: var(--afti-muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+/* Interfaz para móvil: una pastilla arriba a la derecha */
+.afti-mobile #afti-wclock-widget { top: calc(env(safe-area-inset-top, 0px) + 8px) !important; right: 8px !important; left: auto !important; min-width: 0; max-width: calc(100vw - 16px); padding: 0 12px; border-radius: 22px; }
+.afti-mobile #afti-wclock-widget .afti-wclock-head { min-height: 42px; }
+.afti-mobile #afti-wclock-widget :is(.afti-wclock-grip, .afti-wclock-date:not([role=button])) { display: none; }
+.afti-mobile #afti-wclock-widget .afti-wclock-time { font-size: 1.1rem; }
+.afti-mobile #afti-wclock-widget .afti-wclock-time + .afti-wclock-phase { font-size: 0; }
+.afti-mobile #afti-wclock-widget .afti-wclock-phase i { font-size: 1.1rem; }
+.afti-mobile #afti-wclock-widget.collapsed { padding: 0; }
+.afti-mobile #afti-wclock-widget .afti-wclock-pill { width: 42px; height: 42px; }
+.afti-mobile #afti-wclock-widget:not(:has(.afti-wclock-buttons)) .afti-wclock-mini { display: none; }
+.afti-mobile #afti-wclock-widget:has(.afti-wclock-buttons):not(.collapsed) { z-index: 61; padding: 6px 12px; border-radius: 16px; }
+@media (orientation: landscape) and (max-height: 560px) {
+  .afti-mobile:not(.am-left) #afti-wclock-widget { right: calc(var(--am-rail, 0px) + 8px) !important; }
+}

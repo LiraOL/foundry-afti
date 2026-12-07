@@ -7,7 +7,7 @@ export const DEFAULT_TERRAIN = { road: 1, forest: 0.75, hills: 0.75, mountain: 0
 /** Cuánto frena cada clima (con intensidad máxima). */
 export const WEATHER_MULT = { clear: 1, fog: 0.85, rain: 0.9, storm: 0.7, snow: 0.7 };
 export const KM_PER_MI = 1.609344;
-const SRC = { afti: { source: MODULE_ID } };
+const stamp = () => ({ afti: { source: MODULE_ID } });       // uno nuevo cada vez: Foundry escribe en el objeto que recibe
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
 
 export const setting = key => game.settings.get(MODULE_ID, key);
@@ -100,12 +100,12 @@ async function consumeOne(actor, kind) {
   for (const item of items) {
     const uses = item.system?.uses;
     if (uses?.max && (Number(uses.max) - (Number(uses.spent) || 0)) > 0) {
-      await item.update({ "system.uses.spent": (Number(uses.spent) || 0) + 1 }, SRC);
+      await item.update({ "system.uses.spent": (Number(uses.spent) || 0) + 1 }, stamp());
       return true;
     }
     const q = Number(item.system?.quantity ?? 0);
     if (!uses?.max && q > 0) {
-      await item.update({ "system.quantity": q - 1 }, SRC);
+      await item.update({ "system.quantity": q - 1 }, stamp());
       return true;
     }
   }

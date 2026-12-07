@@ -1,5 +1,5 @@
 export const MODULE_ID = "afti-wlight";
-const SRC = { afti: { source: MODULE_ID } };
+const stamp = () => ({ afti: { source: MODULE_ID } });       // uno nuevo cada vez: Foundry escribe en el objeto que recibe
 
 /** Curva por defecto: interpolación lineal entre puntos (hora 0..24). */
 export const DEFAULT_CURVE = [
@@ -95,7 +95,7 @@ export async function apply(scene = game.scenes.active, { force = false, animate
   }
   if (foundry.utils.isEmpty(update)) return;
   const ms = animate ? sceneConfig(scene).transitionSeconds * 1000 : 0;
-  await scene.update(update, { ...SRC, animateDarkness: ms > 0 && "environment.darknessLevel" in update ? ms : undefined });
+  await scene.update(update, { ...stamp(), animateDarkness: ms > 0 && "environment.darknessLevel" in update ? ms : undefined });
   Hooks.callAll("afti.wlight.applied", scene, target.darkness);
 }
 

@@ -32,7 +32,33 @@ El flujo `.github/workflows/release.yml` crea la release con los 18 zip, sus man
 | Quién está en una conversación | Cuenta el usuario que metió a cada personaje, no los permisos: en muchas mesas todos son propietarios de todos los personajes. |
 | Lo que ve quien se une | Las líneas desde que entra. Las anteriores que oyó desde cerca siguen en su chat. |
 | Idiomas | Los lee Polyglot de la ficha. La magia que permite entenderlos se reconoce por los efectos activos del personaje: identificador de D&D 5e, o nombre en español o en inglés. |
+| Interfaz para móvil | Se enciende por dispositivo y solo añade la clase `afti-mobile` al `<body>`: al quitarla, Foundry vuelve a ser el de siempre. El estilo de cada módulo para el móvil va en su propio CSS. |
+| Escena al recargar | Cada jugador guarda en su navegador la escena donde estaba su personaje. Vuelve a ella si el token sigue allí y el GM no ha activado otra. |
 | Sonidos | CC0 de Freesound, con versión de exterior e interior por clima; los de los eventos se generan por código. Detalle en `CREDITS.md`. |
+
+## Interfaz para móvil
+
+El código está en `packages/afti-core/scripts/mobile/` y el estilo en `packages/afti-core/styles/afti-mobile.css`. Los demás módulos la usan a través de `AFTI.core.mobile`:
+
+| | Para qué |
+|---|---|
+| `active` | Si está encendida. |
+| `tile(id, { icon, label, order, test, run })` | Botón en *Más*. |
+| `nearby(id, (token, { far }) => [{ id, icon, label, distance, rect, run }])` | Botones junto al pulgar según lo que hay cerca. Con `far`, todo lo que el jugador puede ver: sirve para acercarse al tocarlo. |
+| `refresh()` | Volver a calcular lo que hay cerca. |
+| `open(hoja)`, `openSide(pestaña)`, `close()`, `current` | Abrir, cerrar y saber qué hay abierto. |
+
+| Hook | Cuándo |
+|---|---|
+| `afti.core.mobile` | Al encenderla o apagarla. |
+| `afti.core.mobileToken` | Al tocar un token. |
+| `afti.core.mobileHero` | Al cambiar de personaje. |
+| `afti.core.mobileBack` | Con el gesto *atrás* y nada abierto. Quien aparte algo devuelve `false`. |
+| `afti.core.mobileCancel` | Al cancelar un camino o la colocación de una zona. |
+
+## Opciones de las operaciones de Foundry
+
+Foundry escribe en el objeto de opciones que recibe `update`, `createEmbeddedDocuments` y similares. Si se reutiliza, la segunda llamada hereda datos de la primera (`parentUuid`, por ejemplo) y falla. Por eso cada módulo crea uno nuevo en cada llamada con `stamp()`.
 
 ## Estado de las pruebas
 
@@ -53,10 +79,12 @@ El flujo `.github/workflows/release.yml` crea la release con los 18 zip, sus man
 - *W.Auto:* rutinas por hora, caminar a través de paredes y saltos de varias horas.
 - *W.Travel:* viaje por horas y por días, raciones, llegada, y encuentro con el grupo en juego.
 - *CallGM:* llamada, lista y respuesta.
+- *Interfaz para móvil,* en un navegador de escritorio con tamaño de teléfono (vertical y horizontal) y de tableta: gestos, caminos, puertas, palanca y cofre; ataque, daño y conjuros; combate; conversación, compra y botín; chat, diarios, ajustes y ficha completa; viaje a otra escena; corte de red; modo zurdo; apagarla.
 - *Ajustes:* un jugador solo ve sus preferencias.
 
 **Pendiente de probar en Foundry**
 
+- Interfaz para móvil en un teléfono de verdad, Android y iPhone: el teclado, el rendimiento del mapa, la vibración y la pantalla encendida. Y con un sistema que no sea D&D 5e.
 - W.Control: sacar una sección o el panel entero a otra ventana, y devolverlos.
 - B.Hide: límite de intentos por grupo y descubrimiento compartido con todo el grupo.
 - Grupos: paso de la reputación que ya había al primer grupo que se crea.
@@ -67,6 +95,8 @@ El flujo `.github/workflows/release.yml` crea la release con los 18 zip, sus man
 
 - En cada mundo solo hay una conversación abierta a la vez.
 - El alcance de la voz se mide desde los tokens de los jugadores en la escena. Un jugador sin token solo lee las conversaciones en las que participa.
-- Foundry pide una ventana de al menos 1024 × 768; por debajo, algunas ventanas no caben.
+- Foundry pide una ventana de al menos 1024 × 768. En un teléfono se usa la [interfaz para móvil](guia.md#jugar-desde-el-móvil); sus ventanas cubren lo que necesita un jugador, no las herramientas del GM.
+- La página de entrada de Foundry, donde se elige el usuario, no la puede cambiar ningún módulo.
+- En el móvil, la pantalla solo se mantiene encendida si se entra por `https`, y el iPhone no deja vibrar a las páginas web.
 - El calendario de Foundry 14 se salta el último día de los años bisiestos: lo muestra como el 1 del año siguiente.
 - B.Fog necesita que los tokens de los jugadores tengan visión; el diagnóstico lo comprueba y lo corrige.

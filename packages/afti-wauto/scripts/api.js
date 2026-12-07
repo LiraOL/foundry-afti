@@ -1,5 +1,5 @@
 export const MODULE_ID = "afti-wauto";
-export const SRC = { afti: { source: MODULE_ID } };
+export const stamp = () => ({ afti: { source: MODULE_ID } });       // uno nuevo cada vez: Foundry escribe en el objeto que recibe
 export const STEP_TYPES = ["show", "hide", "moveTo", "patrol", "action"];
 export const ROUTE_MODES = ["loop", "pingpong", "once"];
 export const DEFAULT_SPEED = 20;          // casillas por minuto de juego (paseo tranquilo)

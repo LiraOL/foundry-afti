@@ -11,6 +11,7 @@ import { actorPanels } from "./panels.js";
 import { parties, partyOf } from "./parties.js";
 import { pickItems, dropZone } from "./item-picker.js";
 import { travel, companions, pickPlace, placeName } from "./travel.js";
+import { mobile } from "./mobile/index.js";
 
 export const MODULE_ID = "afti-core";
 export const SOCKET = `module.${MODULE_ID}`;
@@ -178,6 +179,8 @@ export function createCoreApi() {
     travel, companions,
     /** Buscar lo escondido con Percepción (B.Hide, B.Interact). */
     search,
+    /** Interfaz para móvil: botones de lo que hay cerca y de «Más». */
+    mobile,
 
     /** Registro con prefijo, visible si el ajuste debug está activo. */
     log(id, ...args) {

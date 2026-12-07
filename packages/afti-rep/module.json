@@ -2,7 +2,7 @@
   "id": "afti-rep",
   "title": "Afti Tools · Rep",
   "description": "Reputación con facciones y NPC que cambia precios y reacciones.",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "compatibility": {
     "minimum": "14",
     "verified": "14.367"
@@ -53,7 +53,7 @@
   },
   "url": "https://github.com/LiraOL/foundry-afti",
   "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-rep.json",
-  "download": "https://github.com/LiraOL/foundry-afti/releases/download/v0.1.2/afti-rep.zip",
+  "download": "https://github.com/LiraOL/foundry-afti/releases/download/v0.2.0/afti-rep.zip",
   "flags": {
     "afti": {
       "key": "rep",

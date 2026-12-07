@@ -2,7 +2,7 @@
 GITHUB_USER = "LiraOL"   # cuenta donde se publica; los manifiestos apuntan a ella
 REPO = f"https://github.com/{GITHUB_USER}/foundry-afti"
 AUTHOR = "Xia"
-VERSION = "0.1.2"
+VERSION = "0.2.0"
 FOUNDRY_MIN = "14"
 FOUNDRY_VERIFIED = "14.367"
 DND5E = {"id": "dnd5e", "type": "system", "compatibility": {"minimum": "5.3.0"}}
@@ -10,7 +10,7 @@ DND5E = {"id": "dnd5e", "type": "system", "compatibility": {"minimum": "5.3.0"}}
 # recommends: módulos de esta colección. external: módulos de otros autores, también opcionales.
 MODULES = [
     dict(id="afti-core", key="core", name="Núcleo", code="CORE", category="control",
-         description="Núcleo de Afti Tools: permisos, comunicación entre clientes, acciones, audio y estilos comunes.",
+         description="Núcleo de Afti Tools: permisos, comunicación entre clientes, acciones, audio, estilos comunes e interfaz para móvil.",
          requires=[], dnd5e=False, socket=True),
     dict(id="afti-gallery", key="gallery", name="Afti Tools", code="GAL", category="control",
          description="Todo Afti Tools con un solo enlace: instala los demás módulos y muestra su estado en una galería.",

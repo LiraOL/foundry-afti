@@ -24,7 +24,7 @@ function quote(text) {
 
 export function createActions() {
   const handlers = new Map();
-  const SRC = { afti: { source: "afti-core" } };
+  const stamp = () => ({ afti: { source: "afti-core" } });       // uno nuevo cada vez: Foundry escribe en el objeto que recibe
 
   const actions = {
     register(type, handler, { label, icon, target, value, summary } = {}) {
@@ -108,7 +108,7 @@ export function createActions() {
     let ds = { open: S.OPEN, close: S.CLOSED, closed: S.CLOSED, lock: S.LOCKED, locked: S.LOCKED, unlock: S.CLOSED }[value];
     if (value === "toggle") ds = wall.ds === S.OPEN ? S.CLOSED : S.OPEN;
     if (ds === undefined) throw new Error(`door: valor ${value}`);
-    return wall.update({ ds }, SRC);
+    return wall.update({ ds }, stamp());
   }, {
     label: "AFTI.CORE.Action.door", icon: "fa-solid fa-door-open", target: { pick: "door" },
     value: { options: opts("AFTI.CORE.Door", ["open", "close", "toggle", "lock", "unlock"]) }
@@ -122,22 +122,22 @@ export function createActions() {
   actions.register("light", async ({ target, value }) => {
     const light = await doc(target, "AmbientLight");
     const on = value === "toggle" ? light.hidden : bool(value);
-    return light.update({ hidden: !on }, SRC);
+    return light.update({ hidden: !on }, stamp());
   }, { label: "AFTI.CORE.Action.light", icon: "fa-solid fa-lightbulb", target: { pick: "light" }, value: { options: onOff } });
 
   actions.register("sound", async ({ target, value }) => {
     const sound = await doc(target, "AmbientSound");
     const on = value === "toggle" ? sound.hidden : bool(value);
-    return sound.update({ hidden: !on }, SRC);
+    return sound.update({ hidden: !on }, stamp());
   }, { label: "AFTI.CORE.Action.sound", icon: "fa-solid fa-volume-high", target: { pick: "sound" }, value: { options: onOff } });
 
   actions.register("token", async ({ target, value }, context) => {
     const token = await doc(target === "trigger" ? context?.token : target, "Token");
-    if (value === "show") return token.update({ hidden: false }, SRC);
-    if (value === "hide") return token.update({ hidden: true }, SRC);
+    if (value === "show") return token.update({ hidden: false }, stamp());
+    if (value === "hide") return token.update({ hidden: true }, stamp());
     if (value && typeof value === "object" && Number.isFinite(value.x)) {
       // «displace»: aparece allí; no lo paran las paredes ni pisa lo que haya en medio. (Con update() Foundry lo haría andando.)
-      return token.move({ x: value.x, y: value.y, action: "displace" }, { ...SRC, animate: false });
+      return token.move({ x: value.x, y: value.y, action: "displace" }, { ...stamp(), animate: false });
     }
     throw new Error(`token: valor ${JSON.stringify(value)}`);
   }, {

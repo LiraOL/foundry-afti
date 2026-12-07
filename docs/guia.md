@@ -1,6 +1,6 @@
 # Guía de uso
 
-- [Para todos los módulos](#para-todos-los-módulos)
+- [Para todos los módulos](#para-todos-los-módulos) · [Jugar desde el móvil](#jugar-desde-el-móvil)
 - [TalkTo](#talkto) · [Rep](#rep)
 - [Wallet](#wallet) · [Shopy](#shopy) · [Loot](#loot)
 - [W.Clock](#wclock) · [W.Light](#wlight) · [W.Weather](#wweather)
@@ -12,6 +12,48 @@
 **Doble clic en un token.** Un jugador que hace doble clic en el token de un PNJ abre lo que corresponda: hablar (TalkTo), tienda (Shopy) o botín (Loot). Si hay varias opciones, aparece un menú.
 
 **Grupos.** Se crean en la sección *Grupos* de W.Control o con el botón *Grupos* de la pestaña de ajustes de la barra lateral. Puede haber varios en el mismo mundo, y cada personaje está en uno solo. El grupo *En juego* es el que usa el GM por defecto para monedas, descansos, viajes y reputación; cada jugador usa siempre el de su personaje. Sin grupos, cuentan todos los personajes juntos.
+
+## Jugar desde el móvil
+
+El Núcleo trae una interfaz para teléfonos. Sustituye a la de Foundry solo en el dispositivo donde se enciende: el resto de la mesa no nota nada.
+
+**Encenderla.** Al entrar con un teléfono sale una tarjeta que la ofrece. También está en *Configurar ajustes → Afti Tools → Interfaz para móvil*. Se apaga en *Más → Interfaz normal de Foundry*.
+
+**Antes de jugar,** el GM asigna a cada jugador su personaje y pone su token en la escena.
+
+### El mapa
+
+| Gesto | Qué hace |
+|---|---|
+| Arrastrar un dedo | Mover la vista |
+| Dos dedos | Acercar y alejar |
+| Tocar una casilla | Preparar el camino; **Ir** lo recorre |
+| Arrastrar el token propio | Enseñar el camino mientras se arrastra, y recorrerlo al soltar |
+| Tocar un token | Hablar, comprar, atacar, fijar objetivo, acercarse |
+| Tocar una puerta, un cofre o una palanca | Usarlo. Si está lejos, prepara el camino hasta al lado |
+| Mantener el dedo | Señalar ese punto a los demás |
+
+Las flechas mueven el token de casilla en casilla, y el botón del centro devuelve la vista al personaje. Encima de ellas, o a su lado, salen los botones de lo que hay al alcance.
+
+### La barra inferior
+
+- **Personaje:** vida, estados, concentración, características, salvaciones, habilidades y descansos. Se toca lo que se quiere tirar; *Ventaja* y *Desventaja* están abajo. Con varios personajes, el botón de la cabecera cambia de uno a otro.
+- **Acciones:** armas, conjuros, mochila y rasgos. Después de atacar, el botón de daño aparece junto al pulgar, con el crítico ya contado.
+- **Dados:** cualquier combinación de dados, y las últimas tiradas para repetirlas.
+- **Chat:** los mensajes y la caja para escribir.
+- **Más:** llamar al GM, buscar, esconderse, reputación, diarios, macros, escenas, ficha completa y las opciones de esta interfaz.
+
+En combate, la barra de arriba enseña el orden de turnos y los botones *Iniciativa* y *Terminar turno*. El camino sale en rojo cuando pasa de la velocidad del personaje.
+
+El gesto *atrás* del teléfono cierra lo que esté abierto.
+
+### Ajustes del teléfono
+
+- **Mano izquierda** y **quitar las flechas** se cambian en *Más*.
+- **Pantalla completa** sale en *Más* si el navegador la permite.
+- Si el mapa va lento, baja el modo de rendimiento (*Performance Mode*) de Foundry: *Más → Ajustes y salir → Configurar ajustes → Núcleo*.
+
+Con un sistema que no sea D&D 5e funcionan el mapa, los dados, el chat y *Más*; la ficha se abre en su ventana normal.
 
 ## TalkTo
 
