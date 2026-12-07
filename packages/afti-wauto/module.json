@@ -2,7 +2,7 @@
   "id": "afti-wauto",
   "title": "Afti Tools · W.Auto",
   "description": "Rutinas de NPC y eventos de escena que siguen el reloj del mundo.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "compatibility": {
     "minimum": "14",
     "verified": "14.367"
@@ -63,7 +63,7 @@
   },
   "url": "https://github.com/LiraOL/foundry-afti",
   "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-wauto.json",
-  "download": "https://github.com/LiraOL/foundry-afti/releases/download/v0.2.0/afti-wauto.zip",
+  "download": "https://github.com/LiraOL/foundry-afti/releases/download/v0.3.0/afti-wauto.zip",
   "flags": {
     "afti": {
       "key": "wauto",

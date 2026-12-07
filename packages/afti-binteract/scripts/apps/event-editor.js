@@ -3,6 +3,7 @@ import * as I from "../api.js";
 import * as Z from "../zones.js";
 import * as D from "../doors.js";
 import * as Lib from "../library.js";
+import { renderOptions } from "./options-editor.js";
 
 const { ApplicationV2 } = foundry.applications.api;
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
@@ -14,10 +15,7 @@ export class EventEditor extends ApplicationV2 {
     this.doc = doc;
     this.isDoor = doc.documentName === "Wall";
     if (this.isDoor) this.draft = clone(D.dataOf(doc) ?? D.TEMPLATE);
-    else {
-      const s = doc.system.toObject();
-      this.draft = { ...s, actions: Z.parseActions(s.actions), actionsOut: Z.parseActions(s.actionsOut), enabled: !doc.disabled };
-    }
+    else this.draft = { ...Z.toDraft(doc.system.toObject()), enabled: !doc.disabled };
   }
 
   static DEFAULT_OPTIONS = {
@@ -87,9 +85,10 @@ export class EventEditor extends ApplicationV2 {
     const templates = [["AFTI.BINTERACT.Library.Own", Lib.saved()], ["AFTI.BINTERACT.Library.Ready", Lib.ready()]].map(([label, list]) => [label, list.filter(e => e.data.kind === d.kind)]).filter(([, list]) => list.length);
     const template = !templates.length ? "" : field("AFTI.BINTERACT.Library.Use", `<select data-template><option value="">—</option>${templates.map(([label, list]) =>
       `<optgroup label="${L(label)}">${list.map(e => opt(e.id, e.name, "")).join("")}</optgroup>`).join("")}</select>`);
+    const found = `<div class="afti-row">${field("AFTI.BINTERACT.Share.label", `<select name="share">${["", "finder", "party"].map(v => opt(v, L(`AFTI.BINTERACT.Share.${v || "default"}`), d.share)).join("")}</select>`)}${check("rollOnly", "AFTI.BINTERACT.RollOnly")}</div>`;
     const hidden = d.kind === "zone" ? "" : d.kind === "pass" ? `<fieldset class="afti-fieldset"><legend>${L("AFTI.BINTERACT.Pass.HiddenTitle")}</legend>
-      ${field(`${T}.detectDC.label`, `<input type="number" name="detectDC" value="${d.detectDC ?? ""}" min="1" placeholder="—">`)}<p class="afti-hint">${L("AFTI.BINTERACT.Pass.HiddenHint")}</p></fieldset>` : `<fieldset class="afti-fieldset"><legend>${L("AFTI.BINTERACT.HiddenTitle")}</legend>
-      <div class="afti-row">${field(`${T}.detectDC.label`, `<input type="number" name="detectDC" value="${d.detectDC ?? ""}" min="1" placeholder="—">`)}${check("avoid", `${T}.avoid.label`)}</div>
+      ${field(`${T}.detectDC.label`, `<input type="number" name="detectDC" value="${d.detectDC ?? ""}" min="1" placeholder="—">`)}${found}<p class="afti-hint">${L("AFTI.BINTERACT.Pass.HiddenHint")}</p></fieldset>` : `<fieldset class="afti-fieldset"><legend>${L("AFTI.BINTERACT.HiddenTitle")}</legend>
+      <div class="afti-row">${field(`${T}.detectDC.label`, `<input type="number" name="detectDC" value="${d.detectDC ?? ""}" min="1" placeholder="—">`)}${check("avoid", `${T}.avoid.label`)}</div>${found}
       <p class="afti-hint">${L("AFTI.BINTERACT.HiddenHint")}</p></fieldset>`;
     const to = AFTI.core.ui.placeName({ scene: d.destScene });
     const saved = this.doc.system.kind === "pass" && this.doc.system.destScene === d.destScene && !!to;
@@ -107,6 +106,7 @@ export class EventEditor extends ApplicationV2 {
       <div class="afti-row">${name}${field("AFTI.BINTERACT.Field.type", `<select name="kind">${Z.KINDS.map(k => opt(k, L(`AFTI.BINTERACT.Type.${k}`), d.kind)).join("")}</select>`)}${who}${template}</div>
       <p class="afti-hint"><i class="${I.ICONS[d.kind]}"></i> ${L(`AFTI.BINTERACT.NewHint.${d.kind}`)}</p>
       ${pass}${hidden}${damage}
+      ${["trap", "plate"].includes(d.kind) ? `<fieldset class="afti-fieldset"><legend><i class="fa-solid fa-list-check"></i> ${L("AFTI.BINTERACT.Option.Title")}</legend><div data-options></div></fieldset>` : ""}
       <div class="afti-row">${d.kind === "pass" ? "" : check("stop", `${T}.stop.label`)}${check("announce", `${T}.announce.label`)}</div>
       ${d.announce ? field("AFTI.BINTERACT.Field.text", `<textarea name="text" rows="2" placeholder="${L(`${T}.text.hint`)}">${esc(d.text)}</textarea>`, "wide") : ""}
       ${actions("actions", `AFTI.BINTERACT.When.${d.kind === "zone" ? "enter" : "in"}`, "fa-solid fa-shoe-prints")}
@@ -122,6 +122,17 @@ export class EventEditor extends ApplicationV2 {
       const key = el.dataset.list;
       this.draft[key] ??= [];
       AFTI.core.ui.actionList(el, this.draft[key]);
+    });
+    const box = this.element.querySelector("[data-options]");
+    if (box) renderOptions(box, this.draft.options ??= [], {
+      onAdd: (o, list) => {      // si quien la ve la esquiva sin más, las opciones no sirven de nada
+        if (list.length > 1 || !this.draft.avoid || !this.element.querySelector("[name=avoid]")?.checked) return false;
+        this.#read();
+        this.draft.avoid = false;
+        ui.notifications.info(L("AFTI.BINTERACT.Option.NoAvoid"));
+        this.render();
+        return true;
+      }
     });
     this.element.querySelectorAll("details").forEach(el => el.addEventListener("toggle", () => this.setPosition()));
     // Estos campos cambian lo que se ve.

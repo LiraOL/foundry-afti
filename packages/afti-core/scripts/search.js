@@ -2,7 +2,8 @@
  * Buscar cosas escondidas: criaturas (B.Hide), puertas secretas (B.Hide) y mecanismos (B.Interact).
  *
  * Cada módulo registra un proveedor:
- *   list(scene)            -> [{doc, kind, label, icon, dc, points, isFound(actor), dcFor?(tokenDoc), passive?}]
+ *   list(scene)            -> [{doc, kind, label, icon, dc, points, isFound(actor), dcFor?(tokenDoc), passive?, share?}]
+ *                             share: quién lo ve al descubrirlo ("finder", "party" o nada: lo que diga el ajuste)
  *   reveal(doc, actors)    -> (GM) apunta que esos actores lo han descubierto
  *   passiveRange?()        -> casillas a las que basta la percepción pasiva (solo entradas con passive)
  *
@@ -78,17 +79,16 @@ async function gmSearch({ token, total, skill, uuids = [] }, { user } = {}) {
   const spent = list.filter(e => !tries.canTry(e.doc, doc.actor));
   const rows = list.filter(e => !spent.includes(e)).map(e => ({ ...e, dc: e.dcFor?.(doc) ?? e.dc }));
   const found = rows.filter(e => total >= e.dc), missed = rows.filter(e => total < e.dc);
-  const actors = finders(doc.actor);
   for (const e of rows) await tries.spend(e.doc, doc.actor);
-  for (const e of found) await providers.get(e.provider).reveal(e.doc, actors);
+  for (const e of found) await providers.get(e.provider).reveal(e.doc, finders(doc.actor, e.share));
   if (list.length) report(doc, total, skill, found, missed, spent);
   Hooks.callAll("afti.core.searched", doc, { total, skill, found: found.map(e => e.doc), missed: missed.map(e => e.doc) });
   return { found: found.map(e => e.doc.uuid) };
 }
 
-/** Quiénes lo descubren: solo quien busca o todo el grupo, según el ajuste. */
-function finders(actor) {
-  if (!actor.hasPlayerOwner || game.settings.get(MODULE_ID, "searchShare") !== "party") return [actor];
+/** Quiénes lo descubren: solo quien busca o todo el grupo, según lo que tenga puesto esa cosa o, si no, el ajuste. */
+function finders(actor, share) {
+  if (!actor.hasPlayerOwner || (share || game.settings.get(MODULE_ID, "searchShare")) !== "party") return [actor];
   const party = AFTI.core.utils.party(actor);
   return party.some(a => a.id === actor.id) ? party : [actor, ...party];
 }
@@ -145,7 +145,7 @@ async function gmNoticed({ uuid, token }, { user } = {}) {
   if (!tok?.actor || (user && !tok.testUserPermission(user, "OWNER"))) return { ok: false };
   const e = entries(tok.parent).find(x => x.doc.uuid === uuid);
   if (!e?.passive || e.isFound(tok.actor) || passiveOf(tok.actor) < e.dc) return { ok: false };
-  await providers.get(e.provider).reveal(e.doc, finders(tok.actor));
+  await providers.get(e.provider).reveal(e.doc, finders(tok.actor, e.share));
   ChatMessage.create({
     content: `<p><i class="fa-solid fa-eye"></i> ${L("AFTI.CORE.Search.Noticed", { name: AFTI.core.utils.escape(tok.name), label: AFTI.core.utils.escape(e.label) })}</p>`,
     whisper: game.users.filter(u => u.isGM || tok.actor.testUserPermission(u, "OWNER")).map(u => u.id),

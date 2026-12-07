@@ -36,17 +36,19 @@ Los módulos son independientes: se activa solo lo que hace falta y, cuando hay 
 
 - Reloj y calendario, descansos del grupo, y luz de escena según la hora. De noche cada personaje ve según su ficha.
 - Clima con efectos visuales y sonoros, zonas de interior, y música y ambiente automáticos.
-- Rutinas de PNJ y eventos de escena que siguen el reloj.
+- Rutinas de PNJ que siguen el reloj o el tiempo en la escena, y que se interrumpen al ver a alguien o al saltar una trampa.
 
 **Exploración**
 
-- Criaturas, puertas y mecanismos escondidos que se descubren con tiradas de Percepción.
+- Criaturas, puertas y mecanismos escondidos que se descubren con tiradas de Percepción, o que ve solo quien elige el GM.
+- Trampas que los jugadores pueden saltar, desarmar o examinar, con las tiradas y las consecuencias que prepara el GM.
 - Placas de presión, trampas, pasos entre escenas, puertas con llave y objetos interactivos, sin escribir macros.
 - Niebla de guerra con memoria, y viajes con provisiones y encuentros.
 
 **Dirección de la partida**
 
-- Panel táctil para el GM, pensado para una tablet o un segundo monitor.
+- Panel táctil para el GM, pensado para una tablet o un segundo monitor, con disposiciones guardadas y botones propios.
+- Distancia con colores al mover un token: verde, amarillo si hay que correr y rojo si no llega.
 - Varios grupos de personajes en el mismo mundo.
 - Avisos privados de los jugadores al GM.
 
@@ -88,7 +90,7 @@ Todos necesitan el **Núcleo** (`afti-core`), que se instala solo.
 |---|---|---|---|
 | **Control** | | | |
 | Núcleo | `afti-core` | — | Permisos, comunicación entre clientes, grupos, acciones, audio, estilos comunes e interfaz para móvil. |
-| Afti Tools | `afti-gallery` | — | Galería para ver, activar y abrir los módulos. |
+| Afti Tools | `afti-gallery` | — | Galería para ver, activar, desactivar y abrir los módulos. |
 | W.Control | `afti-wcontrol` | — | Panel táctil del GM, con secciones que se ordenan y se sacan a otra ventana. |
 | CallGM | `afti-callgm` | — | Avisos privados de los jugadores al GM. |
 | **Rol** | | | |
@@ -103,7 +105,7 @@ Todos necesitan el **Núcleo** (`afti-core`), que se instala solo.
 | W.Light | `afti-wlight` | W.Clock | Luz de escena y luces con horario según la hora, y visión nocturna. |
 | W.Weather | `afti-wweather` | — | Clima visual y sonoro, con zonas de interior. |
 | W.Sound | `afti-wsound` | — | Música y ambiente por escena, zona, hora, clima y combate. |
-| W.Auto | `afti-wauto` | W.Clock | Rutinas de PNJ y eventos de escena según la hora. |
+| W.Auto | `afti-wauto` | W.Clock | Rutinas de PNJ con interrupciones, y eventos de escena. |
 | **Exploración** | | | |
 | B.Fog | `afti-bfog` | — | Niebla de guerra con memoria y diagnóstico de la escena. |
 | B.Hide | `afti-bhide` | D&D 5e | Criaturas, puertas y mecanismos escondidos, y tiradas para descubrirlos. |

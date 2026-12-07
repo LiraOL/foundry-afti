@@ -1,5 +1,6 @@
 import { ControlPanel } from "./apps/panel.js";
 import { SectionWindow } from "./apps/section-window.js";
+import { registerButtons, press } from "./buttons.js";
 
 const MODULE_ID = "afti-wcontrol";
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
@@ -15,6 +16,9 @@ function registerSettings() {
   reg("hiddenSections", { scope: "client", config: false, type: Array, default: [] });
   reg("order", { scope: "client", config: false, type: Array, default: [] });
   reg("collapsed", { scope: "client", config: false, type: Array, default: [] });
+  reg("layout", { scope: "client", config: false, type: Object, default: {} });
+  reg("layouts", { scope: "client", config: false, type: Array, default: [] });
+  reg("buttons", { scope: "world", config: false, type: Array, default: [], onChange: () => Hooks.callAll("afti.wcontrol.buttons") });
 }
 
 function open() {
@@ -70,7 +74,7 @@ function registerSceneSection() {
 
 Hooks.once("init", () => {
   registerSettings();
-  const api = { open, close, stopAll, openSection: (id, options) => SectionWindow.open(id, options), get panel() { return panel; } };
+  const api = { open, close, stopAll, openSection: (id, options) => SectionWindow.open(id, options), press, get panel() { return panel; } };
   game.modules.get(MODULE_ID).api = api;
   AFTI.core.register({ id: MODULE_ID, key: "wcontrol", name: "W.Control", category: "control", api });
 
@@ -118,6 +122,7 @@ Hooks.on("renderApplicationV2", (app, element, context, options) => {
 
 Hooks.once("ready", () => {
   registerSceneSection();
+  registerButtons();
   if (game.user.isGM && game.settings.get(MODULE_ID, "autoOpen")) open();
   Hooks.callAll("afti.wcontrol.ready", AFTI.wcontrol);
 });

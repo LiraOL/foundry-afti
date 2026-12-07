@@ -2,7 +2,7 @@
   "id": "afti-wallet",
   "title": "Afti Tools · Wallet",
   "description": "Dinero rápido para D&D 5e con /earn, /pay y /wallet, con cambio automático y registro.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "compatibility": {
     "minimum": "14",
     "verified": "14.367"
@@ -62,7 +62,7 @@
   },
   "url": "https://github.com/LiraOL/foundry-afti",
   "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-wallet.json",
-  "download": "https://github.com/LiraOL/foundry-afti/releases/download/v0.2.0/afti-wallet.zip",
+  "download": "https://github.com/LiraOL/foundry-afti/releases/download/v0.3.0/afti-wallet.zip",
   "flags": {
     "afti": {
       "key": "wallet",

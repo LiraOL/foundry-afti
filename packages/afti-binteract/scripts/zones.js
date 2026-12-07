@@ -1,9 +1,10 @@
 /**
  * Zonas que reaccionan al pisarlas: placa de presión, trampa, paso a otra escena o zona invisible.
- * Son un comportamiento de región; las acciones se guardan en JSON (campos actions y actionsOut).
+ * Son un comportamiento de región; las acciones y las opciones del jugador se guardan en JSON (campos actions, actionsOut y options).
  */
 import * as I from "./api.js";
 import { guard, who as whoMatches } from "./rules.js";
+import { isCrossing, landed } from "./options.js";
 
 const { MODULE_ID } = I;
 export const TYPE = `${MODULE_ID}.trap`;
@@ -38,6 +39,8 @@ export function defineBehavior() {
         label: new f.StringField({ initial: "" }),
         who: new f.StringField({ required: true, initial: "all", choices: choices("AFTI.BINTERACT.Who", ["all", "players", "npcs"]) }),
         detectDC: new f.NumberField({ initial: 15, integer: true, min: 0, nullable: true }),
+        share: new f.StringField({ initial: "", blank: true, choices: { "": "AFTI.BINTERACT.Share.default", ...choices("AFTI.BINTERACT.Share", ["finder", "party"]) } }),
+        rollOnly: new f.BooleanField({ initial: false }),
         avoid: new f.BooleanField({ initial: true }),
         saveAbility: new f.StringField({ initial: "dex", blank: true, choices: labels("abilities") }),
         saveDC: new f.NumberField({ initial: 13, integer: true, min: 0 }),
@@ -48,6 +51,7 @@ export function defineBehavior() {
         stop: new f.BooleanField({ initial: true }),
         actions: new f.StringField({ initial: "" }),
         actionsOut: new f.StringField({ initial: "" }),
+        options: new f.StringField({ initial: "" }),
         once: new f.BooleanField({ initial: true }),
         // Solo en los pasos
         destScene: new f.StringField({ initial: "" }),
@@ -71,6 +75,7 @@ export function defineBehavior() {
         if (game.user.isActiveGM) await trigger(behavior, token, { userId: event.user.id });
         return;
       }
+      if (isCrossing(behavior, token)) return;                                   // la está saltando
       if (this.kind === "plate" && others(behavior, token).length) return;       // ya estaba pisada
       const avoided = avoids(behavior, token.actor);
       if (this.stop && !avoided && event.user.isSelf) halt(token);
@@ -80,6 +85,7 @@ export function defineBehavior() {
     static async #onTokenMoveOut(event) {
       const token = event.data.token;
       const behavior = this.parent;
+      if (isCrossing(behavior, token)) return game.user.isActiveGM ? landed(behavior, token) : undefined;
       if (!game.user.isActiveGM || !this.actionsOut || !whoMatches(this.who, token.actor) || avoids(behavior, token.actor)) return;
       if (this.kind === "plate" && others(behavior, token).length) return;       // aún la pisa otro
       await runActions(behavior, token, this.actionsOut, { userId: event.user.id });
@@ -243,10 +249,10 @@ export function list(scene = canvas.scene) {
   return out;
 }
 
-/** Datos del comportamiento a partir de un borrador (las acciones, como listas). */
-export function toSystem(d) {
-  return { ...d, actions: d.actions?.length ? JSON.stringify(d.actions) : "", actionsOut: d.actionsOut?.length ? JSON.stringify(d.actionsOut) : "" };
-}
+/** Datos del comportamiento a partir de un borrador (las acciones y las opciones, como listas), y al revés. */
+const LISTS = ["actions", "actionsOut", "options"];
+export const toSystem = d => ({ ...d, ...Object.fromEntries(LISTS.map(k => [k, d[k]?.length ? JSON.stringify(d[k]) : ""])) });
+export const toDraft = system => ({ ...system, ...Object.fromEntries(LISTS.map(k => [k, parseActions(system[k])])) });
 
 const COLORS = { plate: "#d9a441", trap: "#c0392b", pass: "#6fbf73", zone: "#7fb6d9" };
 

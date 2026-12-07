@@ -10,5 +10,6 @@
 .coin-sp .afti-wallet-chip { background: #c0c0c0; }
 .coin-cp .afti-wallet-chip { background: #c47a3a; }
 .afti-wallet-log li.afti-undone, .afti-wallet-log .afti-undone { text-decoration: line-through; opacity: 0.6; }
+.afti-wallet-who { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
 .afti-wallet-msg i.fa-coins { color: #d9a441; }
 .afti-wallet-msg ul { margin: 0.25rem 0 0 1rem; padding: 0; }

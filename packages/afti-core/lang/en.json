@@ -273,5 +273,21 @@
   "AFTI.CORE.Mobile.RollInit": "Initiative",
   "AFTI.CORE.Mobile.EndTurn": "End turn",
   "AFTI.CORE.Mobile.YourTurn": "Your turn",
-  "AFTI.CORE.Mobile.NotStarted": "Combat"
+  "AFTI.CORE.Mobile.NotStarted": "Combat",
+  "AFTI.CORE.Move.ok": "In reach",
+  "AFTI.CORE.Move.dash": "dashing",
+  "AFTI.CORE.Move.no": "out of reach",
+  "AFTI.CORE.Settings.moveColors.name": "Coloured distance",
+  "AFTI.CORE.Settings.moveColors.hint": "While moving a token, the distance is green if its speed is enough, yellow if it would have to Dash and red if it cannot get there even by dashing. In combat, what it has moved this turn is shown under the token.",
+  "AFTI.CORE.Mobile.Of": "of",
+  "AFTI.CORE.Mobile.Stop": "Point",
+  "AFTI.CORE.Mobile.Undo": "Remove the last point",
+  "AFTI.CORE.Mobile.OtherTurn": "Another turn",
+  "AFTI.CORE.Mobile.Targets": "Targets",
+  "AFTI.CORE.Mobile.NoTargets": "Clear all",
+  "AFTI.CORE.Mobile.TargetMe": "Target me",
+  "AFTI.CORE.Mobile.Me": "Me",
+  "AFTI.CORE.Mobile.Sheet": "Sheet",
+  "AFTI.CORE.Mobile.NearMore": "See everything nearby",
+  "AFTI.CORE.Mobile.NearLess": "See less"
 }

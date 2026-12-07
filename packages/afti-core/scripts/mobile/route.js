@@ -1,17 +1,24 @@
 /**
  * Mover el token con el dedo: se toca una casilla, se ve el camino y se confirma.
  * El camino rodea las paredes, pero solo por donde el jugador ve o ha explorado.
+ * Con «Punto» se fija la casilla marcada y se toca la siguiente: así se prepara un recorrido entero antes de empezarlo.
  */
-import { L, isOn, el, buzz, esc } from "./shell.js";
+import { L, isOn, el, buzz, esc, closeSheet } from "./shell.js";
 import { myToken } from "./who.js";
+import { budget, tint, COLORS } from "../movement.js";
 
-const MAX_NODES = 3000;
-let plan = null;          // { token, path, distance, ok }
+const MAX_NODES = 3000, PLAIN = 0xffd27a;
+/**
+ * { token, stops, to, path, …budget }
+ * stops: puntos ya fijados, [{ to, path }] · to: la casilla marcada ahora · path: cómo se llega a ella desde el último punto (null si no se puede)
+ */
+let plan = null;
 let gfx = null;
 
 const centerOf = (token, p) => token.document.getCenterPoint({ x: p.x, y: p.y });
 
-function known(p) {
+/** ¿Este jugador ve ese punto del mapa o lo ha explorado? */
+export function known(p) {
   if (game.user.isGM || !canvas.visibility?.tokenVision) return true;
   return canvas.visibility.testVisibility(p, { tolerance: 0 }) || canvas.fog.isPointExplored?.(p);
 }
@@ -46,13 +53,33 @@ class Heap {
   }
 }
 
-/** Posiciones (esquina del token) desde donde está hasta `to`, sin la primera. null si no hay camino. */
-export function findPath(token, to) {
-  const doc = token.document, from = { x: doc._source.x, y: doc._source.y };
-  const blocked = (a, b) => token.checkCollision(centerOf(token, b), { origin: centerOf(token, a), type: "move", mode: "any" });
-  if (!blocked(from, to)) return [to];
+/** Casillas que otra criatura no deja cruzar (reglas de D&D 5e). Un jugador solo cuenta con las que ve. */
+function crowd(token) {
+  if (game.system.id !== "dnd5e" || !canvas.tokens.isOccupiedGridSpaceBlocking || game.settings.get("dnd5e", "movementAutomation") !== "full") return null;
+  const known = new Map(), k = Math.floor(token.document._source.elevation / canvas.grid.distance + 1e-8);
+  return p => {
+    const id = `${Math.round(p.x)},${Math.round(p.y)}`;
+    if (!known.has(id)) known.set(id, token.document.getOccupiedGridSpaceOffsets({ x: p.x, y: p.y }).some(s => canvas.tokens.isOccupiedGridSpaceBlocking({ ...s, k }, token, { preview: !game.user.isGM })));
+    return known.get(id);
+  };
+}
+
+/**
+ * Posiciones (esquina del token) desde donde está hasta `to`, sin la primera. Rodea las paredes y, si se puede, a los enemigos. null si no hay camino.
+ * @param {(wall: WallDocument) => boolean} [pass]   puertas cerradas por las que puede pasar
+ */
+export function findPath(token, to, from = token.document._source, { pass = null } = {}) {
+  from = { x: from.x, y: from.y };
+  const hits = (a, b, mode) => token.checkCollision(centerOf(token, b), { origin: centerOf(token, a), type: "move", mode });
+  const blocked = (a, b) => hits(a, b, "any") && !(pass && hits(a, b, "all").every(v => [...v.edges].every(e => { const w = e.object?.document ?? e.object; return w?.door && pass(w); })));
+  const busy = crowd(token), free = !blocked(from, to);
+  if (free && !(busy && token.document.getCompleteMovementPath([from, to]).slice(1).some(busy))) return [to];
+  if (canvas.grid.isGridless) return null;
+  return (busy && search(token, from, to, (a, b) => blocked(a, b) || busy(b))) ?? (free ? [to] : search(token, from, to, blocked));
+}
+
+function search(token, from, to, blocked) {
   const grid = canvas.grid;
-  if (grid.isGridless) return null;
   const c0 = centerOf(token, from), o0 = grid.getOffset(c0), p0 = grid.getCenterPoint(o0);
   const at = o => { const p = grid.getCenterPoint(o); return { x: Math.round(from.x + p.x - p0.x), y: Math.round(from.y + p.y - p0.y) }; };
   const c1 = centerOf(token, to), goal = grid.getOffset({ x: c1.x - c0.x + p0.x, y: c1.y - c0.y + p0.y });
@@ -66,7 +93,7 @@ export function findPath(token, to) {
     if (key(o) === key(goal)) {
       const out = [];
       for (let k = o; k; k = prev.get(key(k))) out.unshift(at(k));
-      return straighten(out, blocked).slice(1);
+      return [...straighten(out).slice(1, -1), { x: to.x, y: to.y }];       // acaba justo en su sitio, aunque saliera de una casilla a medias
     }
     const a = at(o);
     for (const n of grid.getAdjacentOffsets(o)) {
@@ -91,19 +118,19 @@ function straighten(list) {
   });
 }
 
-const points = (token, path) => path.map(p => ({ ...p, snapped: !canvas.grid.isGridless, explicit: false, checkpoint: false }));
+const same = (a, b) => a.x === b.x && a.y === b.y;
+const stopsOf = token => (plan?.token === token ? plan.stops : []);
+const origin = token => stopsOf(token).at(-1)?.to ?? { x: token.document._source.x, y: token.document._source.y };
 
-/** Lo que mide el camino, y lo ya andado en este turno si hay combate. */
-function measure(token, path) {
-  const doc = token.document, start = { x: doc._source.x, y: doc._source.y };
-  const d = canvas.grid.measurePath([start, ...path].map(p => centerOf(token, p))).distance;
-  const speed = Number(token.actor?.system?.attributes?.movement?.walk) || 0;
-  let used = 0;
-  if (token.combatant?.combat?.started) {
-    const h = doc.movementHistory ?? [];
-    if (h.length > 1) used = canvas.grid.measurePath(h.map(p => centerOf(token, p))).distance;
-  }
-  return { d: Math.round(d * 10) / 10, over: !!(speed && token.combatant?.combat?.started && used + d > speed + 0.1), used: Math.round(used * 10) / 10, speed };
+/** El recorrido entero: los puntos fijados y, si se llega, la casilla marcada ahora. */
+const legs = () => [...plan.stops.map(s => s.path), ...(plan.path ? [plan.path] : [])];
+
+/** Mide el recorrido y lo dibuja. */
+function update() {
+  const start = { x: plan.token.document._source.x, y: plan.token.document._source.y };
+  plan.all = [start, ...legs().flat()];
+  Object.assign(plan, budget(plan.token, plan.all));
+  drawPlan();
 }
 
 /** Prepara el camino hasta un punto del mapa. Devuelve false si ya está ahí. */
@@ -112,38 +139,69 @@ export function planTo(point, token = myToken()) {
   const c = centerOf(token, { x: 0, y: 0 });
   const to = token.document.getSnappedPosition({ x: point.x - c.x, y: point.y - c.y });
   to.x = Math.round(to.x); to.y = Math.round(to.y);
-  if (to.x === token.document._source.x && to.y === token.document._source.y) { cancelPlan(); return false; }
-  const path = findPath(token, to);
-  plan = { token, to, path, ...(path ? measure(token, path) : {}) };
-  drawPlan();
+  const stops = stopsOf(token), from = origin(token);
+  if (same(to, from)) {
+    if (!stops.length) { cancelPlan(); return false; }
+    plan = { token, stops, to: null, path: null };       // se ha tocado el último punto fijado
+  } else plan = { token, stops, to, path: findPath(token, to, from) };
+  closeSheet();            // si no, la barra de confirmar queda debajo de la hoja
+  update();
   return true;
 }
+
+/** Fija la casilla marcada: lo siguiente que se toque sale desde ella. */
+export function addStop() {
+  if (!plan?.path) return;
+  plan.stops = [...plan.stops, { to: plan.to, path: plan.path }];
+  plan.to = plan.path = null;
+  update();
+}
+
+/** Quita lo último: la casilla marcada o, si no hay, el último punto fijado. */
+export function undoStop() {
+  if (!plan) return;
+  if (plan.to) plan.to = plan.path = null;
+  else plan.stops = plan.stops.slice(0, -1);
+  if (!plan.stops.length && !plan.to) return cancelPlan();
+  update();
+}
+
+/** Con puntos fijados, todo lo que se toca en el mapa es el siguiente punto. */
+export const routing = () => !!plan?.stops.length;
 
 /** Prepara el camino hasta la casilla libre más cercana junto a algo: una criatura, un cofre, una palanca. */
 export function planBeside({ x, y, width, height }, mine = myToken()) {
   if (!mine) return false;
-  const s = canvas.grid.size, out = [];
+  const s = canvas.grid.size, out = [], start = centerOf(mine, origin(mine));
   for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
     if (!dx && !dy) continue;
     const c = { x: x + width / 2 + dx * (width + mine.w) / 2, y: y + height / 2 + dy * (height + mine.h) / 2 };
     if (canvas.tokens.placeables.some(t => t !== mine && t.visible && Math.abs(t.center.x - c.x) < s * 0.6 && Math.abs(t.center.y - c.y) < s * 0.6)) continue;
-    out.push({ c, d: Math.hypot(c.x - mine.center.x, c.y - mine.center.y) });
+    out.push({ c, d: Math.hypot(c.x - start.x, c.y - start.y) });
   }
-  const at = out.sort((a, b) => a.d - b.d).map(o => o.c).find(c => findPath(mine, mine.document.getSnappedPosition({ x: c.x - mine.w / 2, y: c.y - mine.h / 2 })));
+  const from = origin(mine);
+  const at = out.sort((a, b) => a.d - b.d).map(o => o.c).find(c => findPath(mine, mine.document.getSnappedPosition({ x: c.x - mine.w / 2, y: c.y - mine.h / 2 }), from));
   return at ? planTo(at, mine) : false;
 }
 
 export const hasPlan = () => !!plan;
-export const planHits = point => !!plan?.path && Math.hypot(...["x", "y"].map(k => centerOf(plan.token, plan.to)[k] - point[k])) < canvas.grid.size * 0.6;
+/** ¿Se ha tocado el final del recorrido? */
+export const planHits = point => {
+  const end = plan?.path ? plan.to : plan && !plan.to ? plan.stops.at(-1)?.to : null;
+  return !!end && Math.hypot(...["x", "y"].map(k => centerOf(plan.token, end)[k] - point[k])) < canvas.grid.size * 0.6;
+};
 
 export async function go() {
-  const p = plan;
+  const p = plan, list = p ? legs() : [];
   cancelPlan();
-  if (!p?.path || p.token.destroyed) return;
+  if (!list.length || p.token.destroyed) return;
   if (game.paused && !game.user.isGM) return ui.notifications.warn("GAME.PausedWarning", { localize: true });
   buzz(15);
   if (!p.token.controlled) p.token.control({ releaseOthers: true });
-  await p.token.document.move(points(p.token, p.path), { method: "dragging", showRuler: true, autoRotate: game.settings.get("core", "tokenAutoRotate") });
+  const snapped = !canvas.grid.isGridless;
+  // Cada punto fijado queda marcado en el recorrido; las esquinas que rodean paredes, no.
+  const way = list.flatMap(path => path.map((q, i) => ({ ...q, snapped, explicit: i === path.length - 1, checkpoint: i === path.length - 1 })));
+  await p.token.document.move(way, { method: "dragging", showRuler: true, autoRotate: game.settings.get("core", "tokenAutoRotate") });
   follow(p.token);
 }
 
@@ -157,26 +215,38 @@ export function cancelPlan() {
 
 function drawPlan() {
   gfx?.destroy({ children: true });
-  const { token, to, path, over } = plan, s = canvas.grid.size, color = !path || over ? 0xe5534b : 0xffd27a;
+  const { token, to, path, stops, all, costs, grade } = plan, s = canvas.grid.size;
+  const bad = !!to && !path, color = bad ? COLORS.no : plan.color ?? PLAIN, w = Math.max(4, 5 / canvas.stage.scale.x);
   gfx = canvas.interface.addChild(new PIXI.Graphics());
   gfx.eventMode = "none";
-  const end = centerOf(token, to), w = Math.max(4, 5 / canvas.stage.scale.x);
-  if (path) {
-    const all = [{ x: token.document._source.x, y: token.document._source.y }, ...path].map(p => centerOf(token, p));
-    for (const [width, c, a] of [[w * 2, 0x000000, 0.45], [w, color, 0.95]]) {
-      gfx.lineStyle({ width, color: c, alpha: a, cap: "round", join: "round" }).moveTo(all[0].x, all[0].y);
-      for (const p of all.slice(1)) gfx.lineTo(p.x, p.y);
-    }
+  const centers = all.map(p => centerOf(token, p));
+  if (centers.length > 1) {
+    gfx.lineStyle({ width: w * 2, color: 0x000000, alpha: 0.45, cap: "round", join: "round" }).moveTo(centers[0].x, centers[0].y);
+    for (const p of centers.slice(1)) gfx.lineTo(p.x, p.y);
+    for (const t of tint(centers, costs, plan, PLAIN)) gfx.lineStyle({ width: w, color: t.color, alpha: 0.95, cap: "round", join: "round" }).moveTo(t.a.x, t.a.y).lineTo(t.b.x, t.b.y);
   }
-  gfx.lineStyle(w, color, 1).beginFill(color, 0.25).drawCircle(end.x, end.y, s * 0.4).endFill();
-  const ask = el(".am-ask");
+  stops.forEach((stop, i) => {
+    const c = centerOf(token, stop.to), n = new PIXI.Text(String(i + 1), { fontFamily: "Signika", fontSize: s * 0.3, fontWeight: "bold", fill: 0x15101f });
+    gfx.lineStyle(w * 0.7, 0x15101f, 0.9).beginFill(0xffffff, 0.95).drawCircle(c.x, c.y, s * 0.24).endFill();
+    n.anchor.set(0.5);
+    n.position.set(c.x, c.y);
+    gfx.addChild(n);
+  });
+  if (to) {
+    const end = centerOf(token, to);
+    gfx.lineStyle(w, color, 1).beginFill(color, 0.25).drawCircle(end.x, end.y, s * 0.4).endFill();
+  }
+  const ask = el(".am-ask"), unit = canvas.grid.units ?? "", far = `${esc(plan.cost)} ${esc(unit)}`;
+  const turn = plan.speed && plan.used ? `${esc(plan.total)} / ${esc(plan.speed)}` : plan.speed ? `${L("Of")} ${esc(plan.speed)}` : "";
+  const note = [turn, grade && grade !== "ok" ? esc(plan.label) : ""].filter(Boolean).join(" · ");
+  const key = (act, icon, label, cls = "ghost") => `<button type="button" class="am-btn ${cls}" data-am="${act}" aria-label="${label}" title="${label}"><i class="fa-solid ${icon}"></i></button>`;
   ask.dataset.kind = "go";
   ask.hidden = false;
-  const unit = canvas.grid.units || "";
-  ask.innerHTML = path
-    ? `<button type="button" class="am-btn ghost" data-am="goCancel" aria-label="${L("Cancel")}"><i class="fa-solid fa-xmark"></i></button>
-       <button type="button" class="am-btn primary grow" data-am="go"><i class="fa-solid fa-person-walking"></i> <span>${L("Go")} · ${esc(plan.d)} ${esc(unit)}${plan.speed && token.combatant?.combat?.started ? ` <small>(${esc(Math.round((plan.used + plan.d) * 10) / 10)}/${esc(plan.speed)})</small>` : ""}</span></button>`
-    : `<button type="button" class="am-btn ghost grow" data-am="goCancel"><i class="fa-solid fa-ban"></i> ${L("NoPath")}</button>`;
+  ask.innerHTML = `${key("goCancel", "fa-xmark", L("Cancel"))}
+    <button type="button" class="am-btn am-stop" data-am="stop" ${path ? "" : "disabled"}><i class="fa-solid fa-map-pin"></i><small>${L("Stop")}</small></button>
+    ${stops.length ? key("stopUndo", "fa-rotate-left", L("Undo")) : ""}
+    ${bad ? `<span class="am-say grow"><i class="fa-solid fa-ban"></i> ${L("NoPath")}</span>`
+    : `<button type="button" class="am-btn am-go grow ${grade}" data-am="go"><i class="fa-solid ${grade === "dash" ? "fa-person-running" : "fa-person-walking"}"></i> <span>${L("Go")} · ${far}${note ? `<small>${note}</small>` : ""}</span></button>`}`;
 }
 
 /* ------------------------------------------------------------------ */

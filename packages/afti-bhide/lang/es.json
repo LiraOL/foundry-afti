@@ -101,5 +101,21 @@
   "AFTI.BHIDE.Tries.party": "Todo el grupo",
   "AFTI.BHIDE.Tries.used": "Gastados: {list}",
   "AFTI.BHIDE.Tries.none": "Nadie ha buscado aquí todavía.",
-  "AFTI.BHIDE.Tries.reset": "Devolver los intentos"
+  "AFTI.BHIDE.Tries.reset": "Devolver los intentos",
+  "AFTI.BHIDE.Method.chosen": "Elegir quién lo ve",
+  "AFTI.BHIDE.MethodHint.chosen": "Sin tiradas: no lo ve nadie, salvo quien pongas abajo en «Lo ve siempre».",
+  "AFTI.BHIDE.Who.auto": "Según la tirada",
+  "AFTI.BHIDE.Who.sees": "Lo ve siempre",
+  "AFTI.BHIDE.Who.blind": "No lo ve nunca",
+  "AFTI.BHIDE.Who.title": "Quién lo ve",
+  "AFTI.BHIDE.Who.column": "Decidir a mano",
+  "AFTI.BHIDE.Who.chosen": "elegido a mano",
+  "AFTI.BHIDE.Who.nobody": "No hay personajes de jugadores.",
+  "AFTI.BHIDE.Who.friends": "Quién me ve siempre",
+  "AFTI.BHIDE.Who.share": "Al descubrirlo, lo ve",
+  "AFTI.BHIDE.Who.shareDefault": "Lo que digan los ajustes",
+  "AFTI.BHIDE.Who.rollOnly": "Solo con una tirada (la percepción pasiva no basta)",
+  "AFTI.BHIDE.Who.known": "Ya lo conocen",
+  "AFTI.BHIDE.Who.seesList": "Lo ven siempre: {names}",
+  "AFTI.BHIDE.Who.blindList": "No lo ven nunca: {names}"
 }

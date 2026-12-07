@@ -43,30 +43,39 @@ function closeMenu() {
   menuEl = null;
 }
 
-function showMenu(token, list, event, openSheet) {
+/**
+ * Menú junto al cursor: { title, note, items: [{ icon, label, note, disabled, run }], x, y } (x, y: píxeles de la pantalla).
+ * En el móvil sale abajo, a lo ancho.
+ */
+export function popMenu({ title = "", note = "", items = [], x = window.innerWidth / 2, y = window.innerHeight / 2 } = {}) {
   closeMenu();
-  const esc = foundry.utils.escapeHTML ?? (s => s);
+  const esc = AFTI.core.utils.escape;
   menuEl = document.createElement("div");
   menuEl.className = "afti-token-menu";
-  const items = list.map((a, i) => `<button type="button" data-i="${i}"><i class="${a.icon}"></i> ${esc(L(a.label))}</button>`);
-  if (openSheet) items.push(`<button type="button" data-i="sheet"><i class="fa-solid fa-id-card"></i> ${esc(L("AFTI.CORE.Sheet"))}</button>`);
-  menuEl.innerHTML = `<div class="afti-token-menu-title">${esc(token.document.name)}</div>${items.join("")}`;
-  const x = event?.clientX ?? event?.data?.originalEvent?.clientX ?? window.innerWidth / 2;
-  const y = event?.clientY ?? event?.data?.originalEvent?.clientY ?? window.innerHeight / 2;
-  menuEl.style.left = `${Math.min(x + 8, window.innerWidth - 220)}px`;
-  menuEl.style.top = `${Math.min(y + 8, window.innerHeight - 40 - items.length * 40)}px`;
-  menuEl.addEventListener("click", ev => {
-    const b = ev.target.closest("button[data-i]");
-    if (!b) return;
-    if (b.dataset.i === "sheet") { closeMenu(); openSheet(); return; }
-    run(list[Number(b.dataset.i)], token, event);
+  menuEl.innerHTML = `<div class="afti-token-menu-title">${esc(title)}${note ? `<small>${esc(note)}</small>` : ""}</div>${items.map((a, i) =>
+    `<button type="button" data-i="${i}" ${a.disabled ? "disabled" : ""}><i class="${a.icon ?? "fa-solid fa-hand-pointer"}"></i><span>${esc(a.label)}${a.note ? `<small>${esc(a.note)}</small>` : ""}</span></button>`).join("")}`;
+  menuEl.addEventListener("click", async ev => {
+    const item = items[ev.target.closest("button[data-i]")?.dataset.i];
+    if (!item) return;
+    closeMenu();
+    try { await item.run?.(); } catch (err) { console.error("AFTI | menú", err); ui.notifications.warn(err.message ?? String(err)); }
   });
   document.body.append(menuEl);
+  const { offsetWidth: w, offsetHeight: h } = menuEl;
+  menuEl.style.left = `${Math.max(8, Math.min(x + 8, window.innerWidth - w - 8))}px`;
+  menuEl.style.top = `${Math.max(8, Math.min(y + 8, window.innerHeight - h - 8))}px`;
   // Se cierra al pulsar fuera o con Escape.
   setTimeout(() => {
     const off = ev => { if (!menuEl?.contains(ev.target)) { closeMenu(); document.removeEventListener("pointerdown", off, true); } };
     document.addEventListener("pointerdown", off, true);
   }, 0);
+}
+
+function showMenu(token, list, event, openSheet) {
+  const items = list.map(a => ({ icon: a.icon, label: L(a.label), run: () => run(a, token, event) }));
+  if (openSheet) items.push({ icon: "fa-solid fa-id-card", label: L("AFTI.CORE.Sheet"), run: openSheet });
+  const from = event?.clientX === undefined ? event?.data?.originalEvent : event;
+  return popMenu({ title: token.document.name, items, x: from?.clientX, y: from?.clientY });
 }
 
 document.addEventListener("keydown", ev => { if (ev.key === "Escape") closeMenu(); });

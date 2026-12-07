@@ -25,6 +25,41 @@ export async function move(id, target, after) {
   await game.settings.set(MODULE_ID, "order", ids);
 }
 
+/* ------------------------------------------------------------------ */
+/*  Disposición fija: cada sección en su columna                       */
+/* ------------------------------------------------------------------ */
+
+/** {fixed, cols, col: {id: columna}, height: {id: píxeles}} */
+export function layout() {
+  const l = get("layout") ?? {};
+  return { fixed: !!l.fixed, cols: Math.clamp(Math.round(Number(l.cols)) || 3, 1, 8), col: { ...l.col }, height: { ...l.height } };
+}
+export const setLayout = changes => game.settings.set(MODULE_ID, "layout", { ...layout(), ...changes });
+
+/** Reparte las secciones en sus columnas. Las que no tienen, a la que menos lleve. */
+export function columns(sections, { cols, col } = layout()) {
+  const out = Array.from({ length: cols }, () => []);
+  for (const s of sections) if (col[s.id] !== undefined) out[Math.clamp(col[s.id], 0, cols - 1)].push(s);
+  for (const s of sections) if (col[s.id] === undefined) out.reduce((a, b) => (b.length < a.length ? b : a)).push(s);
+  return out;
+}
+
+/** Lo que se guarda en una disposición con nombre. */
+const PARTS = ["order", "hiddenSections", "collapsed", "layout", "scale"];
+export const layouts = () => (get("layouts") ?? []).filter(l => l?.name && l.data);
+export async function saveLayout(name) {
+  const data = Object.fromEntries(PARTS.map(k => [k, foundry.utils.deepClone(get(k))]));
+  await game.settings.set(MODULE_ID, "layouts", [...layouts().filter(l => l.name !== name), { name, data }]);
+}
+export async function loadLayout(name) {
+  const l = layouts().find(x => x.name === name);
+  for (const k of PARTS) if (l?.data[k] !== undefined) await game.settings.set(MODULE_ID, k, foundry.utils.deepClone(l.data[k]));
+}
+export const dropLayout = name => game.settings.set(MODULE_ID, "layouts", layouts().filter(l => l.name !== name));
+export async function resetLayout() {
+  for (const [k, v] of [["order", []], ["hiddenSections", []], ["collapsed", []], ["layout", {}]]) await game.settings.set(MODULE_ID, k, v);
+}
+
 export const isCollapsed = id => get("collapsed").includes(id);
 export async function setCollapsed(ids, on) {
   const set = new Set(get("collapsed"));
@@ -59,17 +94,18 @@ export function listen(id, fn) {
 /**
  * Ordenar arrastrando, con ratón o con el dedo (con el dedo, desde el asa para poder desplazar la lista).
  * @param {HTMLElement} root
- * @param {{item: string, id: (el) => string, handle: string, grip?: string, horizontal?: boolean, scroll?: HTMLElement, drop: (id, target, after) => void}} o
+ * Con zone también se puede soltar en el hueco de una zona (una columna): drop recibe esa zona.
+ * @param {{item: string, id: (el) => string, handle: string, grip?: string, horizontal?: boolean, scroll?: HTMLElement, zone?: string, drop: (id, target, after, zone) => void}} o
  */
-export function sortable(root, { item, id, handle, grip = null, horizontal = false, scroll = null, drop }) {
+export function sortable(root, { item, id, handle, grip = null, horizontal = false, scroll = null, zone = null, drop }) {
   root.addEventListener("pointerdown", ev => {
     if (ev.button !== 0) return;
     const from = ev.target.closest(item);
     if (!from || !ev.target.closest(handle) || ev.target.closest("[data-nodrag]")) return;
     if (ev.pointerType !== "mouse" && grip && !ev.target.closest(grip)) return;
     const doc = root.ownerDocument;
-    let moving = false, over = null, after = false;
-    const clear = () => { over?.classList.remove("drop-before", "drop-after"); over = null; };
+    let moving = false, over = null, after = false, into = null;
+    const clear = () => { over?.classList.remove("drop-before", "drop-after"); into?.classList.remove("drop-into"); over = into = null; };
     const onMove = e => {
       if (e.pointerId !== ev.pointerId) return;
       if (!moving) {
@@ -84,8 +120,13 @@ export function sortable(root, { item, id, handle, grip = null, horizontal = fal
         if (e.clientY < r.top + 50) scroll.scrollTop -= 14;
         else if (e.clientY > r.bottom - 50) scroll.scrollTop += 14;
       }
-      const el = doc.elementFromPoint(e.clientX, e.clientY)?.closest(item);
+      const hit = doc.elementFromPoint(e.clientX, e.clientY), el = hit?.closest(item);
       clear();
+      if (!el && zone) {
+        const z = hit?.closest(zone);
+        if (z && root.contains(z)) { into = z; z.classList.add("drop-into"); }
+        return;
+      }
       if (!el || el === from || !root.contains(el)) return;
       const b = el.getBoundingClientRect();
       over = el;
@@ -104,9 +145,11 @@ export function sortable(root, { item, id, handle, grip = null, horizontal = fal
       const swallow = c => { c.stopPropagation(); c.preventDefault(); };
       doc.addEventListener("click", swallow, { capture: true, once: true });
       setTimeout(() => doc.removeEventListener("click", swallow, { capture: true }), 50);
-      const target = over;
+      const target = over, hole = into;
       clear();
-      if (target && e.type === "pointerup") drop(id(from), id(target), after);
+      if (e.type !== "pointerup") return;
+      if (target) drop(id(from), id(target), after, zone ? target.closest(zone) : null);
+      else if (hole) drop(id(from), null, true, hole);
     };
     doc.addEventListener("pointermove", onMove, { passive: false });
     doc.addEventListener("pointerup", end);

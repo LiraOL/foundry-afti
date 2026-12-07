@@ -220,8 +220,7 @@ function registerControlSection() {
     render(element) {
       const party = AFTI.core.utils.party();
       const rows = party.map(a => `<li><label class="afti-row afti-grow"><input type="checkbox" name="actor" value="${a.uuid}" checked>
-          <img src="${a.img}"><span class="afti-grow">${a.name}</span></label>
-          <span class="afti-muted">${W.format(W.balance(a))}</span></li>`).join("");
+          <img src="${a.img}"><span class="afti-grow afti-wallet-who"><b>${foundry.utils.escapeHTML(a.name)}</b><small class="afti-muted">${W.format(W.balance(a))}</small></span></label></li>`).join("");
       element.innerHTML = `
         <ul class="afti-list">${rows || `<li class="afti-empty">${L("AFTI.WALLET.NoTargets")}</li>`}</ul>
         <div class="afti-row"><input type="text" name="amount" class="afti-grow afti-input-big" placeholder="1g 5p 3c"></div>

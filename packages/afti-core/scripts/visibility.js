@@ -29,9 +29,23 @@ export const visibility = {
   refresh() {
     if (!canvas?.ready) return;
     for (const t of canvas.tokens.placeables) t.renderFlags.set({ refreshVisibility: true });
+    if (!game.user.isGM && game.combat) refreshTracker();
   },
+  /** ¿Alguna regla se lo esconde a este jugador? Que esté lejos o a oscuras no cuenta. */
+  conceals: token => !!token && !token.isPreview && decide(token, true) === false,
   rules: () => sorted.map(r => r.id)
 };
+
+/* En la lista de combate de un jugador no sale quien está escondido de él. */
+const refreshTracker = foundry.utils.debounce(() => { for (const app of [ui.combat, ui.combat?.popout]) if (app?.rendered) hideRows(app); }, 150);
+function hideRows(app) {
+  if (game.user.isGM) return;
+  for (const li of app.element?.querySelectorAll("[data-combatant-id]") ?? []) {
+    const token = app.viewed?.combatants.get(li.dataset.combatantId)?.token?.object;
+    li.classList.toggle("afti-concealed", !!token && !token.isOwner && visibility.conceals(token));
+  }
+}
+Hooks.on("renderCombatTracker", app => hideRows(app));
 
 function decide(token, base) {
   if (!sorted.length || token.isPreview) return base;

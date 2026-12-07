@@ -81,7 +81,7 @@ async function activate(id) {
   };
   try { visit(id); } catch (err) { return ui.notifications.error(err.message); }
   const ok = await AFTI.core.utils.confirm(game.i18n.localize("AFTI.GALLERY.Activate"),
-    game.i18n.format("AFTI.GALLERY.ActivateConfirm", { id }));
+    game.i18n.format("AFTI.GALLERY.ActivateConfirm", { id: AFTI.core.utils.escape(game.modules.get(id)?.title ?? id) }));
   if (!ok) return;
   await game.settings.set("core", "moduleConfiguration", config);
   foundry.utils.debouncedReload();
@@ -97,14 +97,57 @@ async function copyManifest(entry) {
   }
 }
 
-/** Abre o configura un módulo activo. */
+/** Módulos activos que dejarían de funcionar sin ese (directa o indirectamente). */
+function dependents(id, found = new Set()) {
+  for (const m of game.modules) {
+    if (!m.active || m.id === id || found.has(m.id)) continue;
+    if (![...(m.relationships?.requires ?? [])].some(r => r.id === id)) continue;
+    found.add(m.id);
+    dependents(m.id, found);
+  }
+  return [...found];
+}
+
+/** Desactiva un módulo, y con él los que lo necesitan (solo GM), y recarga. Sus datos no se borran. */
+async function deactivate(id) {
+  if (!game.user.isGM) return ui.notifications.warn(game.i18n.localize("AFTI.CORE.OnlyGM"));
+  const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k)), esc = AFTI.core.utils.escape, title = x => esc(game.modules.get(x)?.title ?? x);
+  const others = dependents(id);
+  const ok = await AFTI.core.utils.confirm(L("AFTI.GALLERY.Deactivate"), `<p>${L("AFTI.GALLERY.DeactivateConfirm", { name: title(id) })}</p>
+    ${others.length ? `<p><i class="fa-solid fa-triangle-exclamation"></i> ${L("AFTI.GALLERY.DeactivateOthers")} <strong>${others.map(title).join(", ")}</strong></p>` : ""}
+    ${[id, ...others].includes(MODULE_ID) ? `<p>${L("AFTI.GALLERY.DeactivateSelf")}</p>` : ""}`);
+  if (!ok) return;
+  const config = foundry.utils.deepClone(game.settings.get("core", "moduleConfiguration"));
+  for (const m of [id, ...others]) config[m] = false;
+  await game.settings.set("core", "moduleConfiguration", config);
+  foundry.utils.debouncedReload();
+}
+
+/** La ventana principal de cada módulo. Los que no salen aquí se manejan desde la ficha o el token, y solo tienen ajustes. */
+const WINDOWS = {
+  "afti-bfog": api => canvas.scene && api.openConfig(), "afti-bhide": api => api.openSecrets(), "afti-binteract": api => api.openEvents(),
+  "afti-wauto": api => canvas.scene && api.openRoutes(), "afti-wlight": api => canvas.scene && api.openSceneConfig(), "afti-wsound": api => api.openGlobalRules(),
+  ...Object.fromEntries(["afti-callgm", "afti-rep", "afti-wclock", "afti-wcontrol", "afti-wtravel", "afti-wweather"].map(id => [id, api => api.open()]))
+};
+const hasWindow = id => id in WINDOWS && !!game.modules.get(id)?.api;
+
+/** ¿Tiene algo en «Configurar ajustes» que este usuario pueda cambiar? */
+const hasSettings = id => [...game.settings.settings.values()].some(s => s.namespace === id && s.config) || [...game.settings.menus.values()].some(m => m.namespace === id && (!m.restricted || game.user.isGM));
+
+/** Abre sus ajustes, ya a la altura de los de ese módulo. */
+async function openSettings(entry) {
+  const app = new foundry.applications.settings.SettingsConfig({ initialCategory: entry.id.startsWith("afti-") ? "afti-tools" : entry.id });
+  await app.render({ force: true });
+  const first = app.element.querySelector(`[name^="${entry.id}."], [data-key^="${entry.id}."], [data-setting-id^="${entry.id}."]`)?.closest(".form-group");
+  first?.scrollIntoView({ block: "start" });
+  first?.animate([{ background: "rgba(217, 164, 65, 0.35)" }, { background: "transparent" }], { duration: 1600 });
+  return app;
+}
+
+/** Abre un módulo activo: su ventana o, si no tiene, sus ajustes. */
 function openModule(entry) {
-  const key = entry.key ?? AFTI.modules[entry.id]?.key;
-  const api = key ? AFTI[key] : null;
-  if (typeof api?.open === "function") return api.open();
-  if (typeof api?.openConfig === "function") return api.openConfig();
-  const app = new foundry.applications.settings.SettingsConfig({ initialCategory: entry.id });
-  return app.render({ force: true });
+  if (hasWindow(entry.id)) return WINDOWS[entry.id](game.modules.get(entry.id).api);
+  return hasSettings(entry.id) ? openSettings(entry) : null;
 }
 
 function createApi() {
@@ -114,7 +157,7 @@ function createApi() {
       app ??= new GalleryApp();
       return app.render({ force: true });
     },
-    loadCatalog, stateOf, missingDeps, activate, copyManifest, openModule,
+    loadCatalog, stateOf, missingDeps, activate, deactivate, copyManifest, openModule, openSettings, hasWindow, hasSettings,
     refresh: () => loadCatalog({ force: true }).then(() => app?.render())
   };
 }

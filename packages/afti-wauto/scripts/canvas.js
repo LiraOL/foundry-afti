@@ -116,7 +116,7 @@ export async function drawGhosts(T) {
   canvas.interface.addChild(layer);
   const gs = canvas.grid.size;
   for (const doc of canvas.scene.tokens) {
-    const st = A.hasRoutine(doc) ? A.stateAt(doc, T) : null;
+    const st = A.hasRoutine(doc) && !A.isTimer(A.routineOf(doc).current) ? A.stateAt(doc, T) : null;
     if (!st) continue;
     const center = st.center ?? A.centerOf(doc);
     const tex = await foundry.canvas.loadTexture(doc.texture.src).catch(() => null);

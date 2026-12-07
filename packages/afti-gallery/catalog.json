@@ -6,7 +6,7 @@
       "category": "control",
       "description": "Núcleo de Afti Tools: permisos, comunicación entre clientes, acciones, audio, estilos comunes e interfaz para móvil.",
       "image": "modules/afti-gallery/assets/core.webp",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "status": "released",
       "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-core.json",
       "requires": []
@@ -17,7 +17,7 @@
       "category": "control",
       "description": "Todo Afti Tools con un solo enlace: instala los demás módulos y muestra su estado en una galería.",
       "image": "modules/afti-gallery/assets/gallery.webp",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "status": "released",
       "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-gallery.json",
       "requires": [
@@ -30,7 +30,7 @@
       "category": "economia",
       "description": "Dinero rápido para D&D 5e con /earn, /pay y /wallet, con cambio automático y registro.",
       "image": "modules/afti-gallery/assets/wallet.webp",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "status": "released",
       "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-wallet.json",
       "requires": [
@@ -44,7 +44,7 @@
       "category": "rol",
       "description": "Conversaciones con retratos grandes, poses, globos en el mapa e idiomas.",
       "image": "modules/afti-gallery/assets/talkto.webp",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "status": "released",
       "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-talkto.json",
       "requires": [
@@ -57,7 +57,7 @@
       "category": "economia",
       "description": "Tiendas visuales en NPC: inventario, carrito, compra segura y venta.",
       "image": "modules/afti-gallery/assets/shopy.webp",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "status": "released",
       "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-shopy.json",
       "requires": [
@@ -73,7 +73,7 @@
       "category": "mundo",
       "description": "Reloj y calendario del mundo con modos manual, por turnos y tiempo real.",
       "image": "modules/afti-gallery/assets/wclock.webp",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "status": "released",
       "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-wclock.json",
       "requires": [
@@ -86,7 +86,7 @@
       "category": "control",
       "description": "Panel táctil a pantalla completa para dirigir la partida desde una tablet.",
       "image": "modules/afti-gallery/assets/wcontrol.webp",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "status": "released",
       "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-wcontrol.json",
       "requires": [
@@ -99,7 +99,7 @@
       "category": "mundo",
       "description": "La luz de cada escena sigue la hora: oscuridad, luces con horario y proyecciones de ventana.",
       "image": "modules/afti-gallery/assets/wlight.webp",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "status": "released",
       "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-wlight.json",
       "requires": [
@@ -113,7 +113,7 @@
       "category": "mundo",
       "description": "Clima con efectos visuales y sonoros, interiores amortiguados, niebla local y relámpagos.",
       "image": "modules/afti-gallery/assets/wweather.webp",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "status": "released",
       "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-wweather.json",
       "requires": [
@@ -126,7 +126,7 @@
       "category": "mundo",
       "description": "Música y ambiente automáticos según escena, zona, hora, clima y combate.",
       "image": "modules/afti-gallery/assets/wsound.webp",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "status": "released",
       "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-wsound.json",
       "requires": [
@@ -139,7 +139,7 @@
       "category": "exploracion",
       "description": "Niebla de guerra con memoria: zonas recordadas con estilo, últimas posiciones y excepciones.",
       "image": "modules/afti-gallery/assets/bfog.webp",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "status": "released",
       "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-bfog.json",
       "requires": [
@@ -152,7 +152,7 @@
       "category": "exploracion",
       "description": "Criaturas, puertas y mecanismos escondidos, y tiradas de Percepción para descubrirlos.",
       "image": "modules/afti-gallery/assets/bhide.webp",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "status": "released",
       "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-bhide.json",
       "requires": [
@@ -166,7 +166,7 @@
       "category": "exploracion",
       "description": "Eventos en el mapa (placas, trampas, zonas y puertas) y objetos interactivos: palancas, contenedores, cosas que examinar.",
       "image": "modules/afti-gallery/assets/binteract.webp",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "status": "released",
       "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-binteract.json",
       "requires": [
@@ -180,7 +180,7 @@
       "category": "economia",
       "description": "Botín de cofres y enemigos con reparto justo de objetos y monedas.",
       "image": "modules/afti-gallery/assets/loot.webp",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "status": "released",
       "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-loot.json",
       "requires": [
@@ -195,7 +195,7 @@
       "category": "rol",
       "description": "Reputación con facciones y NPC que cambia precios y reacciones.",
       "image": "modules/afti-gallery/assets/rep.webp",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "status": "released",
       "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-rep.json",
       "requires": [
@@ -208,7 +208,7 @@
       "category": "mundo",
       "description": "Rutinas de NPC y eventos de escena que siguen el reloj del mundo.",
       "image": "modules/afti-gallery/assets/wauto.webp",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "status": "released",
       "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-wauto.json",
       "requires": [
@@ -222,7 +222,7 @@
       "category": "exploracion",
       "description": "Viajes que hacen pasar el tiempo, gastan provisiones y traen encuentros.",
       "image": "modules/afti-gallery/assets/wtravel.webp",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "status": "released",
       "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-wtravel.json",
       "requires": [
@@ -237,7 +237,7 @@
       "category": "control",
       "description": "Los jugadores avisan al GM en privado con un botón; el aviso llega a la tablet.",
       "image": "modules/afti-gallery/assets/callgm.webp",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "status": "released",
       "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-callgm.json",
       "requires": [

@@ -128,7 +128,7 @@ export class TravelApp extends ApplicationV2 {
       <p class="afti-hint">${this.#paceEffects(j.pace)}</p>` : "";
     const after = gm && j.status === "done" ? `<div class="afti-row"><span class="afti-grow"></span><button type="button" class="afti-btn primary" data-action="replan"><i class="fa-solid fa-map"></i> ${L("AFTI.WTRAVEL.NewJourney")}</button></div>` : "";
     const log = (j.log ?? []).length ? `<details class="afti-wtravel-log" ${j.status === "done" ? "open" : ""}><summary>${L("AFTI.WTRAVEL.Log")}</summary><ul>${(j.log ?? []).slice().reverse().map(l => `
-      <li><span class="afti-muted">${L("AFTI.WTRAVEL.DayShort")} ${l.day} · ${AFTI.wclock?.timeText?.(AFTI.wclock.now(l.time)) ?? ""}</span> ${esc(l.text)}</li>`).join("")}</ul></details>` : "";
+      <li><span class="afti-muted">${L("AFTI.WTRAVEL.DayShort")} ${l.day} · ${AFTI.wclock?.shownTime?.(AFTI.wclock.now(l.time)) ?? ""}</span> ${esc(l.text)}</li>`).join("")}</ul></details>` : "";
     return `<header class="afti-row"><h3 class="afti-grow">${esc(j.from)} <i class="fa-solid fa-arrow-right"></i> ${esc(j.to)}</h3>${statusBadge}</header>
       ${progressHTML(j)}${info}${etaLine}${controls}${after}${log}`;
   }

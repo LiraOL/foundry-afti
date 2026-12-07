@@ -25,7 +25,7 @@
   "AFTI.WCLOCK.Settings.tickSeconds.name": "Advance interval (real s)",
   "AFTI.WCLOCK.Settings.tickSeconds.hint": "How often the real-time clock advances.",
   "AFTI.WCLOCK.Settings.playerView.name": "What players see",
-  "AFTI.WCLOCK.Settings.playerView.hint": "Full time, only the day phase or nothing.",
+  "AFTI.WCLOCK.Settings.playerView.hint": "Full time, question marks, only the day phase or nothing. To change it for one person, use the eye button on the clock.",
   "AFTI.WCLOCK.Settings.showWidget.name": "Show the clock",
   "AFTI.WCLOCK.Settings.showWidget.hint": "Show the time widget on this device.",
   "AFTI.WCLOCK.Drag": "Drag",
@@ -65,5 +65,13 @@
   "AFTI.WCLOCK.Rest.Advance": "Move the clock forward {span}",
   "AFTI.WCLOCK.Rest.Go": "Rest",
   "AFTI.WCLOCK.Rest.Done": "{type}: {names}.",
-  "AFTI.WCLOCK.Rest.Failed": "Could not rest: {names}."
+  "AFTI.WCLOCK.Rest.Failed": "Could not rest: {names}.",
+  "AFTI.WCLOCK.View.unknown": "Question marks for time and date",
+  "AFTI.WCLOCK.View.lost": "Question marks for everything, day phase included",
+  "AFTI.WCLOCK.View.default": "Same as everyone",
+  "AFTI.WCLOCK.Views": "Who sees the time",
+  "AFTI.WCLOCK.ViewAll": "All players",
+  "AFTI.WCLOCK.NoPlayers": "There are no players in this world.",
+  "AFTI.WCLOCK.DateUnknown": "??? ?? of ???",
+  "AFTI.WCLOCK.PhaseUnknown": "???"
 }

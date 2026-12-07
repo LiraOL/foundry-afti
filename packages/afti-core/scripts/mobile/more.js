@@ -17,23 +17,24 @@ const macros = () => Array.from({ length: 5 }, (_, p) => game.user.getHotbarMacr
 const scenes = () => game.scenes.filter(s => s.active || s.isView || (s.navigation && s.visible));       // las mismas que enseña Foundry
 const backFoot = to => `<div class="am-row"><button type="button" class="am-btn grow" data-am="${to}"><i class="fa-solid fa-arrow-left"></i> ${L("Back")}</button></div>`;
 
+/** Panel de un token: pequeño, para que se siga viendo el mapa. Una fila con quién es y otra con lo que se le puede hacer. */
 const tokenSheet = {
   render({ id }) {
     const t = canvas.tokens.get(id);
     if (!t) return { body: `<p class="am-empty">${L("Gone")}</p>` };
     const mine = myToken(), own = t === mine, d = mine && !own ? AFTI.core.utils.distance(mine, t) : null;
-    const actions = AFTI.core.tokenActions.available(t), sheet = t.actor?.testUserPermission(game.user, "LIMITED");
     const enemy = !own && t.document.disposition !== CONST.TOKEN_DISPOSITIONS.FRIENDLY && !!hero()?.system?.abilities;
     const feet = d === null ? "" : `${Math.round(d * canvas.grid.distance * 10) / 10} ${canvas.grid.units ?? ""}`;
     const states = [...(t.actor?.statuses ?? [])].map(s => CONFIG.statusEffects[s] ?? Object.values(CONFIG.statusEffects).find(e => e.id === s)).filter(Boolean);
+    const key = (act, icon, label, cls = "", data = "") => `<button type="button" class="${cls}" data-am="${act}" ${data}><i class="${icon}"></i><span>${esc(label)}</span></button>`;
     return {
-      body: `<header class="am-head"><img src="${esc(t.document.texture.src ?? "icons/svg/mystery-man.svg")}" alt=""><div><h2>${esc(nameOf(t))}</h2><small>${[feet, ...states.map(s => loc(s.name))].filter(Boolean).map(esc).join(" · ")}</small></div></header>`,
-      foot: `<div class="am-stack">${actions.map(a => `<button type="button" class="am-btn primary" data-am="act" data-id="${a.id}"><i class="${a.icon}"></i> ${esc(loc(a.label))}</button>`).join("")}
-        ${enemy ? `<button type="button" class="am-btn bad" data-am="attack"><i class="fa-solid fa-hand-fist"></i> ${L("Attack")}</button>` : ""}
-        <div class="am-row">${own ? `<button type="button" class="am-btn grow" data-am="hero"><i class="fa-solid fa-user-shield"></i> ${L("Tab.hero")}</button>` : `
-          <button type="button" class="am-btn grow ${t.isTargeted ? "on" : ""}" data-am="target"><i class="fa-solid fa-bullseye"></i> ${L(t.isTargeted ? "Untarget" : "Target")}</button>
-          ${mine && d > 1 ? `<button type="button" class="am-btn grow" data-am="near"><i class="fa-solid fa-person-walking"></i> ${L("Approach")}</button>` : ""}`}
-          ${sheet && !own ? `<button type="button" class="am-btn" data-am="sheet" aria-label="${L("FullSheet")}"><i class="fa-solid fa-id-card"></i></button>` : ""}</div></div>`
+      body: `<header class="am-head small"><img src="${esc(t.document.texture.src ?? "icons/svg/mystery-man.svg")}" alt=""><div><h2>${esc(nameOf(t))}</h2><small>${[feet, ...states.map(s => loc(s.name))].filter(Boolean).map(esc).join(" · ")}</small></div></header>
+        <section class="am-keys">
+        ${AFTI.core.tokenActions.available(t).map(a => key("act", a.icon, loc(a.label), "primary", `data-id="${a.id}"`)).join("")}
+        ${enemy ? key("attack", "fa-solid fa-hand-fist", L("Attack"), "bad") : ""}
+        ${key("target", "fa-solid fa-bullseye", L(t.isTargeted ? "Untarget" : own ? "TargetMe" : "Target"), t.isTargeted ? "on" : "")}
+        ${mine && !own && d > 1 ? key("near", "fa-solid fa-person-walking", L("Approach")) : ""}
+        ${own ? key("hero", "fa-solid fa-user-shield", L("Tab.hero")) : t.actor?.testUserPermission(game.user, "LIMITED") ? key("sheet", "fa-solid fa-id-card", L("Sheet")) : ""}</section>`
     };
   },
   actions: {
@@ -78,7 +79,6 @@ export function registerMore() {
   });
 
   Hooks.on("afti.core.mobileToken", token => { buzz(8); openSheet("token", { id: token.id, top: true }); });
-  Hooks.on("targetToken", user => { if (user.isSelf) Hooks.callAll("afti.core.mobileTargets"); });
 
   const side = (id, tab, icon, label, order, test) => addTile(id, { icon, label, order, test, run: () => openSide(tab) });
   side("journal", "journal", "fa-solid fa-book-open", "AFTI.CORE.Mobile.Journal", 40, () => game.journal.some(j => j.visible));

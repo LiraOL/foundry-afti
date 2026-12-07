@@ -12,7 +12,9 @@ export class GalleryApp extends HandlebarsApplicationMixin(ApplicationV2) {
       category: GalleryApp.#onCategory,
       copy: GalleryApp.#onCopy,
       activate: GalleryApp.#onActivate,
+      deactivate: GalleryApp.#onDeactivate,
       openModule: GalleryApp.#onOpen,
+      openSettings: GalleryApp.#onSettings,
       reload: GalleryApp.#onReload
     }
   };
@@ -39,6 +41,8 @@ export class GalleryApp extends HandlebarsApplicationMixin(ApplicationV2) {
         installedVersion: installed?.version,
         missing: missing.map(d => ({ ...d, label: game.modules.get(d.id)?.title ?? d.id })),
         canActivate: state === "installed" && game.user.isGM,
+        canOpen: api.hasWindow(entry.id) || api.hasSettings(entry.id),
+        hasSettings: api.hasSettings(entry.id),
         image: entry.image || "icons/svg/item-bag.svg",
         searchText: `${entry.name} ${entry.description} ${entry.id}`.toLowerCase(),
         hidden: (state === "planned" && !showPlanned)
@@ -81,6 +85,8 @@ export class GalleryApp extends HandlebarsApplicationMixin(ApplicationV2) {
   }
   static async #onCopy(event, target) { AFTI.gallery.copyManifest(await GalleryApp.#entry(target)); }
   static async #onActivate(event, target) { AFTI.gallery.activate((await GalleryApp.#entry(target)).id); }
+  static async #onDeactivate(event, target) { AFTI.gallery.deactivate((await GalleryApp.#entry(target)).id); }
+  static async #onSettings(event, target) { AFTI.gallery.openSettings(await GalleryApp.#entry(target)); }
   static async #onOpen(event, target) { AFTI.gallery.openModule(await GalleryApp.#entry(target)); }
   static async #onReload() { await AFTI.gallery.loadCatalog({ force: true }); this.render(); }
 }

@@ -154,6 +154,13 @@ fieldset.afti-fieldset legend { color: var(--afti-accent); font-weight: 700; pad
 @keyframes afti-bump { 35% { transform: scale(1.35); box-shadow: 0 0 14px rgba(255, 220, 140, 0.9); } }
 @media (prefers-reduced-motion: reduce) { .afti-counter { transition: none; } .afti-counter-badge.bump { animation: none; } }
 
+/* Distancia al arrastrar: verde, amarillo (corriendo) y rojo */
+#measurement .waypoint-label.afti-move :is(.total-measurement, .icon) { color: var(--afti-move); text-shadow: 0 0 4px #000, 0 1px 2px #000; }
+#measurement .waypoint-label.afti-move.ok { --afti-move: #7fe092; }
+#measurement .waypoint-label.afti-move.dash { --afti-move: #ffdc5e; }
+#measurement .waypoint-label.afti-move.no { --afti-move: #ff8078; }
+#measurement .waypoint-label.afti-move.last { border-color: var(--afti-move); }
+
 /* Menú de acciones del doble clic sobre un token */
 .afti-token-menu { position: fixed; z-index: 1000; min-width: 190px; display: flex; flex-direction: column; gap: 4px; padding: 6px;
   background: rgba(21, 16, 31, 0.96); border: 1px solid #d9a441; border-radius: 10px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.6); }
@@ -161,6 +168,11 @@ fieldset.afti-fieldset legend { color: var(--afti-accent); font-weight: 700; pad
 .afti-token-menu button { display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 4px 10px; text-align: left;
   background: rgba(255, 255, 255, 0.06); color: #f3efe6; border: 1px solid transparent; border-radius: 6px; cursor: pointer; }
 .afti-token-menu button:hover { border-color: #d9a441; background: rgba(217, 164, 65, 0.18); }
+.afti-token-menu small { display: block; font-size: 0.8rem; font-weight: 400; line-height: 1.25; color: #bfb6a6; }
+.afti-token-menu button i { width: 1.3em; text-align: center; flex: none; }
+.afti-token-menu button { height: auto; justify-content: flex-start; line-height: 1.25; }
+.afti-token-menu button:disabled { opacity: 0.5; cursor: default; pointer-events: none; }
+.afti-token-menu { max-width: 320px; max-height: calc(100vh - 16px); overflow-y: auto; }
 
 /* Paneles de PNJ (Tienda, Botín): en su ficha y en su ventana */
 .afti-panel-body .afti-row > label { display: inline-flex; align-items: center; gap: 0.35rem; }
@@ -188,3 +200,6 @@ fieldset.afti-fieldset legend { color: var(--afti-accent); font-weight: 700; pad
 .afti-party-pick { min-height: 44px; flex-wrap: nowrap; }
 .afti-party-pick img { width: 34px; height: 34px; border-radius: 6px; object-fit: cover; border: none; }
 .afti-party-picks { max-height: 55vh; overflow-y: auto; }
+
+/* Combatientes escondidos de este jugador */
+.combatant.afti-concealed { display: none !important; }

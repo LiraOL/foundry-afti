@@ -110,6 +110,13 @@ export function passiveOf(actor) {
   return Number(actor?.system?.skills?.prc?.passive ?? 10);
 }
 
+/** Lo que el GM (o quien se esconde) ha decidido para ese actor: "sees" (lo ve siempre), "blind" (nunca) o "auto". */
+export function chosenFor(tokenDoc, actor) {
+  const st = state(tokenDoc);
+  if (!st || !actor) return "auto";
+  return (st.sees ?? []).includes(actor.id) ? "sees" : (st.blind ?? []).includes(actor.id) ? "blind" : "auto";
+}
+
 /**
  * ¿El observador detecta al escondido?
  * @returns {{visible:boolean, dc:number, passive:number, breakdown:{label,value}[]}}
@@ -121,6 +128,9 @@ export function canSee(observer, target) {
   const base = { visible: true, dc: 0, passive: passiveOf(obs.actor), breakdown: [] };
   if (!st?.hidden) return base;
   if (st.force === "visible") return { ...base, forced: "visible" };
+  const chosen = chosenFor(tgt, obs.actor);       // lo decidido a mano manda sobre las tiradas
+  if (chosen === "sees") return { ...base, chosen };
+  if (chosen === "blind") return { ...base, visible: false, chosen, dc: Infinity };
   if (st.force === "hidden") return { ...base, visible: false, forced: "hidden", dc: Infinity };
   // Un valor puesto a mano por el GM es la CD tal cual: el entorno no lo cambia.
   const env = st.method === "fixed" ? { total: 0, breakdown: [] } : environmentModifier(center(tgt), tgt.parent);

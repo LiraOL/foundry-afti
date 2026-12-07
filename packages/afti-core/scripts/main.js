@@ -2,6 +2,7 @@ import { createCoreApi, dispatch, MODULE_ID, SOCKET } from "./api.js";
 import { patchSettingsConfig, prepareSettings } from "./settings-tab.js";
 import { patchTokenClicks } from "./token-actions.js";
 import { initSearch } from "./search.js";
+import { initMovement } from "./movement.js";
 import { initEffects } from "./effects.js";
 import { patchSheets } from "./panels.js";
 import { initParties } from "./parties.js";
@@ -27,6 +28,7 @@ Hooks.once("init", () => {
 
   initEffects();
   initSearch();
+  initMovement();
   initParties();
   initMobile();
 

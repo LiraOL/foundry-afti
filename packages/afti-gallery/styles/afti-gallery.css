@@ -10,6 +10,9 @@
 .afti-gallery-card.state-installed .afti-gallery-state { background: #6b5a2e; color: #fff; }
 .afti-gallery-card.state-notInstalled { opacity: 0.85; }
 .afti-gallery-card.state-planned { opacity: 0.6; filter: grayscale(0.6); }
+.afti-gallery-actions { flex-wrap: nowrap; }
+.afti-gallery-card .afti-btn.ok[disabled] { background: #5a5660; color: #cfcad4; opacity: 0.6; }
+.afti-gallery-off:hover { border-color: var(--afti-danger); color: var(--afti-danger); box-shadow: 0 0 6px var(--afti-danger); }
 .afti-gallery-desc { margin: 0; flex: 1; font-size: 0.92rem; }
 .afti-gallery-missing { font-size: 0.85rem; color: #f0ad4e; }
 .afti-tools-section { gap: 0.25rem; }

@@ -3,6 +3,7 @@ import * as Z from "./zones.js";
 import * as D from "./doors.js";
 import * as S from "./secrets.js";
 import * as Lib from "./library.js";
+import * as O from "./options.js";
 import { InteractConfig } from "./apps/config.js";
 import { EventEditor } from "./apps/event-editor.js";
 import { EventsApp, renderEvents, isEnabled, setEnabled } from "./apps/events-app.js";
@@ -15,14 +16,23 @@ let markers = null;
 /*  Interactuar (jugador)                                              */
 /* ------------------------------------------------------------------ */
 
-async function use(target, tokenLike) {
-  const tile = typeof target === "string" ? await fromUuid(target) : (target.document ?? target);
+/** Usa un objeto, o una zona con opciones. Si el GM le ha puesto opciones, sale el menú (en x, y de la pantalla). */
+async function use(target, tokenLike, { x, y } = {}) {
+  const doc = typeof target === "string" ? await fromUuid(target) : (target.document ?? target);
+  if (!O.optionsOf(doc).length) return doc.documentName === "Tile" ? useNow(doc, tokenLike) : null;
+  const d = doc.documentName === "Tile" ? I.dataOf(doc) : null;
+  // Una trampa sin tirada propia solo tiene las opciones; lo demás se puede usar también como siempre.
+  const base = d && (d.type !== "trap" || I.needsCheck(d)) ? { icon: I.ICONS[d.type], label: L(`AFTI.BINTERACT.Do.${d.type}`), run: () => useNow(doc, tokenLike) } : null;
+  return O.openMenu(doc, tokenLike, { x, y, base });
+}
+
+async function useNow(tile, tokenLike) {
   const token = tokenLike?.document ?? tokenLike;
   const d = I.dataOf(tile);
   if (!d || !token) return null;
   if (d.type === "hideSpot" && AFTI.core.has("afti-bhide")) return AFTI.bhide.openHide(token);
   let roll = null;
-  if (d.check?.skill && !(d.once && d.used)) {
+  if (I.needsCheck(d) && !(d.once && d.used)) {
     const rolls = await token.actor.rollSkill({ skill: d.check.skill });
     roll = rolls?.[0]?.total;
     if (!Number.isFinite(roll)) return null;
@@ -32,16 +42,18 @@ async function use(target, tokenLike) {
   return res;
 }
 
+const iconOf = doc => I.ICONS[doc.documentName === "Tile" ? I.dataOf(doc).type : doc.system.kind];
+
 async function interact(tokenLike = canvas.tokens?.controlled[0]) {
   const token = tokenLike?.document ?? tokenLike;
   if (!token?.actor) return ui.notifications.warn(L("AFTI.BINTERACT.SelectToken"));
-  const tiles = I.inRange(token);
+  const tiles = [...O.zonesFor(token), ...I.inRange(token)];
   if (!tiles.length) return ui.notifications.info(L("AFTI.BINTERACT.NothingNear"));
   if (tiles.length === 1) return use(tiles[0], token);
   const choice = await foundry.applications.api.DialogV2.wait({
     window: { title: L("AFTI.BINTERACT.Interact"), icon: "fa-solid fa-hand-pointer" }, classes: ["afti-app"], rejectClose: false,
     content: `<p>${L("AFTI.BINTERACT.Choose")}</p>`,
-    buttons: tiles.slice(0, 6).map(t => ({ action: t.id, label: I.labelOf(t), icon: I.ICONS[I.dataOf(t).type] }))
+    buttons: tiles.slice(0, 6).map(t => ({ action: t.id, label: I.labelOf(t), icon: iconOf(t) }))
   });
   const tile = tiles.find(t => t.id === choice);
   if (tile) return use(tile, token);
@@ -93,25 +105,92 @@ function drawMarker(c, kind, p, { faded = false, off = false } = {}) {
   }
 }
 
+/**
+ * Sitio del mapa que responde al ratón. Con doble clic o clic derecho, edit (GM); con un clic, click (jugador).
+ * No tapa a los tokens, ni hace nada con otra herramienta o si el jugador no ve ese punto.
+ */
+let down = null, tap = { spot: "", at: 0 };       // el último clic: fuera de la función, porque las marcas se vuelven a dibujar entre uno y otro
+function hotspot(c, rect, { edit, click, seen }) {
+  const h = new PIXI.Container();
+  h.eventMode = "static";
+  h.cursor = "pointer";
+  h.hitArea = {
+    contains: (x, y) => x >= rect.x && y >= rect.y && x <= rect.x + rect.width && y <= rect.y + rect.height
+      && !!canvas.tokens?.active && game.activeTool === "select" && !canvas.tokens._placementContext && !canvas.regions?._placementContext
+      && !canvas.tokens.placeables.some(t => t.visible && t.bounds.contains(x, y)) && (!seen || seen())
+  };
+  const spot = `${rect.x}|${rect.y}`, when = ev => ev.nativeEvent?.timeStamp ?? performance.now();
+  h.on("pointerdown", ev => {
+    if (![0, 2].includes(ev.button)) return;
+    const now = when(ev), twice = ev.button === 0 && tap.spot === spot && now - tap.at < 400;
+    tap = { spot, at: ev.button === 0 ? now : 0 };
+    down = { spot, button: ev.button, at: now, x: ev.clientX, y: ev.clientY, token: AFTI.core.utils.userToken() };
+    if (!edit || !twice) return;
+    tap.at = 0;
+    down = null;
+    ev.stopPropagation();
+    edit();
+  });
+  h.on("pointerup", ev => {
+    const d = down;
+    down = null;
+    if (!d || d.spot !== spot || d.button !== ev.button || Math.hypot(ev.clientX - d.x, ev.clientY - d.y) > 6 || when(ev) - d.at > 450) return;       // era arrastrar el mapa, o señalar
+    if (d.button === 2) edit?.();
+    else click?.(d.token, { x: ev.clientX, y: ev.clientY });
+  });
+  c.addChild(h);
+}
+
+const around = (p, s) => ({ x: p.x - s / 2, y: p.y - s / 2, width: s, height: s });
+
+/** Un jugador ha pulsado algo: con opciones sale el menú; si no, se usa si está a mano. */
+function onClick(doc, token, at) {
+  if (!token) return ui.notifications.warn(L("AFTI.BINTERACT.SelectToken"));
+  if (O.optionsOf(doc).length || O.near(token.document, doc)) return use(doc, token, at);
+  return ui.notifications.info(L("AFTI.BINTERACT.Err.TooFar"));
+}
+
+/** Las losetas con algo que hacer: el GM las edita y los jugadores las usan. */
+function tileSpots(c) {
+  for (const t of canvas.scene.tiles) {
+    const d = I.dataOf(t);
+    if (!d) continue;
+    const rect = I.rectOf(t);
+    if (game.user.isGM) { hotspot(c, rect, { edit: () => EventEditor.edit(t) }); continue; }
+    if (t.hidden || !iSee(t) || (d.type === "trap" && !d.options?.length) || (d.once && d.used)) continue;
+    hotspot(c, rect, { click: (token, at) => onClick(t, token, at), seen: () => I.tilePoints(t).some(p => canvas.visibility.testVisibility(p, { tolerance: 2 })) });
+  }
+}
+
 function drawMarkers() {
   markers?.destroy({ children: true });
   markers = null;
   if (!canvas.ready) return;
   const c = new PIXI.Container();
   c.name = "afti-binteract-markers";
-  c.eventMode = "none";
+  c.eventMode = "passive";
+  const gs = canvas.grid.size;
+  tileSpots(c);
   for (const b of Z.list()) {
-    const { kind } = b.system;
-    if (game.user.isGM) drawMarker(c, kind, Z.centerOf(b.parent), { off: b.disabled, faded: !!I.detectDC(b) && !I.detectedList(b).length });
-    else if (kind !== "zone" && !(kind === "pass" && !b.system.marker) && !b.disabled && iSee(b)) drawMarker(c, kind, Z.centerOf(b.parent));
+    const { kind } = b.system, p = Z.centerOf(b.parent);
+    if (game.user.isGM) {
+      drawMarker(c, kind, p, { off: b.disabled, faded: !!I.detectDC(b) && !I.detectedList(b).length });
+      hotspot(c, around(p, gs * 0.9), { edit: () => EventEditor.edit(b) });
+    } else if (kind !== "zone" && !(kind === "pass" && !b.system.marker) && !b.disabled && iSee(b)) {
+      drawMarker(c, kind, p);
+      if (O.optionsOf(b).length) hotspot(c, I.rectOf(b), { click: (token, at) => onClick(b, token, at) });
+    }
   }
   if (game.user.isGM) {
     for (const w of D.list()) {
       const m = D.centerOf(w), [x0, y0, x1, y1] = w.c, len = Math.hypot(x1 - x0, y1 - y0) || 1, d = canvas.grid.size * 0.42;
-      drawMarker(c, "door", { x: m.x - (y1 - y0) / len * d, y: m.y + (x1 - x0) / len * d }, { off: !D.dataOf(w).enabled });
+      const p = { x: m.x - (y1 - y0) / len * d, y: m.y + (x1 - x0) / len * d };
+      drawMarker(c, "door", p, { off: !D.dataOf(w).enabled });
+      hotspot(c, around(p, gs * 0.36), { edit: () => EventEditor.edit(w) });
     }
   }
   markers = canvas.interface.addChild(c);
+  markers.updateTransform();       // si no, no responden al ratón hasta el siguiente fotograma
 }
 
 const drawMarkersSoon = foundry.utils.debounce(drawMarkers, 60);
@@ -169,23 +248,27 @@ Hooks.once("init", () => {
     name: "AFTI.BINTERACT.Settings.detectRange.name", hint: "AFTI.BINTERACT.Settings.detectRange.hint",
     scope: "world", config: true, type: Number, default: 6, range: { min: 1, max: 30, step: 1 }
   });
+  game.settings.register(MODULE_ID, "passive", {
+    name: "AFTI.BINTERACT.Settings.passive.name", hint: "AFTI.BINTERACT.Settings.passive.hint", scope: "world", config: true, type: Boolean, default: true
+  });
   Z.defineBehavior();
   D.init();
   S.register();
   Lib.register();
   const api = {
     use, interact, isDetected: I.isDetected, reset: I.reset, dataOf: I.dataOf, inRange: I.inRange,
-    trigger: Z.trigger, zones: Z, doors: D, secrets: S,
+    trigger: Z.trigger, zones: Z, doors: D, secrets: S, options: O,
     /** Compendio de trampas: las que vienen hechas y las guardadas. */
     library: { ready: Lib.ready, saved: Lib.saved, place: Lib.place, save: Lib.saveZone, open: () => Lib.LibraryApp.open() },
     /** Eventos: la ventana con todos, crear uno ("plate", "trap", "pass", "zone", "door", "tile") y editarlo. */
     openEvents: () => EventsApp.open(), createEvent: kind => EventEditor.create(kind), editEvent: doc => EventEditor.edit(doc),
     openConfig: tile => new InteractConfig({ tile: tile.document ?? tile }).render({ force: true }),
-    TYPES: I.TYPES, ICONS: I.ICONS
+    TYPES: I.TYPES, ICONS: I.ICONS, labelOf: I.labelOf, centerOf: I.centerOf
   };
   game.modules.get(MODULE_ID).api = api;
   AFTI.core.register({ id: MODULE_ID, key: "binteract", name: "B.Interact", category: "exploracion", api });
-  AFTI.core.registerQuery(`${MODULE_ID}.use`, data => AFTI.core.gmQueue(() => I.gmUse(data)));
+  AFTI.core.registerQuery(`${MODULE_ID}.use`, ({ free, ...data }) => AFTI.core.gmQueue(() => I.gmUse(data)));
+  AFTI.core.registerQuery(`${MODULE_ID}.option`, data => AFTI.core.gmQueue(() => O.gmOption(data)));
   AFTI.core.registerQuery(`${MODULE_ID}.askPass`, data => Z.askPass(data));
   registerActions();
   game.keybindings.register(MODULE_ID, "interact", {
@@ -195,9 +278,13 @@ Hooks.once("init", () => {
 });
 
 // En el móvil, lo que está al alcance sale en un botón y también se usa tocándolo.
-Hooks.once("ready", () => AFTI.core.mobile.nearby(MODULE_ID, (token, { far } = {}) => I.inRange(token.document, far ? Infinity : 0)
-  .filter(t => !t.hidden && I.dataOf(t).type !== "trap" && !(I.dataOf(t).once && I.dataOf(t).used))
-  .map(t => ({ id: t.id, icon: I.ICONS[I.dataOf(t).type], label: I.labelOf(t), distance: I.distanceSquares(token.document, t), rect: AFTI.core.utils.tileRect(t), run: () => use(t, token) }))));
+Hooks.once("ready", () => AFTI.core.mobile.nearby(MODULE_ID, (token, { far } = {}) => {
+  const tiles = I.inRange(token.document, far ? Infinity : 0, { walls: !far }).filter(t => {
+    const d = I.dataOf(t);
+    return !t.hidden && (!far || I.tilePoints(t).some(p => AFTI.core.mobile.known(p))) && (d.type !== "trap" || d.options?.length) && !(d.once && d.used);
+  });
+  return [...O.zonesFor(token.document, { far }), ...tiles].map(t => ({ id: t.id, icon: iconOf(t), label: I.labelOf(t), distance: I.distanceSquares(token.document, t), rect: I.rectOf(t), run: () => use(t, token) }));
+}));
 
 Hooks.on("canvasReady", () => drawMarkers());
 Hooks.on("canvasTearDown", () => { markers?.destroy({ children: true }); markers = null; });
@@ -205,7 +292,9 @@ Hooks.on("refreshTile", onRefreshTile);
 for (const h of ["updateRegionBehavior", "createRegionBehavior", "deleteRegionBehavior", "createRegion", "updateRegion", "deleteRegion", "updateWall", "deleteWall"]) Hooks.on(h, () => drawMarkersSoon());
 Hooks.on("updateTile", (doc, changed) => {
   if (foundry.utils.hasProperty(changed, `flags.${MODULE_ID}`)) doc.object?.renderFlags.set({ refresh: true });
+  if (I.dataOf(doc) || foundry.utils.hasProperty(changed, `flags.${MODULE_ID}`)) drawMarkersSoon();
 });
+for (const h of ["createTile", "deleteTile"]) Hooks.on(h, doc => { if (I.dataOf(doc)) drawMarkersSoon(); });
 
 // Botón de eventos en los controles de tokens y de regiones (GM).
 Hooks.on("getSceneControlButtons", controls => {
@@ -250,7 +339,7 @@ Hooks.on("renderTokenHUD", (hud, html) => {
   if (!doc?.actor || !doc.isOwner) return;
   const root = html instanceof HTMLElement ? html : html[0];
   if (root.querySelector(".afti-binteract-use")) return;
-  const near = I.inRange(doc).length;
+  const near = I.inRange(doc).length + O.zonesFor(doc).length;
   const btn = document.createElement("button");
   btn.type = "button";
   btn.className = `control-icon afti-hud-btn afti-binteract-use ${near ? "active" : ""}`;

@@ -11,7 +11,7 @@ const stamp = () => ({ afti: { source: MODULE_ID } });       // uno nuevo cada v
 export function defaults() {
   return {
     type: "examine", label: "", range: 1, check: null, detect: null, text: "",
-    onSuccess: [], onFail: [], once: false, used: false, hideBonus: 3, state: "up", detectedBy: []
+    onSuccess: [], onFail: [], options: [], once: false, used: false, disarmed: false, hideBonus: 3, state: "up", detectedBy: []
   };
 }
 
@@ -28,23 +28,49 @@ export function dataOf(doc) {
 
 export const tileCenter = tile => AFTI.core.utils.tileRect(tile).center;
 
-/** Distancia en casillas desde el borde del tile al centro del token. */
-export function distanceSquares(tokenDoc, tileDoc) {
+/** Lo que ocupa una loseta, o la región de una zona. */
+export function rectOf(doc) {
+  const { x, y, width, height } = doc.documentName === "RegionBehavior" ? doc.parent.bounds : AFTI.core.utils.tileRect(doc);
+  return { x, y, width, height };
+}
+export function centerOf(doc) {
+  const r = rectOf(doc);
+  return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+}
+
+/** Distancia en casillas desde el borde de la loseta o la zona al centro del token. */
+export function distanceSquares(tokenDoc, doc) {
   const gs = canvas.grid.size;
   const t = tokenDoc.object?.center ?? { x: tokenDoc.x + tokenDoc.width * gs / 2, y: tokenDoc.y + tokenDoc.height * gs / 2 };
-  const r = AFTI.core.utils.tileRect(tileDoc);
+  const r = rectOf(doc);
   const dx = Math.max(r.x - t.x, 0, t.x - (r.x + r.width));
   const dy = Math.max(r.y - t.y, 0, t.y - (r.y + r.height));
   return Math.hypot(dx, dy) / gs;
 }
 
-/** Tiles interactivos al alcance de un token (los más cercanos primero). Con extra, también los que están esas casillas más lejos. */
-export function inRange(tokenDoc, extra = 0) {
+/** Puntos por los que se puede ver una loseta o una zona: el centro y los lados (una palanca suele estar encima de un muro). */
+export function tilePoints(tile) {
+  const { x, y, width: w, height: h } = rectOf(tile);
+  return [[0.5, 0.5], [0.1, 0.5], [0.9, 0.5], [0.5, 0.1], [0.5, 0.9]].map(([a, b]) => ({ x: x + w * a, y: y + h * b }));
+}
+
+/** ¿Hay algo por medio? Ofrecer lo que está al otro lado de una pared delataría que está ahí. */
+export function inSight(tokenDoc, tile) {
+  const token = tokenDoc.object;
+  return !token?.center || tilePoints(tile).some(p => !token.checkCollision(p, { type: "sight", mode: "any" }));
+}
+
+/**
+ * Tiles interactivos al alcance de un token (los más cercanos primero). Con extra, también los que están esas casillas más lejos.
+ * Nunca lo que no se ha descubierto, lo que el GM tiene oculto ni, salvo con walls: false, lo que está tras una pared.
+ */
+export function inRange(tokenDoc, extra = 0, { walls = true } = {}) {
   const scene = tokenDoc.parent;
   return scene.tiles.filter(t => {
     const d = dataOf(t);
-    if (!d) return false;
+    if (!d || (t.hidden && !game.user.isGM)) return false;
     if (d.detect && !isDetected(t, tokenDoc.actor)) return false;   // secretos no detectados: no se ven
+    if (walls && !inSight(tokenDoc, t)) return false;
     return distanceSquares(tokenDoc, t) <= (Number(d.range) || 1) + 0.5 + extra;
   }).sort((a, b) => distanceSquares(tokenDoc, a) - distanceSquares(tokenDoc, b));
 }
@@ -98,18 +124,21 @@ async function showText(text, userIds, title) {
   AFTI.core.broadcast("afti-core.showText", { title, html, users: userIds });
 }
 
+/** ¿Hay que tirar para usarlo? Desarmado, ya no. */
+export const needsCheck = d => !!d.check?.skill && !d.disarmed;
+
 /**
  * Usa un objeto interactivo. Lo valida y ejecuta el GM activo.
- * @param {{target:string, token:string, roll?:number, userId:string}} data
+ * @param {{target:string, token:string, roll?:number, userId:string, free?:boolean}} data   free: ya lo ha conseguido con otra opción
  */
-export async function gmUse({ target, token, roll = null, userId }) {
+export async function gmUse({ target, token, roll = null, userId, free = false }) {
   const tile = await fromUuid(target);
   const tokenDoc = await fromUuid(token);
   const d = dataOf(tile);
   if (!tile || !tokenDoc || !d) return { ok: false, reason: L("AFTI.BINTERACT.Err.NotFound") };
   const user = game.users.get(userId);
   if (user && !tokenDoc.testUserPermission(user, "OWNER")) return { ok: false, reason: L("AFTI.BINTERACT.Err.NotYours") };
-  if (distanceSquares(tokenDoc, tile) > (Number(d.range) || 1) + 0.5) return { ok: false, reason: L("AFTI.BINTERACT.Err.TooFar") };
+  if (!free && distanceSquares(tokenDoc, tile) > (Number(d.range) || 1) + 0.5) return { ok: false, reason: L("AFTI.BINTERACT.Err.TooFar") };
   if (d.detect && !isDetected(tile, tokenDoc.actor)) return { ok: false, reason: L("AFTI.BINTERACT.Err.NotFound") };
   if (d.once && d.used) {
     await showText(L("AFTI.BINTERACT.AlreadyUsed"), [userId], labelOf(tile));
@@ -121,8 +150,9 @@ export async function gmUse({ target, token, roll = null, userId }) {
     speaker: ChatMessage.getSpeaker({ token: tokenDoc })
   };
   let success = true;
-  if (d.check?.skill && Number.isFinite(Number(d.check.dc))) {
-    if (!Number.isFinite(roll)) return { ok: false, needRoll: true, skill: d.check.skill, dc: d.check.dc };
+  const checked = needsCheck(d) && !free;
+  if (checked && Number.isFinite(Number(d.check.dc))) {
+    if (!Number.isFinite(roll)) return { ok: false, needRoll: true, skill: d.check.skill };
     success = roll >= Number(d.check.dc);
   }
   const update = {};
@@ -135,7 +165,7 @@ export async function gmUse({ target, token, roll = null, userId }) {
   ChatMessage.create({
     speaker: context.speaker,
     content: `<p><i class="${ICONS[d.type]}"></i> ${L(`AFTI.BINTERACT.Used.${d.type}`, { who, label })}
-      ${d.check?.skill ? ` · ${L(success ? "AFTI.BINTERACT.Success" : "AFTI.BINTERACT.Failure")} (${roll} / ${d.check.dc})` : ""}</p>`
+      ${checked ? ` · ${L(success ? "AFTI.BINTERACT.Success" : "AFTI.BINTERACT.Failure")} (${roll})` : ""}</p>`
   });
   if (success) {
     if (d.text) await showText(d.text, [userId], label);
@@ -153,6 +183,7 @@ export async function gmUse({ target, token, roll = null, userId }) {
 /** Restablece un objeto: sin usar, palanca arriba, detecciones olvidadas. */
 export async function reset(doc) {
   doc = typeof doc === "string" ? await fromUuid(doc) : (doc.document ?? doc);
-  if (doc.documentName === "RegionBehavior") return doc.update({ disabled: false, [`flags.${MODULE_ID}.detectedBy`]: [] });
-  return doc.update({ [`flags.${MODULE_ID}.used`]: false, [`flags.${MODULE_ID}.state`]: "up", [`flags.${MODULE_ID}.detectedBy`]: [] }, stamp());
+  const clean = { [`flags.${MODULE_ID}.detectedBy`]: [], ...(doc.getFlag(MODULE_ID, "tried") ? { [`flags.${MODULE_ID}.tried`]: new foundry.data.operators.ForcedDeletion() } : {}) };
+  if (doc.documentName === "RegionBehavior") return doc.update({ disabled: false, ...clean, [`flags.${MODULE_ID}.passBy`]: [] });
+  return doc.update({ [`flags.${MODULE_ID}.used`]: false, [`flags.${MODULE_ID}.disarmed`]: false, [`flags.${MODULE_ID}.state`]: "up", ...clean }, stamp());
 }

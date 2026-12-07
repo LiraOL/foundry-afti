@@ -4,6 +4,7 @@
  */
 import * as I from "./api.js";
 import * as Z from "./zones.js";
+import * as O from "./options.js";
 
 const { MODULE_ID } = I;
 const { ApplicationV2, DialogV2 } = foundry.applications.api;
@@ -11,31 +12,34 @@ const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
 const snd = (name, hear = "near") => ({ type: "playSound", value: { src: `modules/afti-core/sounds/${name}.wav`, volume: 0.8, hear, range: 12 } });
 const hit = (formula, type, ability, dc, { half = true, status = "" } = {}) => ({ type: "damage", value: { formula, type, ability, dc, half, status } });
 
-/** Trampas que vienen hechas. El nombre y el texto están en los archivos de idioma. */
+/** Opciones para el jugador: [cuál, dificultad]. */
+const opts = (...list) => list.map(([preset, dc]) => ({ ...O.create(preset), dc }));
+
+/** Trampas que vienen hechas (way: lo que puede hacer el jugador al verla). El nombre y el texto están en los archivos de idioma. */
 const READY = [
-  { id: "pit", icon: "fa-solid fa-circle-down", detectDC: 14, saveAbility: "", damage: "", actions: [snd("stone"), hit("2d6", "bludgeoning", "dex", 13, { half: false, status: "prone" })], once: false },
-  { id: "spikes", icon: "fa-solid fa-mountain", detectDC: 15, saveAbility: "", damage: "", actions: [snd("stone"), hit("4d6", "piercing", "dex", 13, { status: "prone" })], once: false },
-  { id: "arrow", icon: "fa-solid fa-bullseye", detectDC: 13, saveAbility: "", damage: "", actions: [snd("dart"), hit("1d10", "piercing", "dex", 13, { half: false })] },
-  { id: "darts", icon: "fa-solid fa-syringe", detectDC: 15, saveAbility: "", damage: "", actions: [snd("dart"), hit("1d4", "piercing", "dex", 14, { half: false }), hit("2d6", "poison", "con", 13, { status: "poisoned" })] },
-  { id: "blade", icon: "fa-solid fa-scissors", detectDC: 15, saveAbility: "dex", saveDC: 14, damage: "3d8", damageType: "slashing", actions: [snd("click")], once: false },
-  { id: "net", icon: "fa-solid fa-border-all", detectDC: 12, saveAbility: "", damage: "", actions: [snd("click"), hit("", "bludgeoning", "dex", 12, { half: false, status: "restrained" })] },
-  { id: "gas", icon: "fa-solid fa-smog", detectDC: 15, saveAbility: "", damage: "", actions: [snd("click"), hit("3d6", "poison", "con", 13, { status: "poisoned" })] },
-  { id: "sleep", icon: "fa-solid fa-bed", detectDC: 15, saveAbility: "", damage: "", actions: [snd("click"), hit("", "poison", "con", 13, { half: false, status: "unconscious" })] },
-  { id: "fire", icon: "fa-solid fa-fire", detectDC: 15, saveAbility: "dex", saveDC: 14, damage: "4d6", damageType: "fire", actions: [snd("magic")], once: false },
-  { id: "shock", icon: "fa-solid fa-bolt", detectDC: 16, saveAbility: "dex", saveDC: 14, damage: "4d6", damageType: "lightning", actions: [snd("magic")], once: false },
+  { id: "pit", way: [["jump", 12]], avoid: false, icon: "fa-solid fa-circle-down", detectDC: 14, saveAbility: "", damage: "", actions: [snd("stone"), hit("2d6", "bludgeoning", "dex", 13, { half: false, status: "prone" })], once: false },
+  { id: "spikes", way: [["jump", 14]], avoid: false, icon: "fa-solid fa-mountain", detectDC: 15, saveAbility: "", damage: "", actions: [snd("stone"), hit("4d6", "piercing", "dex", 13, { status: "prone" })], once: false },
+  { id: "arrow", way: [["disarm", 13]], icon: "fa-solid fa-bullseye", detectDC: 13, saveAbility: "", damage: "", actions: [snd("dart"), hit("1d10", "piercing", "dex", 13, { half: false })] },
+  { id: "darts", way: [["disarm", 15]], icon: "fa-solid fa-syringe", detectDC: 15, saveAbility: "", damage: "", actions: [snd("dart"), hit("1d4", "piercing", "dex", 14, { half: false }), hit("2d6", "poison", "con", 13, { status: "poisoned" })] },
+  { id: "blade", way: [["jump", 15], ["disarm", 15]], icon: "fa-solid fa-scissors", detectDC: 15, saveAbility: "dex", saveDC: 14, damage: "3d8", damageType: "slashing", actions: [snd("click")], once: false },
+  { id: "net", way: [["disarm", 12]], icon: "fa-solid fa-border-all", detectDC: 12, saveAbility: "", damage: "", actions: [snd("click"), hit("", "bludgeoning", "dex", 12, { half: false, status: "restrained" })] },
+  { id: "gas", way: [["disarm", 15]], icon: "fa-solid fa-smog", detectDC: 15, saveAbility: "", damage: "", actions: [snd("click"), hit("3d6", "poison", "con", 13, { status: "poisoned" })] },
+  { id: "sleep", way: [["disarm", 15]], icon: "fa-solid fa-bed", detectDC: 15, saveAbility: "", damage: "", actions: [snd("click"), hit("", "poison", "con", 13, { half: false, status: "unconscious" })] },
+  { id: "fire", way: [["jump", 14], ["disarm", 16]], icon: "fa-solid fa-fire", detectDC: 15, saveAbility: "dex", saveDC: 14, damage: "4d6", damageType: "fire", actions: [snd("magic")], once: false },
+  { id: "shock", way: [["jump", 14], ["disarm", 17]], icon: "fa-solid fa-bolt", detectDC: 16, saveAbility: "dex", saveDC: 14, damage: "4d6", damageType: "lightning", actions: [snd("magic")], once: false },
   { id: "collapse", icon: "fa-solid fa-hill-rockslide", detectDC: 15, saveAbility: "dex", saveDC: 15, damage: "4d10", damageType: "bludgeoning", actions: [snd("stone", "scene")] },
-  { id: "alarm", icon: "fa-solid fa-bell", kind: "plate", detectDC: 14, avoid: true, who: "players", once: true, actions: [snd("alarm", "scene")] }
+  { id: "alarm", way: [["jump", 10], ["disarm", 14]], icon: "fa-solid fa-bell", kind: "plate", detectDC: 14, avoid: true, who: "players", once: true, actions: [snd("alarm", "scene")] }
 ];
 
 /** Lo que se guarda de una zona: todo menos dónde está. */
-const FIELDS = ["kind", "label", "who", "detectDC", "avoid", "saveAbility", "saveDC", "damage", "damageType", "text", "announce", "stop", "once", "destScene", "destLevel", "destX", "destY", "party", "ask", "marker", "actions", "actionsOut"];
+const FIELDS = ["kind", "label", "who", "detectDC", "share", "rollOnly", "avoid", "saveAbility", "saveDC", "damage", "damageType", "text", "announce", "stop", "once", "destScene", "destLevel", "destX", "destY", "party", "ask", "marker", "actions", "actionsOut", "options"];
 export const extract = draft => foundry.utils.deepClone(Object.fromEntries(FIELDS.filter(k => draft[k] !== undefined).map(k => [k, draft[k]])));
 
 export function ready() {
-  return READY.map(({ id, icon, ...data }) => {
+  return READY.map(({ id, icon, way = [], ...data }) => {
     const kind = data.kind ?? "trap", name = L(`AFTI.BINTERACT.Ready.${id}`);
     const text = game.i18n.has(`AFTI.BINTERACT.ReadyText.${id}`) ? L(`AFTI.BINTERACT.ReadyText.${id}`) : "";
-    return { id, icon, name, data: { ...Z.TEMPLATES[kind], ...foundry.utils.deepClone(data), kind, label: name, text } };
+    return { id, icon, name, data: { ...Z.TEMPLATES[kind], ...foundry.utils.deepClone(data), options: opts(...way), kind, label: name, text } };
   });
 }
 export const saved = () => (game.settings.get(MODULE_ID, "library") ?? []).filter(e => e?.id && e.data);
@@ -63,7 +67,7 @@ export async function saveAs(draft) {
 /** Guarda una zona que ya está en el mapa. */
 export function saveZone(behavior) {
   const s = behavior.system.toObject();
-  return saveAs({ ...s, label: s.label || I.labelOf(behavior), actions: Z.parseActions(s.actions), actionsOut: Z.parseActions(s.actionsOut) });
+  return saveAs({ ...Z.toDraft(s), label: s.label || I.labelOf(behavior) });
 }
 
 /** El GM marca dónde va y se crea. */

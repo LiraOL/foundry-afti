@@ -1,5 +1,49 @@
 # Cambios
 
+## 0.3.0 — 2026-12-07
+
+### Movimiento y visión
+
+- **Distancia con colores (Núcleo):** al mover un token, la distancia sale en verde si le llega con su velocidad, en amarillo si tendría que correr y en rojo si no le llega ni corriendo. En combate, debajo del token se ve lo que lleva movido en el turno. Cada persona puede quitarlo en sus ajustes.
+- **W.Light:** al anochecer y al amanecer, lo que ve cada personaje cambia poco a poco, en vez de golpe. Cada persona elige cuántos segundos dura.
+
+### Trampas y mecanismos
+
+- **B.Interact:** las trampas se editan con doble clic o clic derecho en el mapa.
+- **B.Interact, opciones para los jugadores:** quien ha descubierto una trampa la pulsa y elige entre las opciones que el GM ha preparado: saltarla, desarmarla, examinarla… En cada una se pone la tirada, la dificultad (los jugadores no la ven), las herramientas que hacen falta o dan ventaja, y qué pasa al conseguirlo y al fallar. Valen también para cofres, palancas y otros objetos.
+- **B.Interact:** al descubrir una trampa o un mecanismo se elige si lo ve solo quien lo encuentra o todo su grupo, y si basta la percepción pasiva o hace falta una tirada.
+- **Acciones nuevas,** para trampas, objetos, puertas, rutinas y botones: que acudan las criaturas cercanas o una concreta, cambiar de rutina, empezar un combate y abrir una conversación.
+
+### Escondidos
+
+- **B.Hide:** se elige a mano quién ve siempre a una criatura escondida y quién no la ve nunca. Con *Elegir quién lo ve* no hay tirada: un paladín ve a su deidad y el resto no. Un jugador que se esconde elige quién le sigue viendo.
+- **B.Hide:** una criatura escondida no sale en el orden de combate de quien no la ve.
+
+### Rutinas (W.Auto)
+
+- **Rutinas sin reloj:** cada una depende de la hora del mundo, del tiempo con la escena activa o del tiempo con un jugador en la escena. Al terminar, se repite, se queda como está o pasa a otra.
+- **Varias rutinas por PNJ,** para cambiar de una a otra a mano o cuando algo le interrumpa.
+- **Interrupciones:** ver a un personaje (a cualquiera, a los de un grupo, a unos concretos o a todos menos a esos), que salte una trampa, que se abra una puerta o recibir daño. Entonces el PNJ pasa a otra rutina, acude y vuelve, empieza un combate con los que se ven o abre una conversación.
+- Los PNJ abren las puertas de su camino y las dejan como estaban, y rodean a quien se cruce.
+
+### W.Control, galería y reloj
+
+- **W.Control, fijar en columnas:** la chincheta deja cada sección en su columna, así que nada se mueve al abrir o cerrar las demás. Se elige el número de columnas y el alto de cada sección, y se guardan disposiciones con nombre.
+- **W.Control, botones propios:** cada uno hace una lista de acciones, como sonar una alarma y mandar a los guardias a un sitio.
+- **W.Control:** en *Dinero* se lee el nombre de cada personaje aunque la columna sea estrecha.
+- **Afti Tools:** cada módulo tiene *Abrir*, *Ajustes* y *Desactivar*. Lo que no tiene ventana o ajustes sale en gris. Al desactivar uno, se avisa de los que lo necesitan.
+- **W.Clock:** el GM elige qué ve cada jugador: la hora, interrogantes en la hora y la fecha, interrogantes en todo, solo la fase del día o nada.
+
+### Interfaz para móvil
+
+- **Puntos de paso:** con *Punto* se fijan casillas intermedias y *Ir* hace el recorrido entero. Se puede deshacer el último, y el camino usa los mismos colores que en el ordenador.
+- Al tocar el mapa con la ficha abierta, la ficha se aparta y se prepara el camino. Antes no se podía elegir adónde moverse.
+- El panel de las demás criaturas es más pequeño, y uno mismo se puede elegir como objetivo.
+- Los objetivos marcados salen en una tira bajo el turno, y se quitan ahí mismo, de uno en uno o todos.
+- Arriba sale la vida. La CA se añade al entrar en combate.
+- Los botones de lo que hay cerca ya no enseñan cosas escondidas sin descubrir ni lo que está detrás de una pared. Si no caben todos, el último los despliega.
+- El nombre de los personajes de los demás jugadores se ve siempre.
+
 ## 0.2.0 — 2026-12-07
 
 ### Jugar desde el móvil

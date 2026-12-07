@@ -35,7 +35,9 @@
         <button type="button" class="afti-btn primary afti-grow" data-action="activate"><i class="fa-solid fa-power-off"></i> {{localize "AFTI.GALLERY.Activate"}}</button>
         {{/if}}
         {{#if (eq state "active")}}
-        <button type="button" class="afti-btn ok afti-grow" data-action="openModule"><i class="fa-solid fa-up-right-from-square"></i> {{localize "AFTI.GALLERY.Open"}}</button>
+        <button type="button" class="afti-btn ok afti-grow" data-action="openModule" {{#unless canOpen}}disabled title="{{localize "AFTI.GALLERY.NothingToOpen"}}"{{/unless}}><i class="fa-solid fa-up-right-from-square"></i> {{localize "AFTI.GALLERY.Open"}}</button>
+        <button type="button" class="afti-btn" data-action="openSettings" {{#unless hasSettings}}disabled{{/unless}} title="{{#if hasSettings}}{{localize "AFTI.GALLERY.Settings"}}{{else}}{{localize "AFTI.GALLERY.NoSettings"}}{{/if}}"><i class="fa-solid fa-gear"></i></button>
+        {{#if ../isGM}}<button type="button" class="afti-btn afti-gallery-off" data-action="deactivate" title="{{localize "AFTI.GALLERY.Deactivate"}}" aria-label="{{localize "AFTI.GALLERY.Deactivate"}}"><i class="fa-solid fa-power-off"></i></button>{{/if}}
         {{/if}}
       </div>
     </article>

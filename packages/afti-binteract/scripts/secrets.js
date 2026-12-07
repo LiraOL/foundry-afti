@@ -8,9 +8,7 @@ const isZone = doc => doc.documentName === "RegionBehavior";
 
 /** Puntos por los que se puede ver: el centro y, en las losetas, los lados. */
 function points(doc) {
-  if (isZone(doc)) return [Z.centerOf(doc.parent)];
-  const c = I.tileCenter(doc), w = doc.width * 0.4, h = doc.height * 0.4;
-  return [c, { x: c.x - w, y: c.y }, { x: c.x + w, y: c.y }, { x: c.x, y: c.y - h }, { x: c.x, y: c.y + h }];
+  return isZone(doc) ? [Z.centerOf(doc.parent)] : I.tilePoints(doc);
 }
 
 /** Todo lo que tiene CD para descubrirse. */
@@ -24,9 +22,24 @@ export function list(scene = canvas.scene) {
     const foundBy = I.detectedList(doc);
     return {
       doc, dc: I.detectDC(doc), label: I.labelOf(doc), icon: I.ICONS[isZone(doc) ? doc.system.kind : I.dataOf(doc).type],
-      foundBy, points: points(doc), shown: party.length > 0 && party.every(a => foundBy.includes(a.id))
+      foundBy, ...findOf(doc), points: points(doc), shown: party.length > 0 && party.every(a => foundBy.includes(a.id))
     };
   });
+}
+
+/** Quién lo ve al descubrirlo ("", "finder" o "party") y si hace falta una tirada (la percepción pasiva no basta). */
+export function findOf(doc) {
+  const s = isZone(doc) ? doc.system : I.dataOf(doc)?.detect;
+  return { share: s?.share ?? "", rollOnly: !!s?.rollOnly };
+}
+export const setFind = (doc, data) => doc.update(Object.fromEntries(Object.entries(data).map(([k, v]) => [isZone(doc) ? `system.${k}` : `flags.${MODULE_ID}.detect.${k}`, v])), stamp());
+
+/** Que lo conozca, o deje de conocerlo, un personaje (GM). */
+export async function setKnown(doc, actorId, on) {
+  const actor = game.actors.get(actorId);
+  if (on && actor) return I.markDetected(doc, [actor]);
+  await doc.update({ [`flags.${MODULE_ID}.detectedBy`]: I.detectedList(doc).filter(id => id !== actorId) }, stamp());
+  AFTI.core.search.forget(doc.uuid);
 }
 
 export async function setDC(doc, dc) {
@@ -60,7 +73,7 @@ export async function pickAndConceal(dc) {
 export function register() {
   AFTI.core.search.register(MODULE_ID, {
     list: scene => list(scene).filter(e => !(isZone(e.doc) && e.doc.disabled)).map(e => ({
-      ...e, kind: "mechanism", passive: true, isFound: actor => I.isDetected(e.doc, actor)
+      ...e, kind: "mechanism", passive: !e.rollOnly && game.settings.get(MODULE_ID, "passive"), isFound: actor => I.isDetected(e.doc, actor)
     })),
     reveal: (doc, actors) => I.markDetected(doc, actors),
     passiveRange: () => game.settings.get(MODULE_ID, "detectRange")

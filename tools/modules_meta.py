@@ -2,7 +2,7 @@
 GITHUB_USER = "LiraOL"   # cuenta donde se publica; los manifiestos apuntan a ella
 REPO = f"https://github.com/{GITHUB_USER}/foundry-afti"
 AUTHOR = "Xia"
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 FOUNDRY_MIN = "14"
 FOUNDRY_VERIFIED = "14.367"
 DND5E = {"id": "dnd5e", "type": "system", "compatibility": {"minimum": "5.3.0"}}

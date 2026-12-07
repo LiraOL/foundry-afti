@@ -24,5 +24,12 @@
   "AFTI.GALLERY.Settings.catalogUrl.name": "Catalog URL",
   "AFTI.GALLERY.Settings.catalogUrl.hint": "Address of catalog.json on GitHub. The bundled copy is used when offline.",
   "AFTI.GALLERY.Settings.showPlanned.name": "Show upcoming modules",
-  "AFTI.GALLERY.Settings.showPlanned.hint": "Show cards for modules that are not released yet."
+  "AFTI.GALLERY.Settings.showPlanned.hint": "Show cards for modules that are not released yet.",
+  "AFTI.GALLERY.Deactivate": "Disable",
+  "AFTI.GALLERY.DeactivateConfirm": "<strong>{name}</strong> will be disabled and the world will reload for everyone. Its data is not deleted: if you enable it again, everything is still there.",
+  "AFTI.GALLERY.DeactivateOthers": "The modules that need it will be disabled too:",
+  "AFTI.GALLERY.DeactivateSelf": "This list will no longer be available. To enable it again, use “Manage Modules” in the settings tab.",
+  "AFTI.GALLERY.Settings": "Settings",
+  "AFTI.GALLERY.NoSettings": "It has no settings",
+  "AFTI.GALLERY.NothingToOpen": "It has no window or settings"
 }

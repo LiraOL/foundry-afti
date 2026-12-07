@@ -219,6 +219,7 @@ export function mount() {
   root.innerHTML = `
     <div class="am-top"></div>
     <div class="am-turn" hidden></div>
+    <div class="am-targets" hidden></div>
     <button type="button" class="am-toast" data-am="chat" aria-live="polite"></button>
     <div class="am-thumb"><div class="am-near"></div><div class="am-pad"></div></div>
     <div class="am-ask" hidden></div>

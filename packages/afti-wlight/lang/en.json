@@ -54,5 +54,7 @@
   "AFTI.WLIGHT.Settings.night.name": "The sheet rules at night",
   "AFTI.WLIGHT.Settings.night.hint": "When the scene is dark, anyone without darkvision only sees what is lit, and anyone with it sees in black and white up to its range. Each scene can change it.",
   "AFTI.WLIGHT.Settings.nightFrom.name": "Darkness from which it is night",
-  "AFTI.WLIGHT.Settings.nightFrom.hint": "From 0 (full day) to 1 (pitch dark). With the default curve, 0.7 goes from 20:30 to 4:30."
+  "AFTI.WLIGHT.Settings.nightFrom.hint": "From 0 (full day) to 1 (pitch dark). With the default curve, 0.7 goes from 20:30 to 4:30.",
+  "AFTI.WLIGHT.Settings.nightFade.name": "Nightfall seconds",
+  "AFTI.WLIGHT.Settings.nightFade.hint": "When night falls or day breaks, what your character sees changes gradually over this time. With 0 it changes at once."
 }

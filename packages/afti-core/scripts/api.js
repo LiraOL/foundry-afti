@@ -1,11 +1,12 @@
 import { createActions } from "./actions.js";
 import { AudioLayer } from "./audio.js";
 import { visibility } from "./visibility.js";
-import { tokenActions } from "./token-actions.js";
+import { tokenActions, popMenu } from "./token-actions.js";
 import { renderActionList, describe, summary } from "./action-editor.js";
 import { counter, ting } from "./counter.js";
 import { pick, pickPoint, drawRect, locate, mapFocus } from "./map-tools.js";
 import { search } from "./search.js";
+import { movement } from "./movement.js";
 import { playEffect } from "./effects.js";
 import { actorPanels } from "./panels.js";
 import { parties, partyOf } from "./parties.js";
@@ -154,6 +155,8 @@ export function createCoreApi() {
       describe, summary,
       /** Aviso animado con contador (Wallet, Rep). */
       counter,
+      /** Menú pequeño junto al cursor. */
+      menu: popMenu,
       /** Elegir en el mapa: un objeto, una casilla o un rectángulo. */
       pick, pickPoint, drawRect, locate, mapFocus,
       /** Elegir objetos buscando por nombre, o soltándolos en una zona. */
@@ -179,6 +182,8 @@ export function createCoreApi() {
     travel, companions,
     /** Buscar lo escondido con Percepción (B.Hide, B.Interact). */
     search,
+    /** Distancia recorrida, velocidad y si le llega: verde, amarillo (corriendo) o rojo. */
+    movement,
     /** Interfaz para móvil: botones de lo que hay cerca y de «Más». */
     mobile,
 

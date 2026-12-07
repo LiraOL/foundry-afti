@@ -54,5 +54,7 @@
   "AFTI.WLIGHT.Settings.night.name": "De noche manda la ficha",
   "AFTI.WLIGHT.Settings.night.hint": "Con la escena a oscuras, quien no tiene visión en la oscuridad solo ve lo iluminado y quien la tiene ve en blanco y negro hasta su alcance. Cada escena puede cambiarlo.",
   "AFTI.WLIGHT.Settings.nightFrom.name": "Oscuridad a partir de la que es de noche",
-  "AFTI.WLIGHT.Settings.nightFrom.hint": "De 0 (pleno día) a 1 (noche cerrada). Con la curva por defecto, 0,7 va de las 20:30 a las 4:30."
+  "AFTI.WLIGHT.Settings.nightFrom.hint": "De 0 (pleno día) a 1 (noche cerrada). Con la curva por defecto, 0,7 va de las 20:30 a las 4:30.",
+  "AFTI.WLIGHT.Settings.nightFade.name": "Segundos del anochecer",
+  "AFTI.WLIGHT.Settings.nightFade.hint": "Al hacerse de noche o de día, lo que ve tu personaje cambia poco a poco durante este tiempo. Con 0, cambia de golpe."
 }

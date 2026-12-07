@@ -19,4 +19,7 @@
 .afti-event-editor input[type=number] { flex: 0 1 5rem; width: 5rem; }
 .afti-event-key img { width: 36px; height: 36px; border: none; object-fit: contain; }
 .afti-event-editor [data-keyzone].over { outline: 2px dashed var(--afti-accent); }
+.afti-options-editor { display: flex; flex-direction: column; gap: 0.4rem; }
+.afti-options-editor select { max-width: 15rem; }
+.afti-options-editor > details > .afti-col { padding: 0.35rem 0 0.2rem; }
 .afti-library-icon { width: 2rem; text-align: center; font-size: 1.3rem; color: var(--afti-accent); }

@@ -1,3 +1,26 @@
+{{#*inline "wcSection"}}
+    <section class="afti-wcontrol-section {{#if pinned}}pinned{{/if}} {{#if collapsed}}collapsed{{/if}} {{#if height}}sized{{/if}}" data-section="{{id}}">
+      <header>
+        <span class="afti-wcontrol-grip" title="{{localize "AFTI.WCONTROL.Drag"}}"><i class="fa-solid fa-grip-vertical"></i></span>
+        <button type="button" class="afti-wcontrol-name" data-action="collapse" aria-expanded="{{#if collapsed}}false{{else}}true{{/if}}" title="{{localize "AFTI.WCONTROL.Collapse"}}">
+          <i class="{{icon}}"></i> <span>{{label}}</span> <i class="fa-solid fa-chevron-down afti-wcontrol-caret"></i>
+        </button>
+        {{#unless out}}<button type="button" class="afti-btn small" data-nodrag data-action="popSection" title="{{localize "AFTI.WCONTROL.Pop"}}"><i class="fa-solid fa-up-right-from-square"></i></button>{{/unless}}
+        <button type="button" class="afti-btn small" data-nodrag data-action="focus" title="{{localize "AFTI.WCONTROL.Focus"}}">
+          <i class="fa-solid {{#if focused}}fa-compress{{else}}fa-expand{{/if}}"></i>
+        </button>
+      </header>
+      {{#if out}}
+      <div class="afti-wcontrol-body afti-wcontrol-out">
+        <p class="afti-muted"><i class="fa-solid fa-up-right-from-square"></i> {{localize "AFTI.WCONTROL.IsOut"}}</p>
+        <button type="button" class="afti-btn small" data-action="returnSection"><i class="fa-solid fa-arrow-right-to-bracket"></i> {{localize "AFTI.WCONTROL.PopBack"}}</button>
+      </div>
+      {{else}}
+      <div class="afti-wcontrol-body" data-section-body="{{id}}" {{#if height}}style="height: {{height}}px"{{/if}}></div>
+      {{#if sizable}}<div class="afti-wcontrol-size" data-size title="{{localize "AFTI.WCONTROL.Resize"}}"></div>{{/if}}
+      {{/if}}
+    </section>
+{{/inline}}
 <div class="afti-wcontrol-frame" style="zoom: {{scale}}">
   <header class="afti-wcontrol-bar">
     <h2><i class="fa-solid fa-tablet-screen-button"></i> W.Control</h2>
@@ -10,10 +33,27 @@
     <button type="button" class="afti-btn danger" data-action="stopAll"><i class="fa-solid fa-hand"></i> <span>{{localize "AFTI.WCONTROL.StopAll"}}</span></button>
     <button type="button" class="afti-btn" data-action="zoom" data-delta="-0.1" title="{{localize "AFTI.WCONTROL.Smaller"}}"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
     <button type="button" class="afti-btn" data-action="zoom" data-delta="0.1" title="{{localize "AFTI.WCONTROL.Bigger"}}"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+    <button type="button" class="afti-btn {{#if fixed}}active{{/if}}" data-action="fix" aria-pressed="{{#if fixed}}true{{else}}false{{/if}}" title="{{localize "AFTI.WCONTROL.Fix"}}"><i class="fa-solid fa-thumbtack"></i></button>
+    <button type="button" class="afti-btn {{#if arranging}}active{{/if}}" data-action="arrange" title="{{localize "AFTI.WCONTROL.Arrange"}}"><i class="fa-solid fa-table-columns"></i></button>
     <button type="button" class="afti-btn" data-action="collapseAll" data-on="{{#if allCollapsed}}false{{else}}true{{/if}}" title="{{#if allCollapsed}}{{localize "AFTI.WCONTROL.ExpandAll"}}{{else}}{{localize "AFTI.WCONTROL.CollapseAll"}}{{/if}}"><i class="fa-solid {{#if allCollapsed}}fa-angles-down{{else}}fa-angles-up{{/if}}"></i></button>
     <button type="button" class="afti-btn {{#if detached}}active{{/if}}" data-action="popPanel" title="{{#if detached}}{{localize "AFTI.WCONTROL.PopBack"}}{{else}}{{localize "AFTI.WCONTROL.PopPanel"}}{{/if}}"><i class="fa-solid {{#if detached}}fa-arrow-right-to-bracket{{else}}fa-up-right-from-square{{/if}}"></i></button>
     <button type="button" class="afti-btn" data-action="closePanel" title="{{localize "AFTI.CORE.Close"}}"><i class="fa-solid fa-xmark"></i></button>
   </header>
+  {{#if arranging}}
+  <div class="afti-wcontrol-arrange">
+    <button type="button" class="afti-btn small {{#if fixed}}active{{/if}}" data-action="fix"><i class="fa-solid fa-thumbtack"></i> {{localize "AFTI.WCONTROL.FixShort"}}</button>
+    {{#if fixed}}
+    <span class="afti-row"><button type="button" class="afti-btn small" data-action="cols" data-delta="-1"><i class="fa-solid fa-minus"></i></button>
+      <strong>{{localize "AFTI.WCONTROL.Columns" n=cols}}</strong>
+      <button type="button" class="afti-btn small" data-action="cols" data-delta="1"><i class="fa-solid fa-plus"></i></button></span>
+    {{/if}}
+    <span class="afti-grow"></span>
+    {{#each layouts}}<span class="afti-wcontrol-layout"><button type="button" class="afti-btn small" data-action="loadLayout" data-name="{{this}}">{{this}}</button><button type="button" class="afti-btn small" data-action="dropLayout" data-name="{{this}}" title="{{localize "AFTI.CORE.Delete"}}"><i class="fa-solid fa-xmark"></i></button></span>{{/each}}
+    <button type="button" class="afti-btn small" data-action="saveLayout"><i class="fa-solid fa-floppy-disk"></i> {{localize "AFTI.WCONTROL.SaveLayout"}}</button>
+    <button type="button" class="afti-btn small" data-action="resetLayout"><i class="fa-solid fa-rotate-left"></i> {{localize "AFTI.WCONTROL.ResetLayout"}}</button>
+    <p class="afti-hint">{{#if fixed}}{{localize "AFTI.WCONTROL.FixedHint"}}{{else}}{{localize "AFTI.WCONTROL.LooseHint"}}{{/if}}</p>
+  </div>
+  {{/if}}
   <nav class="afti-wcontrol-nav">
     {{#each sections}}
     <button type="button" class="afti-btn small {{#unless hidden}}active{{/unless}}" data-action="toggleSection" data-id="{{id}}" {{#if pinned}}disabled{{/if}}>
@@ -22,31 +62,14 @@
     {{/each}}
   </nav>
   <main class="afti-wcontrol-grid {{#if focused}}is-focused{{/if}}">
-    <div class="afti-wcontrol-cols">
-    {{#each visible}}
-    <section class="afti-wcontrol-section {{#if pinned}}pinned{{/if}} {{#if collapsed}}collapsed{{/if}}" data-section="{{id}}">
-      <header>
-        <span class="afti-wcontrol-grip" title="{{localize "AFTI.WCONTROL.Drag"}}"><i class="fa-solid fa-grip-vertical"></i></span>
-        <button type="button" class="afti-wcontrol-name" data-action="collapse" aria-expanded="{{#if collapsed}}false{{else}}true{{/if}}" title="{{localize "AFTI.WCONTROL.Collapse"}}">
-          <i class="{{icon}}"></i> <span>{{label}}</span> <i class="fa-solid fa-chevron-down afti-wcontrol-caret"></i>
-        </button>
-        {{#unless out}}<button type="button" class="afti-btn small" data-nodrag data-action="popSection" title="{{localize "AFTI.WCONTROL.Pop"}}"><i class="fa-solid fa-up-right-from-square"></i></button>{{/unless}}
-        <button type="button" class="afti-btn small" data-nodrag data-action="focus" title="{{localize "AFTI.WCONTROL.Focus"}}">
-          <i class="fa-solid {{#if (eq ../focused id)}}fa-compress{{else}}fa-expand{{/if}}"></i>
-        </button>
-      </header>
-      {{#if out}}
-      <div class="afti-wcontrol-body afti-wcontrol-out">
-        <p class="afti-muted"><i class="fa-solid fa-up-right-from-square"></i> {{localize "AFTI.WCONTROL.IsOut"}}</p>
-        <button type="button" class="afti-btn small" data-action="returnSection"><i class="fa-solid fa-arrow-right-to-bracket"></i> {{localize "AFTI.WCONTROL.PopBack"}}</button>
-      </div>
-      {{else}}
-      <div class="afti-wcontrol-body" data-section-body="{{id}}"></div>
-      {{/if}}
-    </section>
-    {{else}}
-    <p class="afti-empty">{{localize "AFTI.WCONTROL.NoSections"}}</p>
-    {{/each}}
+    {{#if columns}}
+    <div class="afti-wcontrol-cols fixed" style="--cols: {{cols}}">
+      {{#each columns}}<div class="afti-wcontrol-col" data-col="{{@index}}">{{#each this}}{{> wcSection}}{{/each}}</div>{{/each}}
     </div>
+    {{else}}
+    <div class="afti-wcontrol-cols">
+      {{#each visible}}{{> wcSection}}{{else}}<p class="afti-empty">{{localize "AFTI.WCONTROL.NoSections"}}</p>{{/each}}
+    </div>
+    {{/if}}
   </main>
 </div>

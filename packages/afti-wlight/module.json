@@ -2,7 +2,7 @@
   "id": "afti-wlight",
   "title": "Afti Tools · W.Light",
   "description": "La luz de cada escena sigue la hora: oscuridad, luces con horario y proyecciones de ventana.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "compatibility": {
     "minimum": "14",
     "verified": "14.367"
@@ -53,7 +53,7 @@
   },
   "url": "https://github.com/LiraOL/foundry-afti",
   "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-wlight.json",
-  "download": "https://github.com/LiraOL/foundry-afti/releases/download/v0.2.0/afti-wlight.zip",
+  "download": "https://github.com/LiraOL/foundry-afti/releases/download/v0.3.0/afti-wlight.zip",
   "flags": {
     "afti": {
       "key": "wlight",

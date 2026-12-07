@@ -13,3 +13,10 @@
 .afti-bhide-tries { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 1rem; padding: 0.3rem 0; }
 .afti-bhide-method ~ .afti-bhide-tries > label:first-child { flex: 1 0 100%; }
 .afti-bhide-tries input[type="number"] { width: 4rem; flex: 0 0 4rem; min-height: 36px; text-align: center; }
+.afti-bhide-people { border: 1px solid var(--afti-border); border-radius: 8px; padding: 0.35rem 0.5rem; }
+.afti-bhide-people > summary { cursor: pointer; font-weight: 700; }
+.afti-bhide-triesbox .afti-bhide-people { border: none; padding: 0.25rem 0 0; }
+.afti-bhide-who { display: flex; align-items: center; gap: 0.5rem; min-height: 36px; }
+.afti-bhide-who > span { flex: 1; }
+.afti-bhide-who img { width: 28px; height: 28px; object-fit: cover; border: none; border-radius: 50%; }
+.afti-bhide-who select { flex: 0 1 12rem; }

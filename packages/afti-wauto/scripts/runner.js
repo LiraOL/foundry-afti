@@ -37,6 +37,8 @@ export function pauseReason(doc) {
   const g = globallyPaused(doc.parent);
   if (g) return g;
   if (inConversation(doc)) return "talk";
+  if (game.combats.some(c => c.flags?.[A.MODULE_ID]?.auto && c.combatants.some(x => x.tokenId === doc.id))) return "combat";       // esperando a que tiren iniciativa
+  if (A.runOf(doc).errand) return "errand";
   return null;
 }
 
@@ -84,6 +86,7 @@ async function processScene(scene, T0, T1, { instant }) {
   for (const doc of scene.tokens) {
     if (!A.hasRoutine(doc) || pauseReason(doc)) continue;
     const r = A.routineOf(doc);
+    if (A.isTimer(r.current)) continue;       // de esas se ocupa timers.js
     // Pasos que han llegado a su hora.
     for (const { step } of A.crossed(r.steps, T0, T1)) {
       Hooks.callAll("afti.wauto.step", doc, step);
@@ -114,7 +117,7 @@ async function applyState(doc, T0, T1, { instant }) {
   const path = A.pathBetween(doc, T0, T1).map(c => A.topLeft(doc, c));
   if (!path.length) return;
   // El recorrido lo ha dibujado el GM: las paredes y las puertas cerradas no lo cortan.
-  const p = doc.move(path, { ...stamp(), autoRotate: false, showRuler: false, constrainOptions: { ignoreWalls: true, ignoreCost: true } })
+  const p = doc.move(path, { ...stamp(), autoRotate: false, showRuler: false, constrainOptions: { ignoreWalls: true, ignoreCost: true, ignoreTokens: true } })
     .catch(err => console.warn("AFTI | W.Auto movimiento", err))
     .finally(() => moving.delete(doc.id));
   moving.set(doc.id, p);

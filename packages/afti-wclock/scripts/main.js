@@ -7,6 +7,8 @@ const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
 const get = k => game.settings.get(MODULE_ID, k);
 const PHASES = ["dawn", "day", "dusk", "night"];
 export const PHASE_ICONS = { dawn: "fa-solid fa-cloud-sun", day: "fa-solid fa-sun", dusk: "fa-solid fa-cloud-moon", night: "fa-solid fa-moon" };
+/** Lo que puede ver cada jugador: todo · hora y fecha con interrogantes · también la fase · solo la fase · nada. */
+export const VIEWS = ["full", "unknown", "lost", "phase", "none"];
 let widget = null;
 let timer = null;
 
@@ -26,9 +28,10 @@ function registerSettings() {
   reg("phases", { scope: "world", config: false, type: Object, default: { dawn: 6, day: 8, dusk: 19, night: 21 } });
   reg("playerView", {
     scope: "world", config: true, type: String, default: "full",
-    choices: { full: "AFTI.WCLOCK.View.full", phase: "AFTI.WCLOCK.View.phase", none: "AFTI.WCLOCK.View.none" },
-    onChange: () => widget?.render()
+    choices: Object.fromEntries(VIEWS.map(v => [v, `AFTI.WCLOCK.View.${v}`])),
+    onChange: () => showWidget()
   });
+  reg("playerViews", { scope: "world", config: false, type: Object, default: {}, onChange: () => { showWidget(); refreshAll(); } });   // { id de usuario: vista }
   reg("widget", {
     scope: "client", player: true, config: true, type: String, default: "always",
     choices: { always: "AFTI.WCLOCK.Widget.always", change: "AFTI.WCLOCK.Widget.change", never: "AFTI.WCLOCK.Widget.never" },
@@ -107,6 +110,34 @@ function timeText(n = now()) {
 }
 function dateText(n = now()) {
   return L("AFTI.WCLOCK.DateFormat", { weekday: n.weekday, day: n.day, month: n.monthName, year: n.displayYear });
+}
+
+/** Lo que ve del reloj una persona: lo que el GM le haya puesto o, si no, lo de todos. Los GM lo ven todo. */
+function viewOf(user = game.user) {
+  if (user.isGM) return "full";
+  const own = get("playerViews")?.[user.id];
+  return VIEWS.includes(own) ? own : get("playerView");
+}
+/** Hora y fecha tal como las ve esta persona. */
+const shownTime = (n = now()) => (viewOf() === "full" ? timeText(n) : "??:??");
+const shownDate = (n = now()) => (viewOf() === "full" ? dateText(n) : L("AFTI.WCLOCK.DateUnknown"));
+
+/** Ventana del GM: qué ve del reloj cada jugador. */
+async function viewsDialog() {
+  if (!game.user.isGM) return;
+  const esc = AFTI.core.utils.escape, mine = get("playerViews") ?? {}, all = get("playerView");
+  const options = (sel, first = "") => first + VIEWS.map(v => `<option value="${v}" ${v === sel ? "selected" : ""}>${L(`AFTI.WCLOCK.View.${v}`)}</option>`).join("");
+  const rows = game.users.filter(u => !u.isGM).map(u => `<div class="form-group"><label><i class="fa-solid fa-circle" style="color:${u.color}"></i> ${esc(u.name)}${u.character ? ` <span class="afti-muted">${esc(u.character.name)}</span>` : ""}</label>
+    <div class="form-fields"><select name="${u.id}">${options(mine[u.id], `<option value="">${L("AFTI.WCLOCK.View.default")}</option>`)}</select></div></div>`).join("");
+  const data = await foundry.applications.api.DialogV2.prompt({
+    window: { title: L("AFTI.WCLOCK.Views"), icon: "fa-solid fa-eye" }, classes: ["afti-app"], position: { width: 480 }, rejectClose: false,
+    content: `<div class="form-group"><label><strong>${L("AFTI.WCLOCK.ViewAll")}</strong></label><div class="form-fields"><select name="all">${options(all)}</select></div></div><hr>${rows || `<p class="afti-muted">${L("AFTI.WCLOCK.NoPlayers")}</p>`}`,
+    ok: { label: L("AFTI.CORE.Save"), icon: "fa-solid fa-check", callback: (ev, button) => new foundry.applications.ux.FormDataExtended(button.form).object }
+  });
+  if (!data) return;
+  const { all: common, ...each } = data;
+  await game.settings.set(MODULE_ID, "playerView", common);
+  return game.settings.set(MODULE_ID, "playerViews", Object.fromEntries(Object.entries(each).filter(([, v]) => v)));
 }
 
 /* ------------------------------------------------------------------ */
@@ -198,12 +229,14 @@ function onUpdateWorldTime(worldTime, dt, options = {}) {
   // Cambio notable (saltos, cambio de hora o de fase): el widget se despliega un momento.
   const realtime = !!options?.afti?.realtime;
   const notable = dt < 0 || (!realtime && dt >= minutes(1)) || a.hour !== b.hour || a.phase !== b.phase;
-  if (notable) widget?.flash();
+  // A quien no puede ver la hora no se le avisa de que ha cambiado: sería una pista.
+  const view = viewOf();
+  if (view === "full" ? notable : view !== "lost" && a.phase !== b.phase) widget?.flash();
   else widget?.refresh();
 }
 
 function showWidget() {
-  const hidden = widgetMode() === "never" || (!game.user.isGM && get("playerView") === "none");
+  const hidden = widgetMode() === "never" || viewOf() === "none";
   if (hidden) return widget?.close();
   widget ??= new ClockWidget();
   widget.render({ force: true });
@@ -215,11 +248,11 @@ function createApi() {
   return {
     now, phaseAt, daylight, sunAngle, advance, setTime, setDate, start, stop, minutes, hours,
     rest, restDialog, restMinutes, dateDialog,
-    timeText, dateText, PHASES, PHASE_ICONS,
+    timeText, dateText, shownTime, shownDate, viewOf, viewsDialog, PHASES, PHASE_ICONS,
     isRunning: () => get("mode") === "realtime" && get("running"),
     pausedReason,
     phaseLabel: p => L(`AFTI.WCLOCK.Phase.${p}`),
-    open: () => { widget ??= new ClockWidget(); return widget.render({ force: true }); }
+    open: () => { if (viewOf() === "none") return null; widget ??= new ClockWidget(); return widget.render({ force: true }); }
   };
 }
 

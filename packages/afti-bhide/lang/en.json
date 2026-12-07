@@ -101,5 +101,21 @@
   "AFTI.BHIDE.Tries.party": "Whole party",
   "AFTI.BHIDE.Tries.used": "Used: {list}",
   "AFTI.BHIDE.Tries.none": "Nobody has searched here yet.",
-  "AFTI.BHIDE.Tries.reset": "Give the tries back"
+  "AFTI.BHIDE.Tries.reset": "Give the tries back",
+  "AFTI.BHIDE.Method.chosen": "Choose who sees it",
+  "AFTI.BHIDE.MethodHint.chosen": "No rolls: nobody sees it, except those you set to “Always sees it” below.",
+  "AFTI.BHIDE.Who.auto": "By the roll",
+  "AFTI.BHIDE.Who.sees": "Always sees it",
+  "AFTI.BHIDE.Who.blind": "Never sees it",
+  "AFTI.BHIDE.Who.title": "Who sees it",
+  "AFTI.BHIDE.Who.column": "Decide by hand",
+  "AFTI.BHIDE.Who.chosen": "chosen by hand",
+  "AFTI.BHIDE.Who.nobody": "There are no player characters.",
+  "AFTI.BHIDE.Who.friends": "Who always sees me",
+  "AFTI.BHIDE.Who.share": "When found, it is seen by",
+  "AFTI.BHIDE.Who.shareDefault": "As in the settings",
+  "AFTI.BHIDE.Who.rollOnly": "Only with a roll (passive perception is not enough)",
+  "AFTI.BHIDE.Who.known": "Already known by",
+  "AFTI.BHIDE.Who.seesList": "Always seen by: {names}",
+  "AFTI.BHIDE.Who.blindList": "Never seen by: {names}"
 }

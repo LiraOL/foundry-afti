@@ -28,6 +28,10 @@ El flujo `.github/workflows/release.yml` crea la release con los 18 zip, sus man
 | Valor fijo al esconder | Es la CD exacta: no se le suma la luz ni el clima. La tirada y el Sigilo pasivo sí los suman. |
 | Quién descubre lo escondido | Solo quien busca, por defecto. Una puerta descubierta la ven todos. |
 | Noche | Cuenta desde el 70 % de oscuridad. Se calcula en cada cliente a partir de la ficha, sin cambiar tokens ni escenas. Un token con visión en la oscuridad puesta a mano también vale. |
+| Distancia con colores | Usa la velocidad de la ficha para el tipo de movimiento elegido, y el doble para correr. En combate cuenta lo ya movido en el turno; fuera de él, cada movimiento empieza de cero. |
+| Opciones de las trampas | El GM resuelve la tirada y las consecuencias: la dificultad no llega a la pantalla del jugador. Añadir una opción desmarca «Quien la descubre no la pisa». |
+| Rutinas por tiempo | Las cuenta el navegador del GM responsable (`timers.js`), con la partida sin pausa. No usan el reloj del mundo. |
+| Interrupciones | Se comprueban en el GM responsable (`alerts.js`). «Ver» tiene en cuenta las paredes, la oscuridad y si el personaje está escondido. Las puertas que abre un PNJ en su camino no cuentan. |
 | Pasos y llaves | Los pasos no saltan al teletransportar un token. El GM no necesita la llave: quita el cerrojo con clic derecho en la puerta. |
 | Quién está en una conversación | Cuenta el usuario que metió a cada personaje, no los permisos: en muchas mesas todos son propietarios de todos los personajes. |
 | Lo que ve quien se une | Las líneas desde que entra. Las anteriores que oyó desde cerca siguen en su chat. |
@@ -46,6 +50,7 @@ El código está en `packages/afti-core/scripts/mobile/` y el estilo en `package
 | `tile(id, { icon, label, order, test, run })` | Botón en *Más*. |
 | `nearby(id, (token, { far }) => [{ id, icon, label, distance, rect, run }])` | Botones junto al pulgar según lo que hay cerca. Con `far`, todo lo que el jugador puede ver: sirve para acercarse al tocarlo. |
 | `refresh()` | Volver a calcular lo que hay cerca. |
+| `known(punto)` | Si el jugador ve o ha explorado ese punto: para no enseñar lo que no conoce. |
 | `open(hoja)`, `openSide(pestaña)`, `close()`, `current` | Abrir, cerrar y saber qué hay abierto. |
 
 | Hook | Cuándo |
@@ -69,24 +74,26 @@ Foundry escribe en el objeto de opciones que recibe `update`, `createEmbeddedDoc
 - *Grupos:* varios en el mismo mundo, y el grupo en juego en descansos, viajes, reputación y reparto de monedas.
 - *Wallet y Rep:* avisos animados, cambios de nivel, efecto de la reputación en los precios, reputación por grupo y por personaje.
 - *Shopy y Loot:* añadir objetos, comprar, vender y regatear; tendero que muere con la tienda abierta, saquearlo, y cierre del botín al revivir.
-- *W.Clock:* plegar, arrastrar, modos de visualización, tiempo real y pausa, cambio de fecha, descansos corto y largo con varios personajes.
-- *W.Light:* noche con visión en la oscuridad, sin ella y con una antorcha; escena con la oscuridad bloqueada.
-- *B.Hide:* esconder con valor fijo y con Sigilo pasivo, informe privado al GM, búsqueda con Percepción alta y baja y con paredes de por medio, puertas y mecanismos secretos, percepción pasiva, límite de intentos por personaje.
-- *B.Interact:* placas, trampas, zonas y puertas; sonidos, daño, texto, espera, teletransporte y reputación; filtros, reinicio y palancas. Pasos con pregunta, de vuelta y con todo el grupo; puertas con llave; colocar y guardar trampas del compendio.
+- *W.Clock:* plegar, arrastrar, modos de visualización, interrogantes para un solo jugador, tiempo real y pausa, cambio de fecha, descansos corto y largo con varios personajes.
+- *W.Light:* noche con visión en la oscuridad, sin ella y con una antorcha; escena con la oscuridad bloqueada; anochecer gradual.
+- *Distancia con colores:* los tres colores al arrastrar, y lo movido en el turno en combate.
+- *B.Hide:* esconder con valor fijo y con Sigilo pasivo, informe privado al GM, búsqueda con Percepción alta y baja y con paredes de por medio, puertas y mecanismos secretos, percepción pasiva, límite de intentos por personaje. Quién lo ve, elegido a mano; criatura escondida en un combate; descubrimiento para quien busca y para todo el grupo.
+- *B.Interact:* placas, trampas, zonas y puertas; sonidos, daño, texto, espera, teletransporte y reputación; filtros, reinicio y palancas. Pasos con pregunta, de vuelta y con todo el grupo; puertas con llave; colocar y guardar trampas del compendio. Editar una trampa desde el mapa; opciones para los jugadores con y sin herramientas, al conseguirlas y al fallarlas, en trampas y en un cofre.
 - *B.Fog:* diagnóstico, «Ver como el grupo», tokens recordados al recargar y al reiniciar la niebla.
-- *W.Control:* ordenar y plegar secciones.
+- *W.Control:* ordenar y plegar secciones; fijar en columnas, alto de cada una, guardar y cargar una disposición, botones propios.
+- *Afti Tools:* abrir, ajustes, y desactivar y activar un módulo con otros que lo necesitan.
 - *W.Weather:* zonas de interior independientes y cambio del sonido al entrar.
-- *W.Auto:* rutinas por hora, caminar a través de paredes y saltos de varias horas.
+- *W.Auto:* rutinas por hora y saltos de varias horas; rutinas por tiempo con la escena activa y con un jugador en ella; interrupciones al ver a un personaje, saltar una trampa, abrirse una puerta y recibir daño; acudir y volver, cruzando puertas y rodeando enemigos; combate y conversación automáticos.
 - *W.Travel:* viaje por horas y por días, raciones, llegada, y encuentro con el grupo en juego.
 - *CallGM:* llamada, lista y respuesta.
-- *Interfaz para móvil,* en un navegador de escritorio con tamaño de teléfono (vertical y horizontal) y de tableta: gestos, caminos, puertas, palanca y cofre; ataque, daño y conjuros; combate; conversación, compra y botín; chat, diarios, ajustes y ficha completa; viaje a otra escena; corte de red; modo zurdo; apagarla.
+- *Interfaz para móvil,* en un navegador de escritorio con tamaño de teléfono (vertical y horizontal) y de tableta: gestos, caminos con puntos de paso, puertas, palanca, cofre y opciones de una trampa; objetivos, también uno mismo; cosas escondidas que no salen hasta descubrirlas; ataque, daño y conjuros; combate; conversación, compra y botín; chat, diarios, ajustes y ficha completa; viaje a otra escena; corte de red; modo zurdo; apagarla.
 - *Ajustes:* un jugador solo ve sus preferencias.
 
 **Pendiente de probar en Foundry**
 
 - Interfaz para móvil en un teléfono de verdad, Android y iPhone: el teclado, el rendimiento del mapa, la vibración y la pantalla encendida. Y con un sistema que no sea D&D 5e.
 - W.Control: sacar una sección o el panel entero a otra ventana, y devolverlos.
-- B.Hide: límite de intentos por grupo y descubrimiento compartido con todo el grupo.
+- B.Hide: límite de intentos por grupo.
 - Grupos: paso de la reputación que ya había al primer grupo que se crea.
 - B.Interact: exportar e importar el compendio de trampas, y el efecto de las acciones de luz, sonido ambiental, diario, macro, pausa, botín, tienda y clima.
 - Instalación con un solo enlace en un Foundry limpio.

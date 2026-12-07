@@ -25,7 +25,7 @@
   "AFTI.WCLOCK.Settings.tickSeconds.name": "Intervalo de avance (s reales)",
   "AFTI.WCLOCK.Settings.tickSeconds.hint": "Cada cuánto avanza el reloj en tiempo real.",
   "AFTI.WCLOCK.Settings.playerView.name": "Qué ven los jugadores",
-  "AFTI.WCLOCK.Settings.playerView.hint": "Hora completa, solo la fase del día o nada.",
+  "AFTI.WCLOCK.Settings.playerView.hint": "Hora completa, interrogantes, solo la fase del día o nada. Para cambiarlo a una persona en concreto, usa el botón del ojo del reloj.",
   "AFTI.WCLOCK.Settings.showWidget.name": "Mostrar el reloj",
   "AFTI.WCLOCK.Settings.showWidget.hint": "Muestra el widget de hora en este dispositivo.",
   "AFTI.WCLOCK.Drag": "Arrastrar",
@@ -65,5 +65,13 @@
   "AFTI.WCLOCK.Rest.Advance": "Avanzar el reloj {span}",
   "AFTI.WCLOCK.Rest.Go": "Descansar",
   "AFTI.WCLOCK.Rest.Done": "{type}: {names}.",
-  "AFTI.WCLOCK.Rest.Failed": "No han podido descansar: {names}."
+  "AFTI.WCLOCK.Rest.Failed": "No han podido descansar: {names}.",
+  "AFTI.WCLOCK.View.unknown": "Interrogantes en la hora y la fecha",
+  "AFTI.WCLOCK.View.lost": "Interrogantes en todo, también en la fase del día",
+  "AFTI.WCLOCK.View.default": "Lo mismo que todos",
+  "AFTI.WCLOCK.Views": "Quién ve la hora",
+  "AFTI.WCLOCK.ViewAll": "Todos los jugadores",
+  "AFTI.WCLOCK.NoPlayers": "No hay jugadores en este mundo.",
+  "AFTI.WCLOCK.DateUnknown": "??? ?? de ???",
+  "AFTI.WCLOCK.PhaseUnknown": "???"
 }

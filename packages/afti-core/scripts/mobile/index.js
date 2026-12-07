@@ -6,10 +6,12 @@
 import { MODULE_ID, L, esc, isOn, el, buzz, mount, unmount, openSheet, openSide, closeSide, closeSheet, current, sideOpen, addUnread, setUnread, toast, defineActions, refreshSheet } from "./shell.js";
 import { hero, myToken } from "./who.js";
 import { listen, resetGestures, watchPlacing, placeActions } from "./gestures.js";
-import { padHTML, bindPad, go, cancelPlan, centerOn } from "./route.js";
+import { padHTML, bindPad, go, cancelPlan, centerOn, addStop, undoStop, known, findPath } from "./route.js";
 import { drawNearby, refreshNearby, nearbyActions, addSource } from "./nearby.js";
 import { registerHero, topHTML, meActions, rollInitiative } from "./hero.js";
 import { registerDice } from "./dice.js";
+import { drawTargets, targetActions } from "./targets.js";
+import { speedOf, usedOf, gradeOf } from "../movement.js";
 import { registerMore, addTile } from "./more.js";
 
 const get = k => game.settings.get(MODULE_ID, k);
@@ -36,6 +38,7 @@ function start() {
   bindPad(el(".am-pad"));
   drawTop();
   drawTurn();
+  drawTargets();
   drawNearby(true);
   ticker = setInterval(watchPlacing, 250);
   stayAwake();
@@ -111,17 +114,19 @@ const drawTopSoon = foundry.utils.debounce(drawTop, 60);
 function drawTurn() {
   const box = el(".am-turn");
   if (!box) return;
-  const c = game.combat, list = c?.scene && c.scene !== canvas.scene ? [] : [...(c?.turns ?? [])].filter(t => !t.hidden || game.user.isGM);
+  const c = game.combat, list = c?.scene && c.scene !== canvas.scene ? [] : [...(c?.turns ?? [])].filter(t => game.user.isGM || (!t.hidden && !AFTI.core.visibility.conceals(t.token?.object)));       // quien está escondido no sale
   box.hidden = !list.length;
   if (!list.length) { myTurn = false; return; }
-  const now = c.started ? c.combatant : null, mine = !!now?.isOwner && !game.user.isGM && (now.actor === hero() || now.players.includes(game.user));
+  const now = c.started && list.includes(c.combatant) ? c.combatant : null, mine = !!now?.isOwner && !game.user.isGM && (now.actor === hero() || now.players.includes(game.user));
   const pending = list.find(t => t.initiative === null && t.isOwner && t.actor === hero());
   const start = Math.max(0, list.indexOf(now)), order = [...list.slice(start), ...list.slice(0, start)];
   const button = pending ? `<button type="button" class="am-btn primary" data-am="initiative"><i class="fa-solid fa-dice-d20"></i> ${L("RollInit")}</button>`
     : mine ? `<button type="button" class="am-btn primary" data-am="endTurn"><i class="fa-solid fa-forward-step"></i> ${L("EndTurn")}</button>` : "";
+  const token = mine ? now.token?.object : null, speed = token ? speedOf(token) : 0, used = speed ? usedOf(token) : 0;
+  const walked = speed ? `<small class="am-walked ${gradeOf(used, speed)}"><i class="fa-solid fa-person-walking"></i> ${esc(used)} / ${esc(speed)}</small>` : "";
   box.classList.toggle("mine", mine);
   box.innerHTML = `<div class="am-order">${order.map(t => `<span class="${t === now ? "now" : ""} ${t.isDefeated ? "out" : ""} ${t.isOwner ? "own" : ""}" title="${esc(t.name)}"><img src="${esc(t.img ?? "icons/svg/mystery-man.svg")}" alt=""></span>`).join("")}</div>
-    <b>${c.started ? (mine && now.actor === hero() ? L("YourTurn") : esc(now?.name ?? "")) : L("NotStarted")}</b>${button}`;
+    <b>${c.started ? (mine && now.actor === hero() ? L("YourTurn") : esc(now?.name ?? L("OtherTurn"))) : L("NotStarted")}${walked}</b>${button}`;
   if (mine && !myTurn) buzz([60, 60, 120]);
   myTurn = mine;
 }
@@ -191,8 +196,8 @@ export function initMobile() {
   registerDice();
   registerMore();
   defineActions({
-    ...meActions, ...placeActions, ...nearbyActions,
-    go, goCancel: cancelPlan, center: () => centerOn(), chat: () => openSide("chat"),
+    ...meActions, ...placeActions, ...nearbyActions, ...targetActions,
+    go, goCancel: cancelPlan, stop: addStop, stopUndo: undoStop, center: () => centerOn(), chat: () => openSide("chat"),
     endTurn: () => game.combat?.nextTurn(), initiative: () => rollInitiative(hero())
   });
 
@@ -225,8 +230,8 @@ export function readyMobile() {
 
   Hooks.on("createChatMessage", onMessage);
   Hooks.on("renderChatMessageHTML", (message, html) => { if (message.isAuthor && message.isRoll) html.classList.add("am-own-roll"); });       // ya sale en grande
-  for (const h of ["updateActor", "controlToken", "afti.core.mobileHero", "updateUser", "createActiveEffect", "deleteActiveEffect", "updateItem"]) Hooks.on(h, () => isOn() && drawTopSoon());
-  for (const h of ["updateCombat", "createCombat", "deleteCombat", "createCombatant", "updateCombatant", "deleteCombatant", "combatTurnChange", "canvasReady", "controlToken"]) Hooks.on(h, () => isOn() && drawTurnSoon());
+  for (const h of ["updateActor", "controlToken", "afti.core.mobileHero", "updateUser", "createActiveEffect", "deleteActiveEffect", "updateItem", "updateCombat", "createCombat", "deleteCombat", "createCombatant", "deleteCombatant"]) Hooks.on(h, () => isOn() && drawTopSoon());
+  for (const h of ["updateCombat", "createCombat", "deleteCombat", "createCombatant", "updateCombatant", "deleteCombatant", "combatTurnChange", "canvasReady", "controlToken", "moveToken", "updateToken"]) Hooks.on(h, () => isOn() && drawTurnSoon());
   Hooks.on("canvasReady", () => {
     if (!isOn()) return;
     resetGestures();
@@ -244,6 +249,10 @@ export const mobile = {
   isPhone, open: openSheet, openSide, close: () => { closeSheet(); closeSide(); },
   /** Botones junto al pulgar según lo que hay cerca: fn(token) → [{ id, icon, label, distance, rect, run }] */
   nearby: addSource, refresh: refreshNearby,
+  /** ¿El jugador ve ese punto o lo ha explorado? */
+  known,
+  /** Camino de un token hasta una posición, rodeando las paredes: [{x, y}], o null. */
+  findPath,
   /** Botón grande en «Más»: { icon, label, order, test, run } */
   tile: addTile,
   get current() { return current() ?? sideOpen(); }

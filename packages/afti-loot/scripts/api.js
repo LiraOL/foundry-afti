@@ -342,14 +342,15 @@ export async function markOpened(doc, userIds) {
 export function nearby(tokenDoc, range = 2) {
   const scene = tokenDoc?.parent;
   if (!scene) return [];
-  const out = [];
+  const out = [], known = t => game.user.isGM || !t.object || t.object.isVisible;       // ni escondido ni fuera de la vista
   for (const t of scene.tokens) {
-    if (t === tokenDoc || !isLootable(t) || !canOpen(t) || isEmpty(t)) continue;
+    if (t === tokenDoc || !isLootable(t) || !canOpen(t) || isEmpty(t) || !known(t)) continue;
     const d = AFTI.core.utils.distance(tokenDoc, t);
     if (d <= range) out.push({ doc: t, d });
   }
   for (const t of scene.tiles) {
     if (!isLootable(t) || !canOpen(t)) continue;
+    if (!game.user.isGM && (t.hidden || (AFTI.core.has("afti-binteract") && !AFTI.binteract.isDetected(t, tokenDoc.actor)))) continue;
     const d = AFTI.core.utils.distanceToPoint(tokenDoc, AFTI.core.utils.tileRect(t).center);
     if (d <= range + Math.max(t.width, t.height) / canvas.grid.size / 2) out.push({ doc: t, d });
   }

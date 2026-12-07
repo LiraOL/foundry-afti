@@ -9,7 +9,7 @@
  */
 import { isOn, buzz, L, el, closeSheet } from "./shell.js";
 import { myToken } from "./who.js";
-import { planTo, planBeside, planHits, cancelPlan, hasPlan, go } from "./route.js";
+import { planTo, planBeside, planHits, cancelPlan, hasPlan, routing, go } from "./route.js";
 import { nearbyAt, farAt } from "./nearby.js";
 
 const SLOP = 10, LONG = 500;
@@ -110,8 +110,11 @@ Hooks.on("afti.core.mobileCancel", () => { if (placing) cancelPlacing(); });
 /*  Toques                                                             */
 /* ------------------------------------------------------------------ */
 
+/** isVisible se calcula al momento; visible puede ir un instante por detrás cuando alguien se acaba de esconder. */
+export const seesToken = t => t.visible && t.isVisible;
+
 function tokenAt(p, r) {
-  const hits = canvas.tokens.placeables.filter(t => t.visible && !t.isPreview
+  const hits = canvas.tokens.placeables.filter(t => seesToken(t) && !t.isPreview
     && p.x >= t.x - r && p.x <= t.x + t.w + r && p.y >= t.y - r && p.y <= t.y + t.h + r);
   const d = t => Math.hypot(t.center.x - p.x, t.center.y - p.y);
   return hits.sort((a, b) => d(a) - d(b))[0] ?? null;
@@ -120,9 +123,14 @@ function tokenAt(p, r) {
 function tap(x, y) {
   const p = toWorld(x, y), r = 10 / canvas.stage.scale.x;       // los dedos no apuntan tan fino como el ratón
   document.activeElement?.blur?.();
+  closeSheet();       // con una hoja abierta, tocar el mapa la cierra y hace lo de siempre
   if (planHits(p)) return go();
   const mine = myToken();
   const token = tokenAt(p, 0) ?? tokenAt(p, r);
+  if (routing() && mine) {
+    buzz(8);
+    return token && token !== mine && planBeside(token.bounds, mine) ? undefined : planTo(p, mine);
+  }
   if (token) {
     cancelPlan();
     buzz(8);
@@ -130,7 +138,7 @@ function tap(x, y) {
     return Hooks.callAll("afti.core.mobileToken", token);
   }
   const wide = Math.clamp(26 / canvas.stage.scale.x, 30, canvas.grid.size * 0.42);       // menos de media casilla: el centro de la de al lado es «ir allí»
-  const door = canvas.walls.doors.map(w => w.doorControl).filter(c => c?.visible && Math.hypot(c.center.x - p.x, c.center.y - p.y) < wide)
+  const door = canvas.walls.doors.map(w => w.doorControl).filter(c => c && seesDoor(c) && Math.hypot(c.center.x - p.x, c.center.y - p.y) < wide)
     .sort((a, b) => Math.hypot(a.center.x - p.x, a.center.y - p.y) - Math.hypot(b.center.x - p.x, b.center.y - p.y))[0];
   if (door) { cancelPlan(); buzz(12); return useDoor(door); }
   const thing = nearbyAt(p);
@@ -143,6 +151,9 @@ function tap(x, y) {
   const far = farAt(p, mine);       // un cofre o una palanca: se va al lado, no encima
   if (!far || !planBeside(far.rect, mine)) planTo(p, mine);
 }
+
+/** Las puertas secretas no existen para un jugador, aunque la escena no use la visión de los tokens. */
+export const seesDoor = control => control.visible && (game.user.isGM || control.wall.document.door !== CONST.WALL_DOOR_TYPES.SECRET);
 
 /** El mismo camino que el clic: las puertas con llave o con evento se enteran. */
 export function useDoor(control) {
@@ -198,6 +209,7 @@ function onMove(ev) {
     if (Math.hypot(f.x - g.x, f.y - g.y) < SLOP) return;
     g.moved = true;
     clearTimeout(g.timer);
+    if (g.kind === "token") cancelPlan();       // se empieza de nuevo desde el token
   }
   if (g.kind === "place") { spot = { x: f.x, y: Math.max(40, f.y - 40) }; return mouse("pointermove", spot); }   // por encima del dedo, para verlo
   if (g.kind === "token") {

@@ -1,5 +1,6 @@
 import * as W from "./api.js";
 import * as V from "./vision.js";
+import { fade, watchNight } from "./fade.js";
 import { Projections } from "./projections.js";
 import { SceneLightEditor, LightEditor } from "./apps/editors.js";
 
@@ -23,6 +24,7 @@ function registerSettings() {
     scope: "world", config: true, type: Number, default: 0.7, range: { min: 0.3, max: 1, step: 0.05 },
     onChange: () => { V.reset(); Hooks.callAll("afti.wlight.vision"); }
   });
+  reg("nightFade", { scope: "client", player: true, config: true, type: Number, default: 4, range: { min: 0, max: 15, step: 1 } });
 }
 
 /** Escenas que gestiona el GM activo: la activa y la que está viendo. */
@@ -75,7 +77,7 @@ function createApi() {
     targetAt: W.targetAt,
     sceneConfig: W.sceneConfig,
     scheduledOn: W.scheduledOn,
-    night: { applies: V.applies, isNight: V.isNight, darkSight: V.darkSight, refresh: V.refresh },
+    night: { applies: V.applies, isNight: V.isNight, darkSight: V.darkSight, refresh: V.refresh, fade },
     refreshProjections: () => projections.refresh(),
     openSceneConfig: (scene = canvas.scene) => new SceneLightEditor({ scene }).render({ force: true }),
     openLightConfig: light => new LightEditor({ light: light.document ?? light }).render({ force: true }),
@@ -86,6 +88,7 @@ function createApi() {
 Hooks.once("init", () => {
   registerSettings();
   V.patchGlobalLight();
+  watchNight();
   const api = createApi();
   game.modules.get(MODULE_ID).api = api;
   AFTI.core.register({ id: MODULE_ID, key: "wlight", name: "W.Light", category: "mundo", api });

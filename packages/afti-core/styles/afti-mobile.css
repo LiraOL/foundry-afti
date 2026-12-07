@@ -44,6 +44,7 @@
 #afti-mobile .am-btn.bad { background: var(--am-bad); color: #fff; }
 #afti-mobile .am-btn.on { background: #5a3a12; box-shadow: inset 0 0 0 2px var(--am-gold); }
 #afti-mobile .am-btn.tall, .am-offer .am-btn.tall { min-height: 56px; font-size: 1.1rem; }
+#afti-mobile .am-btn:disabled { opacity: 0.4; }
 
 #afti-mobile .am-row { display: flex; align-items: center; gap: 8px; }
 #afti-mobile .am-wrap { flex-wrap: wrap; }
@@ -74,8 +75,9 @@
 #afti-mobile .am-me b { font-size: 0.9rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #afti-mobile .am-me em { flex: none; font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; }
 #afti-mobile .am-me sup { color: #8ec7f0; font-size: 0.65em; }
-#afti-mobile .am-me .ac { color: var(--am-dim); }
-#afti-mobile .am-me .ac i { margin-right: 3px; font-size: 0.8em; }
+#afti-mobile .am-me em > i { margin-right: 4px; color: #e0736c; font-size: 0.8em; }
+#afti-mobile .am-me em > small { font-size: 0.8em; }
+#afti-mobile .am-me .ac > i { color: #9fc3dd; }
 #afti-mobile .am-mini { display: block; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.15); overflow: hidden; }
 #afti-mobile .am-mini > i { display: block; height: 100%; background: #62b56e; }
 #afti-mobile .am-mini.mid > i { background: #d9a02f; }
@@ -85,11 +87,24 @@
 #afti-mobile .am-turn.mine { border-color: var(--am-gold); box-shadow: 0 0 14px rgba(224, 173, 76, 0.5); }
 #afti-mobile .am-turn > b { flex: 1; min-width: 0; font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #afti-mobile .am-turn .am-btn { min-height: 40px; padding: 0 12px; font-size: 0.9rem; white-space: nowrap; }
+#afti-mobile .am-walked { display: block; font-weight: 600; } #afti-mobile .am-walked.ok { color: #7bd58b; } #afti-mobile .am-walked.dash { color: #f2c934; } #afti-mobile .am-walked.no { color: #ff7d75; }
 #afti-mobile .am-order { flex: 0 1 auto; display: flex; gap: 4px; max-width: 38vw; overflow: hidden; }
 #afti-mobile .am-order img { display: block; width: 30px; height: 30px; border-radius: 50%; object-fit: cover; object-position: top; opacity: 0.6; border: 2px solid transparent; }
 #afti-mobile .am-order .own img { border-color: #8ec7f0; }
 #afti-mobile .am-order .now img { opacity: 1; border-color: var(--am-gold); }
 #afti-mobile .am-order .out { filter: grayscale(1) brightness(0.5); }
+
+/* Objetivos marcados */
+#afti-mobile .am-targets { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 60px); left: 8px; right: 8px; z-index: 40; display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; pointer-events: none; }
+#afti-mobile .am-turn:not([hidden]) + .am-targets { top: calc(env(safe-area-inset-top, 0px) + 112px); }
+#afti-mobile .am-targets > i { flex: none; display: grid; place-content: center; width: 30px; height: 30px; border-radius: 50%; background: var(--am-bad); color: #fff; }
+#afti-mobile .am-aim { flex: none; display: flex; align-items: center; height: 40px; border-radius: 20px; background: rgba(23, 18, 31, 0.92); border: 1px solid var(--am-bad); pointer-events: all; }
+#afti-mobile .am-aim button:first-child { display: flex; align-items: center; gap: 6px; height: 100%; padding: 0 0 0 5px; }
+#afti-mobile .am-aim button:last-child { width: 34px; height: 100%; color: var(--am-dim); }
+#afti-mobile .am-aim img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; object-position: top; }
+#afti-mobile .am-aim b { max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.85rem; font-weight: 600; }
+#afti-mobile .am-aim small { white-space: nowrap; }
+#afti-mobile .am-aim-none { flex: none; height: 40px; padding: 0 12px; border-radius: 20px; background: rgba(23, 18, 31, 0.92); color: var(--am-dim); font-size: 0.85rem; pointer-events: all; }
 
 #afti-mobile .am-toast {
   position: fixed; top: calc(env(safe-area-inset-top, 0px) + 10px); left: 50%; z-index: 9100; display: flex; align-items: center; gap: 14px; max-width: calc(100vw - 24px); padding: 8px 18px 8px 12px;
@@ -110,6 +125,8 @@
 .am-left #afti-mobile .am-near { align-items: flex-start; }
 #afti-mobile .am-near-btn { display: flex; align-items: center; gap: 8px; max-width: 100%; min-height: var(--am-key); padding: 4px 14px 4px 12px; border-radius: 24px; background: var(--am-gold); color: #1d1406; font-weight: 600; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5); pointer-events: all; animation: am-in 0.2s ease-out; }
 #afti-mobile .am-near-btn + .am-near-btn { background: var(--am-bg3); color: var(--am-text); border: 1px solid var(--am-line); }
+#afti-mobile .am-near.spread { max-height: 52vh; overflow-y: auto; pointer-events: all; scrollbar-width: none; }
+#afti-mobile .am-near.spread .am-near-btn { flex: none; }
 #afti-mobile .am-near-btn span { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; font-size: 0.92rem; text-align: left; line-height: 1.15; }
 #afti-mobile .am-pad { flex: none; display: grid; grid-template-columns: repeat(3, 48px); grid-auto-rows: 48px; border-radius: 24px; background: rgba(23, 18, 31, 0.62); border: 1px solid var(--am-line); pointer-events: all; touch-action: none; }
 #afti-mobile .am-pad button { display: grid; place-content: center; font-size: 1.15rem; touch-action: none; -webkit-touch-callout: none; border-radius: 16px; }
@@ -121,6 +138,10 @@
 /* Confirmar: ir a una casilla, colocar una zona */
 #afti-mobile .am-ask { position: fixed; left: 8px; right: 8px; bottom: calc(var(--am-floor) + 8px); z-index: 45; display: flex; gap: 8px; padding: 8px; border-radius: 18px; background: var(--am-bg2); border: 1px solid var(--am-line); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55); }
 #afti-mobile .am-ask .am-btn { min-height: 52px; }
+#afti-mobile .am-go { background: var(--am-gold); color: #1d1406; line-height: 1.15; } #afti-mobile .am-go small { display: block; color: inherit; font-weight: 600; }
+#afti-mobile .am-go.ok { background: #57b969; color: #08210e; } #afti-mobile .am-go.dash { background: #f2c934; color: #2a2003; } #afti-mobile .am-go.no { background: #c93f37; color: #fff; }
+#afti-mobile .am-stop { flex-direction: column; gap: 2px; padding: 4px 10px; } #afti-mobile .am-stop small { color: inherit; font-size: 0.7rem; }
+#afti-mobile .am-say { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; color: #ff9d96; font-weight: 600; }
 #afti-mobile:has(.am-ask:not([hidden])) .am-thumb { display: none; }
 
 /* ---------- Hojas ---------- */
@@ -140,6 +161,12 @@
 #afti-mobile .am-head { display: flex; align-items: center; gap: 12px; }
 #afti-mobile .am-head img { flex: none; width: 52px; height: 52px; border-radius: 12px; object-fit: cover; object-position: top; background: var(--am-bg3); }
 #afti-mobile .am-head > div { flex: 1; min-width: 0; }
+#afti-mobile .am-head.small img { width: 40px; height: 40px; } #afti-mobile .am-head.small h2 { font-size: 1.05rem; line-height: 1.15; }
+#afti-mobile .am-keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(68px, 1fr)); gap: 6px; }
+#afti-mobile .am-keys button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 54px; padding: 4px; border-radius: 12px; background: var(--am-bg3); }
+#afti-mobile .am-keys i { font-size: 1.1rem; } #afti-mobile .am-keys span { font-size: 0.76rem; font-weight: 600; line-height: 1.1; text-align: center; }
+#afti-mobile .am-keys .primary { background: var(--am-gold); color: #1d1406; } #afti-mobile .am-keys .bad { background: var(--am-bad); color: #fff; } #afti-mobile .am-keys .on { background: #5a3a12; box-shadow: inset 0 0 0 2px var(--am-gold); }
+#afti-mobile .am-sheet[data-sheet=token] .am-body { gap: 8px; padding-bottom: 10px; }
 #afti-mobile .am-card { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 14px; background: var(--am-bg2); }
 #afti-mobile .am-card.am-row { flex-direction: row; }
 #afti-mobile .am-conc { border: 1px solid #6f58a8; }
@@ -335,6 +362,8 @@
   #afti-mobile .am-ask { left: auto; width: 360px; } .am-left #afti-mobile .am-ask { right: auto; }
   #afti-mobile .am-sheet { left: auto; right: var(--am-rail); top: 0; width: min(430px, 62vw); max-height: none; border-radius: 0; border-left: 1px solid var(--am-line); }
   .am-left #afti-mobile .am-sheet { right: auto; left: var(--am-rail); }
+  #afti-mobile .am-targets, #afti-mobile .am-turn:not([hidden]) + .am-targets { top: 60px; right: calc(var(--am-rail) + 8px); }
+  .am-left #afti-mobile .am-targets { left: calc(var(--am-rail) + 8px); right: 8px; }
   #afti-mobile .am-turn { left: calc(34vw + 16px); right: calc(var(--am-rail) + 116px); top: 8px; }       /* el hueco de la derecha es del reloj */
   .am-left #afti-mobile .am-turn { left: calc(34vw + var(--am-rail) + 16px); right: 116px; }
   .am-left #afti-mobile .am-top { left: calc(var(--am-rail) + 8px); }

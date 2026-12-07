@@ -1,3 +1,4 @@
+import { renderOptions } from "./options-editor.js";
 import { MODULE_ID, TYPES, ICONS, dataOf, defaults, reset } from "../api.js";
 
 const { ApplicationV2 } = foundry.applications.api;
@@ -48,6 +49,8 @@ export class InteractConfig extends ApplicationV2 {
       </fieldset>
       <fieldset class="afti-fieldset"><legend>${L("AFTI.BINTERACT.Field.detect")}</legend>
         <label class="afti-row"><input type="number" name="detect" value="${d.detect?.passive ?? ""}" min="1" style="width:4rem" placeholder="—"> ${L("AFTI.BINTERACT.DetectHint")}</label>
+        <div class="afti-row"><label class="afti-row">${L("AFTI.BINTERACT.Share.label")} <select name="share">${["", "finder", "party"].map(v => opt(v, L(`AFTI.BINTERACT.Share.${v || "default"}`), d.detect?.share)).join("")}</select></label>
+        <label class="afti-row"><input type="checkbox" name="rollOnly" ${d.detect?.rollOnly ? "checked" : ""}> ${L("AFTI.BINTERACT.RollOnly")}</label></div>
         ${d.detectedBy?.length ? `<p class="afti-muted">${L("AFTI.BINTERACT.DetectedBy")}: ${d.detectedBy.map(id => esc(game.actors.get(id)?.name ?? id)).join(", ")}</p>` : ""}
       </fieldset>
       <label class="afti-col">${L("AFTI.BINTERACT.Field.text")}
@@ -55,9 +58,10 @@ export class InteractConfig extends ApplicationV2 {
       ${d.type === "hideSpot" ? `<label class="afti-row">${L("AFTI.BINTERACT.Field.hideBonus")} <input type="number" name="hideBonus" value="${d.hideBonus}" min="0" max="10" style="width:4rem"></label>` : ""}
       <fieldset class="afti-fieldset"><legend><i class="fa-solid fa-check"></i> ${L(d.type === "lever" ? "AFTI.BINTERACT.OnUse" : "AFTI.BINTERACT.OnSuccess")}</legend><div data-list="onSuccess"></div></fieldset>
       <fieldset class="afti-fieldset"><legend><i class="fa-solid fa-xmark"></i> ${L(d.type === "trap" ? "AFTI.BINTERACT.OnTrigger" : "AFTI.BINTERACT.OnFail")}</legend><div data-list="onFail"></div></fieldset>
+      <fieldset class="afti-fieldset"><legend><i class="fa-solid fa-list-check"></i> ${L("AFTI.BINTERACT.Option.Title")}</legend><div data-options></div></fieldset>
       <div class="afti-row">
         <label class="afti-row"><input type="checkbox" name="once" ${d.once ? "checked" : ""}> ${L("AFTI.BINTERACT.Field.once")}</label>
-        <span class="afti-muted">${d.used ? L("AFTI.BINTERACT.IsUsed") : ""} ${d.type === "lever" ? `· ${L(`AFTI.BINTERACT.State.${d.state}`)}` : ""}</span>
+        <span class="afti-muted">${d.used ? L("AFTI.BINTERACT.IsUsed") : ""} ${d.disarmed ? L("AFTI.BINTERACT.IsDisarmed") : ""} ${d.type === "lever" ? `· ${L(`AFTI.BINTERACT.State.${d.state}`)}` : ""}</span>
       </div>
       <div class="afti-row afti-event-footer">
         ${this.enabled ? `<button type="button" class="afti-btn danger" data-action="remove"><i class="fa-solid fa-trash"></i> ${L("AFTI.BINTERACT.Remove")}</button>
@@ -78,6 +82,7 @@ export class InteractConfig extends ApplicationV2 {
       this.draft[key] ??= [];
       AFTI.core.ui.actionList(el, this.draft[key]);
     }
+    renderOptions(this.element.querySelector("[data-options]"), this.draft.options ??= [], { zone: false });
     // Cambiar el tipo redibuja (los campos dependen del tipo).
     this.element.querySelector("[name=type]")?.addEventListener("change", ev => { this.#read(); this.draft.type = ev.currentTarget.value; this.render(); });
     const text = this.element.querySelector("[name=text]");
@@ -94,7 +99,7 @@ export class InteractConfig extends ApplicationV2 {
     d.label = fd.label ?? "";
     d.range = Math.max(0, Number(fd.range) || 1);
     d.check = fd.skill ? { skill: fd.skill, dc: Math.max(1, Number(fd.dc) || 10) } : null;
-    d.detect = Number(fd.detect) > 0 ? { passive: Number(fd.detect) } : null;
+    d.detect = Number(fd.detect) > 0 ? { passive: Number(fd.detect), share: fd.share ?? "", rollOnly: !!fd.rollOnly } : null;
     d.text = fd.text ?? "";
     if ("hideBonus" in fd) d.hideBonus = Math.max(0, Number(fd.hideBonus) || 0);
     d.once = !!fd.once;

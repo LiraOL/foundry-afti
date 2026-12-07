@@ -365,8 +365,9 @@ export function registerHero() {
 export function topHTML() {
   const a = hero();
   if (!a) return "";
-  const hp = a.system?.attributes?.hp, max = hp?.effectiveMax ?? hp?.max ?? 0, pct = max ? Math.clamp(hp.value / max * 100, 0, 100) : 0, ac = a.system?.attributes?.ac?.value;
+  const hp = a.system?.attributes?.hp, max = hp?.effectiveMax ?? hp?.max ?? 0, pct = max ? Math.clamp(hp.value / max * 100, 0, 100) : 0;
+  const ac = game.combat?.combatants.some(c => c.actor === a) ? a.system?.attributes?.ac?.value : null;       // la CA, solo en combate
   return `<button type="button" class="am-me" data-am="me">${img(a.img)}<span><b>${esc(a.name)}</b>${max ? `<i class="am-mini ${pct <= 25 ? "low" : pct <= 50 ? "mid" : ""}"><i style="width:${pct}%"></i></i>` : ""}</span>
-    ${max ? `<em>${hp.value}${hp.temp ? `<sup>+${hp.temp}</sup>` : ""}</em>` : ""}${ac ? `<em class="ac"><i class="fa-solid fa-shield-halved"></i>${ac}</em>` : ""}</button>`;
+    ${max ? `<em><i class="fa-solid fa-heart"></i>${hp.value}<small>/${max}</small>${hp.temp ? `<sup>+${hp.temp}</sup>` : ""}</em>` : ""}${ac ? `<em class="ac"><i class="fa-solid fa-shield-halved"></i>${ac}</em>` : ""}</button>`;
 }
 export const meActions = { me: () => { buzz(8); openSheet("hero", { top: true }); } };

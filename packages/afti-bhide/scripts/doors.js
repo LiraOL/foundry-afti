@@ -30,6 +30,9 @@ export async function setDC(wall, dc) {
   AFTI.core.search.forget(wall.uuid);
 }
 
+/** Que solo la descubra una tirada, o también la percepción pasiva. */
+export const setRollOnly = (wall, on) => wall.update({ [`flags.${MODULE_ID}.rollOnly`]: !!on }, stamp());
+
 /** La puerta queda a la vista de todos (GM). */
 export async function reveal(wall) {
   await wall.update({ door: T().DOOR, [`flags.${MODULE_ID}.found`]: true }, stamp());
@@ -54,7 +57,7 @@ export function register() {
   AFTI.core.search.register(`${MODULE_ID}.doors`, {
     list: scene => (scene?.walls ?? []).filter(w => isSecret(w) && dcOf(w)).map(w => ({
       doc: w, kind: "door", label: AFTI.core.ui.describe(w.uuid), icon: "fa-solid fa-door-closed", dc: dcOf(w),
-      points: faces(w), passive: setting("passiveDoors"), isFound: () => false
+      points: faces(w), passive: setting("passiveDoors") && !dataOf(w).rollOnly, isFound: () => false
     })),
     reveal: wall => reveal(wall)
   });
