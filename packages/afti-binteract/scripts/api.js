@@ -26,17 +26,15 @@ export function dataOf(doc) {
 /*  Geometría                                                          */
 /* ------------------------------------------------------------------ */
 
-export function tileCenter(tile) {
-  const d = tile.document ?? tile;
-  return { x: d.x + d.width / 2, y: d.y + d.height / 2 };
-}
+export const tileCenter = tile => AFTI.core.utils.tileRect(tile).center;
 
 /** Distancia en casillas desde el borde del tile al centro del token. */
 export function distanceSquares(tokenDoc, tileDoc) {
   const gs = canvas.grid.size;
   const t = tokenDoc.object?.center ?? { x: tokenDoc.x + tokenDoc.width * gs / 2, y: tokenDoc.y + tokenDoc.height * gs / 2 };
-  const dx = Math.max(tileDoc.x - t.x, 0, t.x - (tileDoc.x + tileDoc.width));
-  const dy = Math.max(tileDoc.y - t.y, 0, t.y - (tileDoc.y + tileDoc.height));
+  const r = AFTI.core.utils.tileRect(tileDoc);
+  const dx = Math.max(r.x - t.x, 0, t.x - (r.x + r.width));
+  const dy = Math.max(r.y - t.y, 0, t.y - (r.y + r.height));
   return Math.hypot(dx, dy) / gs;
 }
 

@@ -180,12 +180,14 @@ Hooks.once("ready", () => {
       const b = AFTI.core.utils.button;
       element.innerHTML = `
         <div class="afti-row spread"><strong>${AFTI.core.utils.escape(scene.name)}</strong>
-          <span class="afti-muted">${L("AFTI.WLIGHT.Darkness")}: ${Math.round(scene.environment.darknessLevel * 100)}%
+          <span class="afti-muted">${L("AFTI.WLIGHT.Darkness")}: ${Math.round(W.darknessOf(scene) * 100)}%
           ${target ? `→ ${Math.round(target.darkness * 100)}%` : ""}</span></div>
         <div class="afti-row">
           ${b({ action: "enabled", icon: cfg.enabled ? "fa-solid fa-toggle-on" : "fa-solid fa-toggle-off", label: L("AFTI.WLIGHT.FollowClock"), cls: cfg.enabled ? "active" : "" })}
           ${b({ action: "indoor", icon: "fa-solid fa-house", label: L("AFTI.WLIGHT.Indoor"), cls: cfg.indoor ? "active" : "" })}
         </div>
+        ${target && scene.environment.darknessLock ? `<div class="afti-row spread"><span class="afti-muted">${L("AFTI.WLIGHT.Locked")}</span>
+          ${b({ action: "unlock", icon: "fa-solid fa-lock-open", label: L("AFTI.WLIGHT.Unlock") })}</div>` : ""}
         <div class="afti-row">
           ${b({ action: "night", icon: cfg.night ? "fa-solid fa-toggle-on" : "fa-solid fa-toggle-off", label: L("AFTI.WLIGHT.Night.toggle"), title: L("AFTI.WLIGHT.Night.hint"), cls: cfg.night ? "active" : "" })}
           ${b({ action: "daylight", icon: "fa-solid fa-cloud-sun", label: L("AFTI.WLIGHT.Night.daylight"), title: L("AFTI.WLIGHT.Night.daylightHint"), cls: scene.environment.globalLight.enabled ? "active" : "" })}
@@ -201,6 +203,7 @@ Hooks.once("ready", () => {
       on("indoor", () => scene.setFlag(MODULE_ID, "indoor", !cfg.indoor));
       on("night", () => scene.setFlag(MODULE_ID, "night", !cfg.night));
       on("daylight", () => scene.update({ "environment.globalLight.enabled": !scene.environment.globalLight.enabled }));
+      on("unlock", async () => { await scene.update({ "environment.darknessLock": false }); await W.apply(scene, { force: true }); });
       on("vision", () => scene.update({ tokenVision: true }));
       on("apply", () => W.apply(scene, { force: true }));
       on("edit", () => AFTI.wlight.openSceneConfig(scene));

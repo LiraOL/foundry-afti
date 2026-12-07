@@ -40,6 +40,7 @@
 .afti-grid { display: grid; gap: 0.6rem; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
 .afti-muted { color: var(--afti-muted); font-size: 0.9em; }
 .afti-hint { color: var(--afti-muted); font-size: 0.85em; font-style: italic; }
+.afti-hint input { font-style: normal; }       /* si no, las casillas salen torcidas */
 .afti-title { font-size: 1.2rem; font-weight: 700; margin: 0; }
 .afti-badge {
   display: inline-block; padding: 0.1rem 0.5rem; border-radius: 999px; font-size: 0.8rem;

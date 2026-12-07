@@ -66,7 +66,7 @@ export class TravelApp extends ApplicationV2 {
       <div class="afti-row"><label class="afti-col afti-grow">${L("AFTI.WTRAVEL.From")}<input type="text" name="from" value="${esc(d.from)}"></label>
         <label class="afti-col afti-grow">${L("AFTI.WTRAVEL.To")}<input type="text" name="to" value="${esc(d.to)}"></label></div>
       <div class="afti-row">
-        <label class="afti-col">${L("AFTI.WTRAVEL.Distance")}<span class="afti-row"><input type="number" name="distance" value="${d.distance}" min="0.1" step="0.5" style="width:6rem">
+        <label class="afti-col">${L("AFTI.WTRAVEL.Distance")}<span class="afti-row afti-wtravel-distance"><input type="number" name="distance" value="${d.distance}" min="0.1" step="0.5" style="width:6rem">
           <select name="unit"><option value="km" ${d.unit === "km" ? "selected" : ""}>km</option><option value="mi" ${d.unit === "mi" ? "selected" : ""}>mi</option></select></span></label>
         <label class="afti-col">${L("AFTI.WTRAVEL.Terrain")}<select name="terrain">${T.TERRAINS.map(t => `<option value="${t}" ${d.terrain === t ? "selected" : ""}>${L(`AFTI.WTRAVEL.TerrainName.${t}`)} ×${T.terrainMult(t)}</option>`).join("")}</select></label>
         <label class="afti-col">${L("AFTI.WTRAVEL.HoursPerDay")}<input type="number" name="hoursPerDay" value="${d.hoursPerDay}" min="1" max="24" style="width:4.5rem"></label>

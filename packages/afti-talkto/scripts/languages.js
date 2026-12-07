@@ -159,7 +159,9 @@ export function heardByMe(lang) {
 
 /** Los hechizos también cuentan para Polyglot: chat y globos. */
 function teachPolyglot() {
-  const p = poly(), original = p.isLanguageUnderstood;
+  const p = poly(), original = p.isLanguageUnderstood, update = p.updateChatMessages;
+  // Polyglot 2.11 la llama sin opciones cuando cambia un personaje, y da un error en la consola cada vez.
+  if (typeof update === "function") p.updateChatMessages = function (actor, options = {}) { return update.call(this, actor, options); };
   if (typeof original !== "function") return;
   p.isLanguageUnderstood = function (lang) {
     return original.call(this, lang) || [...listeners()].some(a => magic(a).understands);

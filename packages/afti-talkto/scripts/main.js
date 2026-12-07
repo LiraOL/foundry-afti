@@ -184,11 +184,11 @@ async function gmStart({ npc, npcs = [], actors = [], users = [], audience, mode
       if (shopOk && state().mode !== "shop") await gmSetMode("shop", main.uuid);
       return state();
     }
-    throw new Error(L("AFTI.TALKTO.AlreadyOpen"));
+    throw new Error(L(player ? "AFTI.TALKTO.AlreadyTalking" : "AFTI.TALKTO.AlreadyOpen"));
   }
 
   if (player) {
-    if (!d.enabled && !shopOk) throw new Error(L("AFTI.TALKTO.NotEnabled", { name: main.name }));
+    if (!canTalkTo(main) && !shopOk) throw new Error(L("AFTI.TALKTO.NotEnabled", { name: main.name }));
     if (d.requireApproval) {
       const ok = await AFTI.core.utils.confirm(L("AFTI.TALKTO.ApproveTitle"),
         L("AFTI.TALKTO.ApproveText", { user: requester.name, npc: d.displayName }));
@@ -211,7 +211,7 @@ async function gmStart({ npc, npcs = [], actors = [], users = [], audience, mode
   mode ??= shopOf([main]) ? "shop" : "talk";
   const conv = newConversation(docs, parts, { audience, mode, startedBy: requester?.id ?? null, scene: game.scenes.has(scene) ? scene : null });
   await AFTI.core.gmQueue(() => {
-    if (isOpen(state())) throw new Error(L("AFTI.TALKTO.AlreadyOpen"));       // se abrió otra mientras tanto
+    if (isOpen(state())) throw new Error(L(player ? "AFTI.TALKTO.AlreadyTalking" : "AFTI.TALKTO.AlreadyOpen"));       // se abrió otra mientras tanto
     return save(conv);
   });
   if (greeting) greet(conv);
@@ -421,11 +421,20 @@ function hearers(origin, vol, s = state()) {
   return ids;
 }
 
+/**
+ * ¿Es texto que alguien ha escrito? Las tiradas y las tarjetas de objetos, hechizos o módulos no lo son.
+ * El estilo del mensaje no basta: con «Público como personaje», Foundry también se lo pone a las tarjetas.
+ */
+const CARD = /<(div|section|article|header|footer|table|form|button|details|h[1-6])/i;
+function isWritten(message) {
+  return !message.isRoll && (message.type ?? "base") === "base" && message.style !== CONST.CHAT_MESSAGE_STYLES.OTHER && !CARD.test(message.content ?? "");
+}
+
 /** Antes de crear un mensaje: voz del GM y destinatarios según el volumen. */
 function onPreCreateChatMessage(message, data, options, userId) {
   if (userId !== game.user.id) return;
   const s = state();
-  if (!isOpen(s) || message.isRoll || message.whisper.length) return;
+  if (!isOpen(s) || !isWritten(message) || message.whisper.length) return;
   // GM: si eligió por quién habla y no hay otro hablante, el mensaje sale con ese personaje.
   // (Foundry deja «Público como usuario» sin hablante; aquí pasa a ser diálogo del personaje.)
   if (game.user.isGM && gmVoice && !message.speaker?.token && !message.speaker?.actor && participantActors(s).includes(gmVoice)) {
@@ -499,19 +508,22 @@ function understoodBy(lang, speaker = null, s = state()) {
   return out;
 }
 
+/** ¿Puede un jugador ponerse a hablar con él? Con un muerto, no; el GM sí abre la conversación. */
+const canTalkTo = actor => talkData(actor).enabled && !AFTI.core.utils.isDead(actor);
+
 /** NPC con conversación activable más cercano al token del usuario. */
 function nearestNPC(token) {
   if (!canvas?.ready || !token) return null;
-  const s = state(), can = t => talkData(t.actor).enabled || joinable(t, game.user, s);
+  const s = state(), can = t => canTalkTo(t.actor) || joinable(t, game.user, s);
   const targeted = [...game.user.targets].find(can);
   const candidates = targeted ? [targeted] : canvas.tokens.placeables.filter(t => t !== token && t.visible && can(t));
-  let best = null, bestD = Infinity;
-  for (const t of candidates) {
-    const d = AFTI.core.utils.distance(token, t);
-    if (d < bestD) { best = t; bestD = d; }
-  }
-  if (!best) return null;
-  return { token: best, distance: bestD, inRange: bestD <= talkData(best.actor).range };
+  const list = candidates.map(t => {
+    const distance = AFTI.core.utils.distance(token, t);
+    const inRange = distance <= talkData(t.actor).range;
+    // Con una conversación al alcance, se une a ella aunque haya otro PNJ igual de cerca.
+    return { token: t, distance, inRange, first: inRange && joinable(t, game.user, s) };
+  });
+  return list.sort((a, b) => b.first - a.first || a.distance - b.distance)[0] ?? null;
 }
 
 /**
@@ -820,7 +832,7 @@ function spoken(message) {
 function onChatMessage(message) {
   if (!game.user.isActiveGM) return;
   const s = state();
-  if (!isOpen(s) || message.isRoll) return;
+  if (!isOpen(s) || !isWritten(message)) return;
   const uuid = memberOf(s, message.speaker);
   if (!uuid) return;
   const vol = message.flags?.[MODULE_ID]?.volume;
@@ -898,10 +910,22 @@ Hooks.once("ready", () => {
   AFTI.core.tokenActions.register("talk", {
     label: "AFTI.TALKTO.Talk", icon: "fa-solid fa-comments", priority: 60, gm: false,
     // También un PNJ o un compañero que ya está hablando: así se une quien se acerca.
-    test: (token, user) => joinable(token, user) || (!!token.actor && !token.actor.testUserPermission(user, "OWNER") && talkData(token.actor).enabled),
+    test: (token, user) => joinable(token, user) || (!!token.actor && !token.actor.testUserPermission(user, "OWNER") && canTalkTo(token.actor)),
     run: token => talk(token, { mode: "talk" })   // elegir «Hablar» abre la charla aunque tenga tienda
   });
   Hooks.callAll("afti.talkto.ready", AFTI.talkto);
+});
+
+// Quien se va a otra escena sale de la conversación, y un PNJ cuyo token se borra también.
+Hooks.on("afti.core.travelled", async (tokens, { from }) => {
+  const s = state();
+  if (!isOpen(s) || !from.some(scene => scene.id === s.scene)) return;
+  for (const t of tokens) if (t.actor && s.participants.some(p => p.actor === t.actor.uuid)) await gmLeave({ actor: t.actor.uuid });
+});
+Hooks.on("deleteToken", doc => {
+  if (!AFTI.core.isActiveGM() || doc.actorLink) return;
+  const s = state(), uuid = doc.actor?.uuid;
+  if (uuid && isOpen(s) && isNpcIn(s, uuid)) gmRemoveNpc({ actor: uuid });
 });
 
 Hooks.on("preCreateChatMessage", onPreCreateChatMessage);
@@ -990,7 +1014,7 @@ Hooks.on("getHeaderControlsActorSheetV2", (sheet, controls) => {
 /** Escribir en el chat también activa «está hablando». */
 function watchChatTyping() {
   let timer = null, sent = 0;
-  document.addEventListener("keydown", ev => {
+  const onType = ev => {
     if (!ev.target?.closest?.("#chat-message")) return;
     const trig = game.settings.get(MODULE_ID, "speakTrigger");
     if (trig === "button") return;
@@ -1000,7 +1024,8 @@ function watchChatTyping() {
     if (!timer || Date.now() - sent > 3000) { speak(me, true); sent = Date.now(); }
     clearTimeout(timer);
     timer = setTimeout(() => { speak(me, false); timer = null; }, 2500);
-  }, true);
+  };
+  for (const type of ["keydown", "input"]) document.addEventListener(type, onType, true);       // «input»: dictado y pegar
 }
 
 /* ------------------------------------------------------------------ */

@@ -10,6 +10,8 @@
   "AFTI.WLIGHT.Tint": "Tono",
   "AFTI.WLIGHT.AddPoint": "Añadir punto",
   "AFTI.WLIGHT.Reset": "Curva por defecto",
+  "AFTI.WLIGHT.Locked": "La oscuridad de esta escena está bloqueada en Foundry y no cambia con el reloj.",
+  "AFTI.WLIGHT.Unlock": "Desbloquear",
   "AFTI.WLIGHT.ApplyNow": "Aplicar ahora",
   "AFTI.WLIGHT.EditCurve": "Editar curva",
   "AFTI.WLIGHT.ScheduledLights": "Luces con horario: {n} ({on} encendidas)",

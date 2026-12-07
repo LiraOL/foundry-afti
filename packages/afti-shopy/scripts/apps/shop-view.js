@@ -4,6 +4,17 @@ const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
 const carts = new Map();      // tienda (y vendedor, al vender) -> Map(uuid o id -> cantidad), por cliente
 const ui$ = { tab: "buy", search: "", type: "all", sellSearch: "", buyer: null, scroll: { buy: 0, sell: 0 } };
 let latest = 0;               // solo se pinta el último dibujado pedido
+let note = null;              // resultado de lo último que se hizo
+
+/** El resultado sale dentro de la tienda: los avisos de Foundry tapan las pestañas y se llevan los clics. */
+function tell(text, kind = "ok") {
+  const mine = note = { text: String(text ?? ""), kind };
+  setTimeout(() => {
+    if (note !== mine) return;
+    note = null;
+    document.querySelector(".afti-shopy-note")?.remove();
+  }, 6000);
+}
 
 function cartOf(key) {
   if (!carts.has(key)) carts.set(key, new Map());
@@ -115,6 +126,7 @@ export async function renderShopView(slot, state, overlay) {
     return a ? `<option value="${a.uuid}" ${a === buyer ? "selected" : ""}>${esc(a.name)}</option>` : "";
   }).join("")}</select>` : "";
 
+  const noteLine = note?.text ? `<p class="afti-shopy-note ${note.kind}" role="status">${esc(note.text)}</p>` : "";
   slot.innerHTML = `
     <div class="afti-shopy-view">
       <div class="afti-row">
@@ -134,7 +146,7 @@ export async function renderShopView(slot, state, overlay) {
           <select data-s="type">${typeOpts}</select>
         </div>
         <ul class="afti-list afti-shopy-list">${buyList || `<li class="afti-empty">${L("AFTI.SHOPY.Empty")}</li>`}</ul>
-        <div class="afti-row afti-shopy-cart">
+        ${noteLine}<div class="afti-row afti-shopy-cart">
           <span class="afti-grow"><strong>${L("AFTI.SHOPY.Total")}:</strong> ${S.formatCp(total)} ${badge}</span>
           ${haggleBtn}
           <button type="button" class="afti-btn small" data-s="clear" ${cart.size ? "" : "disabled"}><i class="fa-solid fa-trash"></i></button>
@@ -143,7 +155,7 @@ export async function renderShopView(slot, state, overlay) {
         <input type="search" data-s="sellSearch" placeholder="${L("AFTI.SHOPY.Search")}" value="${esc(ui$.sellSearch)}">
         ${refuses ? `<p class="afti-empty">${L("AFTI.SHOPY.Err.RepRefuses")}</p>` : ""}
         <ul class="afti-list afti-shopy-list">${sellList || `<li class="afti-empty">${L(buyer ? "AFTI.SHOPY.NothingToSell" : "AFTI.SHOPY.NoSeller")}</li>`}</ul>
-        <div class="afti-row afti-shopy-cart">
+        ${noteLine}<div class="afti-row afti-shopy-cart">
           <span class="afti-grow"><strong>${L("AFTI.SHOPY.YouGet")}:</strong> ${S.formatCp(gain)} ${discount ? `<span class="afti-badge ${discount > 0 ? "ok" : "danger"}" title="${L("AFTI.SHOPY.Haggle")}">${discount > 0 ? "+" : "−"}${Math.round(Math.abs(discount) * 100)}%</span>` : ""}</span>
           ${haggleBtn}
           <button type="button" class="afti-btn small" data-s="clearSell" ${selling.size ? "" : "disabled"}><i class="fa-solid fa-trash"></i></button>
@@ -159,7 +171,7 @@ export async function renderShopView(slot, state, overlay) {
   // La ventana puede haberse vuelto a dibujar mientras tanto: se usa el hueco que esté a la vista.
   const rerender = () => renderShopView(overlay?.element?.querySelector(".afti-talkto-mode") ?? slot, AFTI.talkto.state(), overlay);
   const on = (sel, ev, fn) => slot.querySelectorAll(`[data-s=${sel}]`).forEach(el => el.addEventListener(ev, fn));
-  on("tab", "click", ev => { ui$.tab = ev.currentTarget.dataset.tab; rerender(); });
+  on("tab", "click", ev => { note = null; ui$.tab = ev.currentTarget.dataset.tab; rerender(); });
   on("search", "change", ev => { ui$.search = ev.currentTarget.value; rerender(); });
   on("type", "change", ev => { ui$.type = ev.currentTarget.value; rerender(); });
   on("buyer", "change", ev => { ui$.buyer = ev.currentTarget.value; rerender(); });
@@ -168,7 +180,7 @@ export async function renderShopView(slot, state, overlay) {
     const uuid = ev.currentTarget.closest("[data-uuid]").dataset.uuid;
     const entry = shop.items.find(x => x.uuid === uuid);
     const n = (cart.get(uuid) ?? 0) + 1;
-    if (entry.stock !== -1 && n > entry.stock) return ui.notifications.warn(L("AFTI.SHOPY.Err.NoStockShort"));
+    if (entry.stock !== -1 && n > entry.stock) { tell(L("AFTI.SHOPY.Err.NoStockShort"), "warn"); return rerender(); }
     cart.set(uuid, n); rerender();
   });
   on("minus", "click", ev => {
@@ -185,9 +197,9 @@ export async function renderShopView(slot, state, overlay) {
       const res = await AFTI.shopy.buy(npc, buyer, list);
       if (res?.ok) {
         cart.clear();
-        ui.notifications.info(L("AFTI.SHOPY.Bought", { total: S.formatCp(res.total) }));
-      } else ui.notifications.warn(res?.reason ?? L("AFTI.SHOPY.Err.Generic"));
-    } catch (err) { ui.notifications.error(err.message); }
+        tell(L("AFTI.SHOPY.Bought", { total: S.formatCp(res.total) }));
+      } else tell(res?.reason ?? L("AFTI.SHOPY.Err.Generic"), "warn");
+    } catch (err) { tell(err.message, "warn"); }
     rerender();
   });
   on("sellSearch", "change", ev => { ui$.sellSearch = ev.currentTarget.value; rerender(); });
@@ -208,9 +220,9 @@ export async function renderShopView(slot, state, overlay) {
       const res = await AFTI.shopy.sell(npc, buyer, [...selling].map(([itemId, qty]) => ({ itemId, qty })));
       if (res?.ok) {
         selling.clear();
-        ui.notifications.info(L("AFTI.SHOPY.Sold", { total: S.formatCp(res.total) }));
-      } else ui.notifications.warn(res?.reason ?? L("AFTI.SHOPY.Err.Generic"));
-    } catch (err) { ui.notifications.error(err.message); }
+        tell(L("AFTI.SHOPY.Sold", { total: S.formatCp(res.total) }));
+      } else tell(res?.reason ?? L("AFTI.SHOPY.Err.Generic"), "warn");
+    } catch (err) { tell(err.message, "warn"); }
     rerender();
   });
   on("haggle", "click", async ev => {
@@ -220,9 +232,9 @@ export async function renderShopView(slot, state, overlay) {
     const t = rolls?.[0]?.total;
     if (!Number.isFinite(t)) { btn.disabled = false; return; }
     const res = await AFTI.shopy.haggle(npc, buyer, t).catch(e => ({ ok: false, reason: e.message }));
-    if (!res?.ok) return ui.notifications.warn(res?.reason ?? "");
-    const pct = Math.round(Math.abs(res.discount) * 100);
-    ui.notifications.info(res.discount > 0 ? L("AFTI.SHOPY.HaggleWin", { pct }) : res.discount < 0 ? L("AFTI.SHOPY.HaggleLose", { pct }) : L("AFTI.SHOPY.HaggleNone"));
+    const pct = Math.round(Math.abs(res?.discount ?? 0) * 100);
+    if (!res?.ok) tell(res?.reason ?? L("AFTI.SHOPY.Err.Generic"), "warn");
+    else tell(res.discount > 0 ? L("AFTI.SHOPY.HaggleWin", { pct }) : res.discount < 0 ? L("AFTI.SHOPY.HaggleLose", { pct }) : L("AFTI.SHOPY.HaggleNone"), res.discount < 0 ? "warn" : "ok");
     rerender();
   });
 }

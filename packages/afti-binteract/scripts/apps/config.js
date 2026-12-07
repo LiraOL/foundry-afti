@@ -59,7 +59,7 @@ export class InteractConfig extends ApplicationV2 {
         <label class="afti-row"><input type="checkbox" name="once" ${d.once ? "checked" : ""}> ${L("AFTI.BINTERACT.Field.once")}</label>
         <span class="afti-muted">${d.used ? L("AFTI.BINTERACT.IsUsed") : ""} ${d.type === "lever" ? `· ${L(`AFTI.BINTERACT.State.${d.state}`)}` : ""}</span>
       </div>
-      <div class="afti-row">
+      <div class="afti-row afti-event-footer">
         ${this.enabled ? `<button type="button" class="afti-btn danger" data-action="remove"><i class="fa-solid fa-trash"></i> ${L("AFTI.BINTERACT.Remove")}</button>
         <button type="button" class="afti-btn" data-action="reset"><i class="fa-solid fa-rotate-left"></i> ${L("AFTI.BINTERACT.Reset")}</button>` : ""}
         <span class="afti-grow"></span>

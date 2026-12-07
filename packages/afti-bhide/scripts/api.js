@@ -52,7 +52,7 @@ function hideSpotBonus(point) {
     const f = tile.flags?.["afti-binteract"];
     if (f?.type !== "hideSpot") continue;
     const gs = canvas.grid.size;
-    const cx = tile.x + tile.width / 2, cy = tile.y + tile.height / 2;
+    const { x: cx, y: cy } = AFTI.core.utils.tileRect(tile).center;
     const reach = Math.max(tile.width, tile.height) / 2 + (Number(f.range ?? 1)) * gs;
     if (Math.hypot(point.x - cx, point.y - cy) <= reach) best = Math.max(best, Number(f.hideBonus ?? 2));
   }

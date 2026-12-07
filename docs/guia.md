@@ -17,7 +17,9 @@
 
 **Empezar.** Un jugador empieza con doble clic en el PNJ o con la tecla `T` cerca de él. El GM recibe un aviso con sonido. El GM puede empezarla desde el HUD del token o desde W.Control, y elige quién participa: vienen marcados los jugadores que están cerca.
 
-**Quién participa.** La ventana de conversación se abre solo al GM y a quienes la empezaron. Otro jugador se une si se acerca y hace doble clic en cualquiera de los que hablan, o pulsa `T`. Desde ese momento aparece en la ventana, y no ve lo que se dijo antes. El GM puede enseñar la conversación a toda la mesa con un botón. En el mundo solo hay una conversación abierta a la vez.
+**Quién participa.** La ventana de conversación se abre solo al GM y a quienes la empezaron. Otro jugador se une si se acerca y hace doble clic en cualquiera de los que hablan, o pulsa `T`. Desde ese momento aparece en la ventana, y no ve lo que se dijo antes. El GM puede enseñar la conversación a toda la mesa con un botón. Quien se va a otra escena sale de ella. En el mundo solo hay una conversación abierta a la vez.
+
+Con un PNJ muerto, un jugador no puede empezar a hablar; el GM sí puede abrir la conversación.
 
 **Volumen.** Decide quién recibe cada frase:
 
@@ -67,7 +69,7 @@ El cambio entre monedas es automático.
 
 **Preparar la tienda (GM).** La ficha de un PNJ tiene dos pestañas más: *Tienda* y *Botín*. En *Tienda* se añaden objetos arrastrándolos (también una carpeta o un compendio entero) o con el buscador, y se ponen precio y existencias. En *Botín* está lo que se encuentra si muere: su inventario y lo que tiene a la venta. Las existencias son las mismas: lo que se vende ya no se puede saquear, y al revés. Los PNJ con tienda llevan un icono encima, que se cambia en los ajustes o en cada uno.
 
-**Comprar y vender.** La ventana tiene una pestaña para cada cosa. En *Vender*, el jugador ve lo que lleva y lo que le pagan, elige cantidades y confirma con el total a la vista. La tienda no compra lo que no tiene precio, lo que está sin identificar ni los contenedores con algo dentro. El GM decide si la tienda compra, qué tipos de objetos y qué porcentaje paga (50 % por defecto); nunca paga más de lo que cobra por lo mismo.
+**Comprar y vender.** La ventana tiene una pestaña para cada cosa, y los precios van en oro, plata y cobre. En *Vender*, el jugador ve lo que lleva y lo que le pagan, elige cantidades y confirma con el total a la vista. La tienda no compra lo que no tiene precio, lo que está sin identificar ni los contenedores con algo dentro. El GM decide si la tienda compra, qué tipos de objetos y qué porcentaje paga (50 % por defecto); nunca paga más de lo que cobra por lo mismo.
 
 **Regatear.** En cada tienda se elige cuántas veces al día puede intentarlo cada personaje (0: no se regatea). El resultado cambia el precio de todo lo que compra, y cada intento sustituye al anterior.
 
@@ -85,7 +87,7 @@ Una criatura solo se puede saquear mientras está muerta y le queda algo; entonc
 
 ## W.Light
 
-La oscuridad de la escena sigue la hora, y las luces pueden tener horario.
+La oscuridad de la escena sigue la hora, y las luces pueden tener horario. Si la oscuridad está bloqueada en la configuración de la escena, no cambia: la sección *Luz* de W.Control lo avisa y permite desbloquearla.
 
 **Noche.** Cuando la oscuridad llega al 70 % (se ajusta), cada personaje ve según su ficha: quien no tiene visión en la oscuridad solo ve lo iluminado, y quien la tiene ve hasta su alcance en blanco y negro. La visión verdadera ve en color. No modifica los tokens ni la escena. En la sección *Luz* de W.Control se activa o se quita en cada escena y se ve qué alcanza cada personaje. *Luz de día* hace que, con luz, se vea todo lo que esté a la vista.
 
@@ -98,6 +100,8 @@ La oscuridad de la escena sigue la hora, y las luces pueden tener horario.
 ## B.Fog
 
 En *Configurar escena* están el modo de exploración y un diagnóstico con arreglos de un clic (visión del token, alcance, luz global, muros). *Ver como el grupo*, en W.Control, enseña al GM lo que ven los jugadores. Los tokens de los jugadores necesitan tener la visión activada.
+
+Cada jugador recuerda dónde vio por última vez a los tokens que ha perdido de vista. Al reiniciar la niebla de la escena, se olvidan.
 
 ## B.Hide
 

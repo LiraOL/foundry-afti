@@ -186,9 +186,10 @@ export class TalkOverlay extends HandlebarsApplicationMixin(ApplicationV2) {
     if (input) {
       input.value = this.#draft;
       if (document.activeElement === input) input.setSelectionRange(input.value.length, input.value.length);
-      input.addEventListener("input", () => { this.#draft = input.value; });
-      input.addEventListener("keydown", ev => {
-        if (ev.key === "Enter") { ev.preventDefault(); this.#send(input); return; }
+      input.addEventListener("keydown", ev => { if (ev.key === "Enter" && !ev.isComposing) { ev.preventDefault(); this.#send(input); } });
+      // Con «input» y no con las teclas: así cuentan también el dictado, pegar y el teclado de la tablet.
+      input.addEventListener("input", () => {
+        this.#draft = input.value;
         const trig = game.settings.get(MODULE_ID, "speakTrigger");
         // El GM habla como el personaje elegido en «Hablar como» (puede cambiarlo sin que se redibuje).
         const who = game.user.isGM ? el.querySelector("[name=sayAs]")?.value : context.myActor;

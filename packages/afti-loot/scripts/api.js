@@ -262,9 +262,9 @@ export async function gmTake({ source, itemId, actor, qty = null, assign = false
     const key = mode === "assign" || assign ? "AFTI.LOOT.Msg.assigned" : "AFTI.LOOT.Msg.took";
     ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: target }),
-      content: `<div class="afti-loot-msg"><img src="${data.img}" width="28" height="28"> ${L(key, {
+      content: `<div class="afti-loot-msg"><img src="${data.img}" width="28" height="28"><span>${L(key, {
         actor: target.name, qty: n > 1 ? `${n}× ` : "", item: data.name, source: nameOf(doc)
-      })}</div>`
+      })}</span></div>`
     });
     Hooks.callAll("afti.loot.taken", doc, { id: itemId, name: data.name, qty: n, item: given }, target);
     await checkEmptied(doc);
@@ -350,8 +350,7 @@ export function nearby(tokenDoc, range = 2) {
   }
   for (const t of scene.tiles) {
     if (!isLootable(t) || !canOpen(t)) continue;
-    const c = { x: t.x + t.width / 2, y: t.y + t.height / 2 };
-    const d = AFTI.core.utils.distanceToPoint(tokenDoc, c);
+    const d = AFTI.core.utils.distanceToPoint(tokenDoc, AFTI.core.utils.tileRect(t).center);
     if (d <= range + Math.max(t.width, t.height) / canvas.grid.size / 2) out.push({ doc: t, d });
   }
   return out.sort((a, b) => a.d - b.d).map(o => o.doc);

@@ -19,6 +19,8 @@
 .afti-shopy-view > .afti-shopy-list { flex: 0 1 auto; min-height: 110px; overflow-y: auto; }
 .afti-shopy-list > li { flex: none; }
 .afti-shopy-list li { background: rgba(255, 255, 255, 0.06); }
+.afti-shopy-note { margin: 0; padding: 0.35rem 0.6rem; border-radius: 6px; background: rgba(143, 224, 143, 0.15); color: #b6f0b6; font-weight: 600; }
+.afti-shopy-note.warn { background: rgba(255, 138, 128, 0.15); color: #ffb4ad; }
 .afti-shopy-cart { border-top: 1px solid rgba(217, 164, 65, 0.5); padding-top: 0.5rem; }
 .afti-shopy-view input, .afti-shopy-view select { min-height: 40px; background: rgba(255,255,255,0.08); color: #fff; }
 .afti-shopy-msg i { color: #d9a441; }

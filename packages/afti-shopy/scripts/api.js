@@ -178,7 +178,9 @@ export function isOpenNow(npc) {
   return AFTI.core.time.inRange(m, AFTI.core.time.parse(shop.hours.open), AFTI.core.time.parse(shop.hours.close));
 }
 
-export const formatCp = cp => AFTI.wallet.format(AFTI.wallet.fromCopper(cp));
+/** Cobre → oro, plata y cobre. Sin platino: en las reglas y en la ficha los precios van en oro, y así se comparan. */
+export const coins = cp => AFTI.wallet.fromCopper(cp, { below: "pp" });
+export const formatCp = cp => AFTI.wallet.format(coins(cp));
 
 /* ------------------------------------------------------------------ */
 /*  Operaciones del GM                                                 */
@@ -236,7 +238,7 @@ export async function gmBuy({ shop: shopUuid, buyer: buyerUuid, cart }, { user }
       total += p * n;
       lines.push({ entry, item, qty: n, price: p });
     }
-    const money = AFTI.wallet.fromCopper(total);
+    const money = coins(total);
     if (total > 0 && !AFTI.wallet.canPay(buyer, money)) return { ok: false, reason: L("AFTI.SHOPY.Err.NotEnough", { total: formatCp(total) }) };
 
     // 2) Cobro.
@@ -306,7 +308,7 @@ export async function gmSell({ shop: shopUuid, seller: sellerUuid, cart }, { use
     const left = lines.filter(l => l.n < l.have).map(l => ({ _id: l.id, "system.quantity": l.have - l.n }));
     if (left.length) await seller.updateEmbeddedDocuments("Item", left, SRC);
     if (gone.length) await seller.deleteEmbeddedDocuments("Item", gone, SRC);
-    await AFTI.wallet.earn(seller, AFTI.wallet.fromCopper(total), { reason: `${shop.name}: ${lines.map(l => `${l.n}× ${l.name}`).join(", ")}`, silent: true });
+    await AFTI.wallet.earn(seller, coins(total), { reason: `${shop.name}: ${lines.map(l => `${l.n}× ${l.name}`).join(", ")}`, silent: true });
     const items = foundry.utils.deepClone(shop.items);
     let stocked = false;
     for (const l of lines) {

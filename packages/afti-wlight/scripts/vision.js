@@ -59,9 +59,14 @@ function nightSight(token) {
 
 const same = (a, b) => a?.range === b?.range && a?.gray === b?.gray;
 
+let wasNight = null;
+
 /** Vuelve a calcular la visión de los tokens a los que les haya cambiado. */
 export function refresh() {
   if (!canvas.ready) return;
+  // La oscuridad cambia poco a poco: se avisa a los paneles cuando de verdad se hace de noche o de día.
+  const night = isNight();
+  if (night !== wasNight) { wasNight = night; Hooks.callAll("afti.wlight.vision"); }
   for (const token of canvas.tokens.placeables) {
     if (token.vision && !same(token._aftiNight, nightSight(token) ?? undefined)) token.initializeVisionSource();
   }

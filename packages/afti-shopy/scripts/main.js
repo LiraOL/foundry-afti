@@ -111,14 +111,23 @@ Hooks.once("setup", () => {
   });
 });
 
-// El marcador cambia al abrir o cerrar la tienda, al cambiar su icono y con el horario.
+// El marcador cambia al abrir o cerrar la tienda, al cambiar su icono y con el horario. Si es la que se está viendo, también su ventana.
+let wasOpen = null;
+function refreshShops() {
+  AFTI.core.tokenActions.refresh();
+  const o = AFTI.talkto?.overlay, s = o?.rendered ? AFTI.talkto.state() : null;
+  if (s?.mode !== "shop") return;
+  const npc = fromUuidSync(s.shop ?? ""), open = npc ? S.isOpenNow(npc) : null;
+  if (open !== wasOpen) o.render();
+  wasOpen = open;
+}
 Hooks.on("updateActor", (actor, changes) => {
-  if (foundry.utils.hasProperty(changes, `flags.${MODULE_ID}`) || foundry.utils.hasProperty(changes, "system.attributes.hp")) AFTI.core.tokenActions.refresh();
+  if (foundry.utils.hasProperty(changes, `flags.${MODULE_ID}`) || foundry.utils.hasProperty(changes, "system.attributes.hp")) refreshShops();
 });
 Hooks.on("updateToken", (doc, changes) => {
-  if ("delta" in changes || "actorId" in changes) AFTI.core.tokenActions.refresh();
+  if ("delta" in changes || "actorId" in changes) refreshShops();
 });
-for (const h of ["createActiveEffect", "deleteActiveEffect"]) Hooks.on(h, () => AFTI.core.tokenActions.refresh());      // estado «muerto»
+for (const h of ["createActiveEffect", "deleteActiveEffect"]) Hooks.on(h, refreshShops);      // estado «muerto»
 Hooks.on("afti.wclock.hour", () => AFTI.core.tokenActions.refresh());
 
 Hooks.on("afti.wclock.day", () => S.autoRestock());

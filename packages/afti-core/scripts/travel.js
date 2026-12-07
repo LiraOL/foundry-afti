@@ -94,7 +94,10 @@ export async function travel(tokens, place, { userId = null } = {}) {
       && other.tokens.some(t => !t.hidden && t.testUserPermission(user, "OWNER"));
     if (!stays) dest.pullUsers([user], { ...(level ? { level: level.id } : {}), controlledTokens: mine.map(t => t.id) });
   }
-  if (origins.length) ui.notifications.info(L("AFTI.CORE.Travel.Done", { names: arrived.map(t => t.name).join(", "), scene: nameOf(dest) }));
+  if (origins.length) {
+    ui.notifications.info(L("AFTI.CORE.Travel.Done", { names: arrived.map(t => t.name).join(", "), scene: nameOf(dest) }));
+    Hooks.callAll("afti.core.travelled", arrived, { from: origins, to: dest });          // solo en el equipo del GM que los lleva
+  }
   return arrived;
 }
 

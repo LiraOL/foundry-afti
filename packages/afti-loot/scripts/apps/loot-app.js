@@ -201,7 +201,7 @@ export class LootApp extends ApplicationV2 {
       <div class="afti-col">${party.map(a => `<label class="afti-row afti-loot-check"><input type="checkbox" name="a" value="${a.uuid}" checked>
         <img src="${a.img}" width="32" height="32" alt=""> ${esc(a.name)}</label>`).join("")}</div>`;
     const actors = await DialogV2.wait({
-      window: { title: L("AFTI.LOOT.Split"), icon: "fa-solid fa-coins" }, classes: ["afti-app"], content, rejectClose: false,
+      window: { title: L("AFTI.LOOT.Split"), icon: "fa-solid fa-coins" }, classes: ["afti-app"], position: { width: 360 }, content, rejectClose: false,
       buttons: [{
         action: "ok", label: L("AFTI.LOOT.Split"), icon: "fa-solid fa-divide", default: true,
         callback: (ev, button) => [...button.form.querySelectorAll("[name=a]:checked")].map(i => i.value)

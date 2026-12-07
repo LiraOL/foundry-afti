@@ -72,7 +72,7 @@ export async function renderShopPanel(body, npc, host) {
         <label><input type="checkbox" data-f="hoursOn" ${on(shop.hours)}> ${L("AFTI.SHOPY.Hours")}</label>
         <input type="text" data-f="open" data-k="open" value="${esc(shop.hours?.open ?? "08:00")}" style="width:5rem" ${shop.hours ? "" : "disabled"}><span>–</span>
         <input type="text" data-f="close" data-k="close" value="${esc(shop.hours?.close ?? "19:00")}" style="width:5rem" ${shop.hours ? "" : "disabled"}>
-        <span class="afti-hint">${L("AFTI.SHOPY.HoursHint")}</span>
+        ${AFTI.core.has("afti-wclock") ? "" : `<span class="afti-hint">${L("AFTI.SHOPY.HoursHint")}</span>`}
         <label>${L("AFTI.SHOPY.RestockDays")} <input type="number" data-f="restockDays" data-k="restockDays" value="${shop.restockDays ?? ""}" min="0" step="1" style="width:4rem"></label>
       </div>
       <div class="afti-row" title="${L("AFTI.SHOPY.IconHint")}">

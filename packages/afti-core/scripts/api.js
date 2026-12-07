@@ -248,6 +248,15 @@ function createUtils() {
       const spaces = gridSpaces(path);
       return Math.max(0, spaces - (Math.max(t.document.width, t.document.height) - 1) / 2);
     },
+    /** Rectángulo y centro de una loseta en el mapa. Su posición es la del punto de anclaje (normalmente el centro), no la esquina. */
+    tileRect(tile) {
+      const d = tile?.document ?? tile;
+      const { width, height } = d;
+      const a = Math.toRadians(d.rotation ?? 0);
+      const ox = (0.5 - (d.texture?.anchorX ?? 0.5)) * width, oy = (0.5 - (d.texture?.anchorY ?? 0.5)) * height;
+      const center = { x: d.x + ox * Math.cos(a) - oy * Math.sin(a), y: d.y + ox * Math.sin(a) + oy * Math.cos(a) };
+      return { x: center.x - width / 2, y: center.y - height / 2, width, height, center };
+    },
     async fromUuid(uuid) {
       if (!uuid) return null;
       try { return await fromUuid(uuid); } catch { return null; }

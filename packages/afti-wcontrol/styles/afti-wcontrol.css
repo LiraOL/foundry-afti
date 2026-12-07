@@ -50,7 +50,8 @@ body.afti-wcontrol-dragging, body.afti-wcontrol-dragging * { cursor: grabbing !i
 .afti-wcontrol-window .window-content { overflow-y: auto; }
 .afti-wcontrol-window .afti-wcontrol-body { padding: 0; }
 .afti-wcontrol-body { padding: 0.6rem; display: flex; flex-direction: column; gap: 0.5rem; }
-.afti-wcontrol-body select, .afti-wcontrol-body input { min-height: 40px; font-size: 1rem; }
+.afti-wcontrol-body select, .afti-wcontrol-body input:not([type="checkbox"]) { min-height: 40px; font-size: 1rem; }
+.afti-wcontrol-body label:has(> input[type="checkbox"]) { min-height: 40px; }        /* lo que se toca es la línea entera */
 .afti-wcontrol-scenes img { width: 64px; height: 40px; object-fit: cover; border-radius: 6px; border: none; }
 .afti-wcontrol-scenes li.is-active { background: rgba(92, 184, 92, 0.12); }
 .afti-wcontrol-open { width: 100%; }

@@ -10,6 +10,8 @@
   "AFTI.WLIGHT.Tint": "Tint",
   "AFTI.WLIGHT.AddPoint": "Add point",
   "AFTI.WLIGHT.Reset": "Default curve",
+  "AFTI.WLIGHT.Locked": "This scene's darkness is locked in Foundry, so the clock does not change it.",
+  "AFTI.WLIGHT.Unlock": "Unlock",
   "AFTI.WLIGHT.ApplyNow": "Apply now",
   "AFTI.WLIGHT.EditCurve": "Edit curve",
   "AFTI.WLIGHT.ScheduledLights": "Scheduled lights: {n} ({on} on)",

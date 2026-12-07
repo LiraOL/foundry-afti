@@ -38,33 +38,30 @@ El flujo `.github/workflows/release.yml` crea la release con los 18 zip, sus man
 
 **Probado en Foundry, con GM y jugadores**
 
-- *TalkTo:* aviso al GM, varios PNJ, volúmenes por distancia, «Hablar como», retratos, imagen propia desde la ficha.
-- *Wallet y Rep:* avisos animados, cambios de nivel, efecto de la reputación en los precios.
-- *W.Clock:* plegar, arrastrar, modos de visualización, tiempo real y pausa.
-- *B.Hide:* esconder con valor fijo y con Sigilo pasivo, informe privado al GM, búsqueda con Percepción alta y baja y con paredes de por medio, puertas y mecanismos secretos, percepción pasiva.
-- *B.Interact:* placas, trampas, zonas y puertas; sonidos, daño, texto, espera y teletransporte; filtros, reinicio y palancas.
-- *B.Fog:* diagnóstico y «Ver como el grupo».
+- *TalkTo:* aviso al GM, varios PNJ, volúmenes por distancia, «Hablar como», retratos, imagen propia desde la ficha. Unirse a una conversación, saludos, globos, *Hablo*, y salir de ella al cambiar de escena.
+- *Idiomas:* con Polyglot 2.11.0 y sin él; idiomas de la ficha, *Comprender idiomas* y *Don de lenguas* sobre uno mismo y sobre otro, y el fin de su efecto.
+- *Grupos:* varios en el mismo mundo, y el grupo en juego en descansos, viajes, reputación y reparto de monedas.
+- *Wallet y Rep:* avisos animados, cambios de nivel, efecto de la reputación en los precios, reputación por grupo y por personaje.
+- *Shopy y Loot:* añadir objetos, comprar, vender y regatear; tendero que muere con la tienda abierta, saquearlo, y cierre del botín al revivir.
+- *W.Clock:* plegar, arrastrar, modos de visualización, tiempo real y pausa, cambio de fecha, descansos corto y largo con varios personajes.
+- *W.Light:* noche con visión en la oscuridad, sin ella y con una antorcha; escena con la oscuridad bloqueada.
+- *B.Hide:* esconder con valor fijo y con Sigilo pasivo, informe privado al GM, búsqueda con Percepción alta y baja y con paredes de por medio, puertas y mecanismos secretos, percepción pasiva, límite de intentos por personaje.
+- *B.Interact:* placas, trampas, zonas y puertas; sonidos, daño, texto, espera, teletransporte y reputación; filtros, reinicio y palancas. Pasos con pregunta, de vuelta y con todo el grupo; puertas con llave; colocar y guardar trampas del compendio.
+- *B.Fog:* diagnóstico, «Ver como el grupo», tokens recordados al recargar y al reiniciar la niebla.
+- *W.Control:* ordenar y plegar secciones.
 - *W.Weather:* zonas de interior independientes y cambio del sonido al entrar.
 - *W.Auto:* rutinas por hora, caminar a través de paredes y saltos de varias horas.
-- *W.Travel:* viaje por horas y por días, raciones y llegada.
+- *W.Travel:* viaje por horas y por días, raciones, llegada, y encuentro con el grupo en juego.
 - *CallGM:* llamada, lista y respuesta.
 - *Ajustes:* un jugador solo ve sus preferencias.
 
 **Pendiente de probar en Foundry**
 
-Lo que está en «Sin publicar» en el `CHANGELOG.md`. Se han comprobado la sintaxis y los textos en los dos idiomas y, fuera de Foundry, las cuentas de fechas, visión de noche, intentos de búsqueda, participantes de las conversaciones, alcance de la voz, saludos e idiomas. Falta, con GM y jugadores:
-
-- Tienda: añadir objetos, comprar, vender, regatear, y saquear a un tendero muerto.
-- Loot: icono y ventana al morir y al recuperarse.
-- Grupos, y el paso de la reputación que ya había al primer grupo.
-- Descansos con varios personajes y cambio de fecha.
-- W.Control: ordenar, plegar y sacar secciones a otro monitor.
-- Pasos entre escenas, llaves y compendio de trampas.
-- Límite de intentos al buscar.
-- Noche: personaje sin visión en la oscuridad, con ella y con una antorcha.
-- TalkTo: unirse a una conversación, saludos, globos en el mapa, e idiomas con Polyglot y sus hechizos.
-
-También falta probar la instalación con un solo enlace en un Foundry limpio, el descubrimiento compartido con todo el grupo, y el efecto de las acciones de luz, sonido ambiental, diario, macro, pausa, botín, tienda, reputación y clima desde un evento.
+- W.Control: sacar una sección o el panel entero a otra ventana, y devolverlos.
+- B.Hide: límite de intentos por grupo y descubrimiento compartido con todo el grupo.
+- Grupos: paso de la reputación que ya había al primer grupo que se crea.
+- B.Interact: exportar e importar el compendio de trampas, y el efecto de las acciones de luz, sonido ambiental, diario, macro, pausa, botín, tienda y clima.
+- Instalación con un solo enlace en un Foundry limpio.
 
 ## Limitaciones conocidas
 

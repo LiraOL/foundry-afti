@@ -18,6 +18,7 @@
   "AFTI.TALKTO.Participants": "participants",
   "AFTI.TALKTO.ChooseParticipants": "Who talks with {npc}?",
   "AFTI.TALKTO.AlreadyOpen": "A conversation is already open. Close it before starting another.",
+  "AFTI.TALKTO.AlreadyTalking": "Another conversation is already open. Move closer to the people talking to join in, or wait until it ends.",
   "AFTI.TALKTO.NoConversation": "No conversation is open.",
   "AFTI.TALKTO.NotEnabled": "{name} does not have conversation enabled.",
   "AFTI.TALKTO.NotOwner": "You don't control that character.",

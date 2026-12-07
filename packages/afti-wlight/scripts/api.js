@@ -75,6 +75,9 @@ export function darknessAt(worldTime, scene) {
   return targetAt(worldTime, scene)?.darkness ?? scene?.environment?.darknessLevel ?? 0;
 }
 
+/** Oscuridad guardada en la escena. Durante la transición, `scene.environment` da el valor a medias. */
+export const darknessOf = scene => scene._source.environment?.darknessLevel ?? scene.environment.darknessLevel;
+
 /** Aplica la oscuridad y el tinte a la escena (GM). */
 export async function apply(scene = game.scenes.active, { force = false, animate = true } = {}) {
   if (!scene || !game.user.isGM) return;
@@ -82,7 +85,7 @@ export async function apply(scene = game.scenes.active, { force = false, animate
   await applySchedules(scene);
   if (!target) return;
   const env = scene.environment;
-  const cur = env.darknessLevel;
+  const cur = darknessOf(scene);
   const update = {};
   if (!env.darknessLock && (force || Math.abs(cur - target.darkness) >= 0.015)) update["environment.darknessLevel"] = Math.round(target.darkness * 1000) / 1000;
   const intensity = Math.round(target.intensity * 100) / 100;

@@ -37,6 +37,7 @@ const wasVisible = new Map();    // tokenId -> boolean
 let memory = {};                 // tokenId -> {x, y, img, w, h, name, time}
 let dirty = false;
 let ghostLayer = null;
+let painting = 0;                // solo vale el último dibujo pedido
 
 /** Tokens que este cliente recuerda: los que no son suyos. */
 function tracked(token) {
@@ -86,17 +87,31 @@ function onRefreshToken(token, flags) {
   if (visible) lastPos.set(token.id, { x: token.x, y: token.y });
   const before = wasVisible.get(token.id);
   wasVisible.set(token.id, visible);
-  if (before === undefined) { if (visible) forgetToken(token.id); return; }
+  if (before === undefined) {
+    // Al entrar en la escena: hasta ahora no se sabía si este token se ve.
+    if (visible) forgetToken(token.id);
+    else if (token.id in memory) drawGhosts();
+    return;
+  }
   if (before && !visible) remember(token);
   else if (!before && visible) forgetToken(token.id);
 }
 
-async function drawGhosts() {
+function clearGhosts() {
+  painting++;
   ghostLayer?.destroy({ children: true });
   ghostLayer = null;
+}
+
+/** Varios tokens que se pierden de vista a la vez se dibujan juntos. */
+const drawGhosts = foundry.utils.debounce(paintGhosts, 50);
+
+async function paintGhosts() {
+  clearGhosts();
   if (!canvas.ready || game.user.isGM || !sceneConfig().ghosts) return;
   const ids = Object.keys(memory);
   if (!ids.length) return;
+  const mine = painting;
   const c = new PIXI.Container();
   c.name = "afti-bfog-ghosts";
   c.eventMode = "none";
@@ -124,7 +139,7 @@ async function drawGhosts() {
       c.addChild(q);
     } catch (err) { /* textura no disponible */ }
   }
-  if (!canvas.ready) return;
+  if (!canvas.ready || mine !== painting) { c.destroy({ children: true }); return; }
   ghostLayer = canvas.interface.addChild(c);
   canvas.interface.sortChildren?.();
 }
@@ -156,10 +171,24 @@ async function revokeSight(user, token) {
 async function forget(user = game.user, scene = canvas.scene) {
   user = typeof user === "string" ? game.users.get(user) : user;
   if (!user) return;
-  const key = scene ? `flags.${MODULE_ID}.seen.${scene.id ?? scene}` : `flags.${MODULE_ID}.seen`;
-  await user.update({ [key]: new foundry.data.operators.ForcedDeletion() });
-  if (user.isSelf) { memory = {}; drawGhosts(); }
-  else AFTI.core.broadcast(`${MODULE_ID}.forget`, { user: user.id, scene: scene?.id ?? null }, { local: false });
+  const id = scene?.id ?? scene ?? null;
+  const key = `flags.${MODULE_ID}.seen${id ? `.${id}` : ""}`;
+  if (user.isSelf) forgetHere(id);
+  if (foundry.utils.hasProperty(user, key)) await user.update({ [key]: new foundry.data.operators.ForcedDeletion() });
+  if (!user.isSelf) AFTI.core.broadcast(`${MODULE_ID}.forget`, { user: user.id, scene: id }, { local: false });
+}
+
+/** Olvida lo que se ve ahora en el mapa, si es de esa escena. */
+function forgetHere(sceneId) {
+  if (sceneId && sceneId !== canvas.scene?.id) return;
+  memory = {};
+  drawGhosts();
+}
+
+/** Al reiniciar la niebla de una escena también se olvidan sus tokens. Cada jugador borra lo suyo; el GM, lo de los que no están. */
+function onResetFog({ sceneId }) {
+  if (!game.user.isGM) return forget(game.user, sceneId);
+  if (AFTI.core.isActiveGM()) for (const u of game.users) if (!u.isGM && !u.active) forget(u, sceneId);
 }
 
 /* ------------------------------------------------------------------ */
@@ -323,12 +352,13 @@ Hooks.once("setup", () => {
   });
   AFTI.core.on(`${MODULE_ID}.forget`, ({ user, scene }) => {
     if (user !== game.user.id) return;
-    if (!scene || scene === canvas.scene?.id) { memory = {}; drawGhosts(); }
+    forgetHere(scene);
   });
 });
 
+Hooks.once("ready", () => game.socket.on("resetFog", onResetFog));
 Hooks.on("canvasReady", () => { applyStyle(); loadMemory(); drawGhosts(); });
-Hooks.on("canvasTearDown", () => { ghostLayer?.destroy({ children: true }); ghostLayer = null; });
+Hooks.on("canvasTearDown", clearGhosts);
 Hooks.on("refreshToken", onRefreshToken);
 Hooks.on("deleteToken", doc => { if (doc.parent === canvas.scene) forgetToken(doc.id); });
 Hooks.on("updateScene", (scene, changed) => {

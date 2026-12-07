@@ -12,6 +12,10 @@
 - **Idiomas, hechizos:** *Comprender idiomas* y *Don de lenguas* permiten entenderlo todo. En D&D 5e su efecto se pone solo al lanzarlos.
 - Si dos personas hablan a la vez, o alguien habla mientras el GM aprueba a otro, ya no se pierde ninguna frase.
 - Los signos como «&» se leen bien en la ventana.
+- Las tarjetas de objetos, hechizos y otros módulos ya no entran en la conversación como si fueran una frase.
+- `T` se une a la conversación que haya al alcance, aunque otro PNJ esté igual de cerca.
+- Quien se va a otra escena sale de la conversación, y un PNJ cuyo token se borra también.
+- Un jugador ya no puede ponerse a hablar con un PNJ muerto. El GM sí puede abrir esa conversación.
 - El editor de poses se llama ahora *Poses y conversación*.
 
 ### Grupos, mundo y exploración
@@ -31,6 +35,11 @@
 - **Shopy:** arreglado añadir objetos a la tienda. Ahora se prepara en dos pestañas de la ficha del PNJ, *Tienda* y *Botín*, con un buscador de objetos y las existencias compartidas entre las dos.
 - **Shopy:** el regateo cambia de verdad los precios, y cada tienda elige cuántos intentos hay al día.
 - **TalkTo:** *Hablo* es un botón que se mantiene pulsado mientras hablas.
+- **Palancas, cofres y escondites:** el alcance se mide desde el centro de la imagen. Antes se medía media imagen desplazado.
+- **W.Light:** avisa cuando la oscuridad de la escena está bloqueada en Foundry, con un botón para desbloquearla. El porcentaje ya no se queda a medias durante la transición.
+- **B.Fog:** los tokens recordados siguen en el mapa al recargar, y se olvidan al reiniciar la niebla de la escena.
+- **B.Interact:** el botón *Guardar* de un objeto está siempre a la vista, aunque tenga muchas acciones.
+- Casillas y selectores descolocados en W.Control, W.Travel, B.Hide y Loot, y el aviso del chat al coger un objeto.
 
 ### Venta en las tiendas
 
@@ -38,6 +47,9 @@
 - **Shopy:** cada tienda decide si compra a los jugadores, qué tipos de objetos y qué porcentaje paga.
 - **Shopy:** no compra objetos sin identificar ni contenedores con algo dentro, y nunca paga más de lo que cobra por lo mismo.
 - **Shopy:** el total y el botón de comprar o vender quedan siempre a la vista, y la lista ya no vuelve arriba al cambiar una cantidad.
+- **Shopy:** los precios y los pagos van en oro, plata y cobre, sin platino.
+- **Shopy:** el resultado de comprar, vender o regatear sale dentro de la tienda y no tapa las pestañas.
+- **Shopy:** la ventana se actualiza al momento si la tienda abre, cierra o muere el tendero.
 
 ## 0.1.2 — 2026-12-06
 
