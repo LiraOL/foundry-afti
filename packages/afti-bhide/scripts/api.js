@@ -26,11 +26,13 @@ export function state(tokenDoc) {
 /** Nivel de luz en un punto: "bright", "dim" o "dark". */
 export function lightLevel(point) {
   const scene = canvas.scene;
-  const darkness = canvas.environment?.darknessLevel ?? scene?.environment?.darknessLevel ?? 0;
+  // Durante el destello de un relámpago (W.Weather) cuenta la luz de antes: el destello no descubre a nadie.
+  const flash = AFTI.core.has("afti-wweather") ? AFTI.wweather.flashState?.() : null;
+  const darkness = flash?.darkness ?? canvas.environment?.darknessLevel ?? scene?.environment?.darknessLevel ?? 0;
   // La luz global que se usa de verdad: de noche, W.Light la corta.
   const gl = canvas.environment?.globalLightSource;
   let level = "dark";
-  if (gl?.active && darkness >= (gl.data.darkness?.min ?? 0) && darkness <= (gl.data.darkness?.max ?? 1)) level = "bright";
+  if (flash ? flash.globalLight : gl?.active && darkness >= (gl.data.darkness?.min ?? 0) && darkness <= (gl.data.darkness?.max ?? 1)) level = "bright";
   else if (darkness < 0.35) level = "bright";
   else if (darkness < 0.7) level = "dim";
   if (level === "bright") return level;

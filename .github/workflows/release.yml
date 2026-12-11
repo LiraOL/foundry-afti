@@ -1,5 +1,5 @@
 # Publica una versión de Afti Tools: al subir la etiqueta v<VERSION> (p. ej. v0.1.0)
-# genera los module.json, empaqueta los 18 módulos y los adjunta a la release.
+# genera los module.json, empaqueta los 19 módulos y los adjunta a la release.
 name: Release
 
 on:

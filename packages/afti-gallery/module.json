@@ -2,7 +2,7 @@
   "id": "afti-gallery",
   "title": "Afti Tools",
   "description": "Todo Afti Tools con un solo enlace: instala los demás módulos y muestra su estado en una galería.",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "compatibility": {
     "minimum": "14",
     "verified": "14.367"
@@ -105,6 +105,11 @@
         "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-rep.json"
       },
       {
+        "id": "afti-lectern",
+        "type": "module",
+        "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-lectern.json"
+      },
+      {
         "id": "afti-wauto",
         "type": "module",
         "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-wauto.json"
@@ -123,7 +128,7 @@
   },
   "url": "https://github.com/LiraOL/foundry-afti",
   "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-gallery.json",
-  "download": "https://github.com/LiraOL/foundry-afti/releases/download/v0.3.0/afti-gallery.zip",
+  "download": "https://github.com/LiraOL/foundry-afti/releases/download/v0.4.0/afti-gallery.zip",
   "flags": {
     "afti": {
       "key": "gallery",

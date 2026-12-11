@@ -1,8 +1,8 @@
-# Metadatos de los 18 módulos de Afti Tools. Fuente única para module.json y catalog.json.
+# Metadatos de los 19 módulos de Afti Tools. Fuente única para module.json y catalog.json.
 GITHUB_USER = "LiraOL"   # cuenta donde se publica; los manifiestos apuntan a ella
 REPO = f"https://github.com/{GITHUB_USER}/foundry-afti"
 AUTHOR = "Xia"
-VERSION = "0.3.0"
+VERSION = "0.4.0"
 FOUNDRY_MIN = "14"
 FOUNDRY_VERIFIED = "14.367"
 DND5E = {"id": "dnd5e", "type": "system", "compatibility": {"minimum": "5.3.0"}}
@@ -58,6 +58,12 @@ MODULES = [
     dict(id="afti-rep", key="rep", name="Rep", code="REP", category="rol",
          description="Reputación con facciones y NPC que cambia precios y reacciones.",
          requires=[], dnd5e=False, recommends=["afti-talkto", "afti-shopy"]),
+    dict(id="afti-lectern", key="lectern", name="Lectern", code="LEC", category="rol",
+         description="Libros que se leen como libros de verdad (escritos en Foundry o en PDF), estanterías en el mapa y un diario en la ficha para escribir, dibujar y pegar imágenes.",
+         requires=[], dnd5e=True, recommends=["afti-wlight", "afti-talkto", "afti-shopy"],
+         external=[dict(id="polyglot", manifest="https://github.com/mclemente/fvtt-module-polyglot/releases/latest/download/module.json",
+                        reason="Libros y diarios escritos en distintos idiomas.")],
+         documentTypes={"RegionBehavior": {"shelf": {}}}),
     dict(id="afti-wauto", key="wauto", name="W.Auto", code="AUT", category="mundo",
          description="Rutinas de NPC y eventos de escena que siguen el reloj del mundo.",
          requires=["afti-wclock"], dnd5e=False, recommends=["afti-shopy", "afti-talkto", "afti-binteract"]),

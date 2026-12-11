@@ -1,6 +1,7 @@
 import * as W from "./api.js";
 import { FogOverlay, updateSound, flash, layer, isInsideNow, listenerToken } from "./effects.js";
 import { WeatherApp, SoundsMenu, renderPanel } from "./apps/weather-app.js";
+import { lightUp, flashState, stopFlash, patchFog } from "./flash.js";
 
 const { MODULE_ID } = W;
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
@@ -23,6 +24,7 @@ function registerSettings() {
   });
   reg("fogRadius", { scope: "world", config: true, type: Number, default: 3, range: { min: 1, max: 12, step: 1 }, onChange: () => fog.refresh() });
   reg("lightningEvery", { scope: "world", config: true, type: Number, default: 20, range: { min: 5, max: 120, step: 5 } });
+  reg("flashVision", { scope: "world", config: true, type: Boolean, default: true });
   reg("volume", { scope: "client", player: true, config: true, type: Number, default: 0.6, range: { min: 0, max: 1, step: 0.05 }, onChange: () => updateSound() });
   reg("indoorVolume", { scope: "client", player: true, config: true, type: Number, default: 0.8, range: { min: 0, max: 1, step: 0.05 }, onChange: () => updateSound() });
   reg("reduceFlashes", { scope: "client", player: true, config: true, type: Boolean, default: false });
@@ -84,7 +86,7 @@ function createApi() {
     isIndoor: W.isIndoor, darkness: W.darkness, nativeEffect: W.nativeEffect,
     indoorRegions: W.indoorRegions, makeIndoor: W.makeIndoor, setIndoor: W.setIndoor, drawIndoor: W.drawIndoor,
     selectRegion: W.selectRegion, splitRegion: W.splitRegion,
-    isInside: isInsideNow, lightning, open, TYPES: W.TYPES, ICONS: W.ICONS,
+    isInside: isInsideNow, lightning, flashState, open, TYPES: W.TYPES, ICONS: W.ICONS,
     layer, sounds: () => ({ ...W.DEFAULT_SOUNDS, ...(game.settings.get(MODULE_ID, "sounds") ?? {}) })
   };
 }
@@ -112,6 +114,7 @@ Hooks.once("setup", () => {
   AFTI.core.on(`${MODULE_ID}.lightning`, ({ scene, strength }) => {
     if (!canvas.scene || canvas.scene.id !== scene) return;
     flash({ strength });
+    try { lightUp(); } catch (err) { console.error("AFTI | W.Weather | destello", err); }
   });
 });
 
@@ -121,7 +124,8 @@ Hooks.on("canvasReady", () => {
   applyIntensity();
   if (AFTI.core.isActiveGM()) { W.syncScene(canvas.scene); scheduleLightning(); }
 });
-Hooks.on("canvasTearDown", () => fog.destroy());
+Hooks.on("canvasTearDown", () => { fog.destroy(); stopFlash(); });
+Hooks.once("setup", () => patchFog());
 Hooks.on("initializeWeatherEffects", () => setTimeout(applyIntensity, 0));
 Hooks.on("updateScene", (scene, changed) => {
   if (changed.active && AFTI.core.isActiveGM()) { W.syncScene(scene); scheduleLightning(); }

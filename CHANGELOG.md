@@ -1,5 +1,23 @@
 # Cambios
 
+## 0.4.0 — 2026-12-11
+
+### Lectern, módulo nuevo
+
+- **Libros que se leen como libros:** con tapa, guardas y hojas que se pasan. El GM los escribe en Foundry (cada página del diario empieza en una hoja nueva) o sube un PDF, mejor en A5. Un diario de Foundry que ya existe se convierte en libro desde su menú.
+- **Tapas a medida:** título, autor, colores, material (cuero, tela, madera, metal o papel), adornos, tipo de letra e imagen. Un PDF puede usar su primera página como tapa.
+- **Estanterías en el mapa:** el GM marca dónde están y les pone libros. Cuando los jugadores ven la zona, aparece un icono; de cerca, eligen un libro para leerlo o llevárselo a la mochila. El GM decide qué libros no se pueden sacar.
+- **Hace falta luz:** a oscuras no se lee, con poca luz la página se ve oscura y con visión en la oscuridad se ve en blanco y negro. Junto a una antorcha o una hoguera, la página parpadea. La tinta que brilla se lee a oscuras, en todo el libro o en pasajes sueltos.
+- **Idiomas con Polyglot:** quien no sabe el idioma de un libro ve el texto con sus letras, o las páginas de un PDF borrosas. También se puede escribir en un idioma solo una parte.
+- **Diario del personaje:** una pestaña nueva en la ficha. Se toca donde se quiera para escribir, la pluma dibuja a mano, y todo se mueve y cambia de tamaño. Se añaden hojas al final, imágenes y otro idioma, y las páginas se enseñan a otros jugadores. Cada personaje empieza con un diario en blanco.
+- **Tintas:** la negra siempre está; las de colores y la que brilla, mientras el personaje lleve el frasco. La biblioteca crea los frascos y diarios en blanco para ponerlos en las tiendas.
+- **Pegar imágenes:** las imágenes que se muestran tienen una pluma en la cabecera para pegarlas en el diario.
+- **En el móvil:** las estanterías cercanas salen entre los botones del mapa, y *Más → Diario* abre los libros y el diario, para leer y escribir.
+
+### W.Weather
+
+- **Relámpagos de noche:** cada relámpago deja ver la escena en color durante un segundo a los personajes que están al aire libre, tengan o no visión en la oscuridad. No queda en la niebla de guerra y no descubre a quien está escondido. Se quita en los ajustes.
+
 ## 0.3.0 — 2026-12-07
 
 ### Movimiento y visión

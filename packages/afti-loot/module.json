@@ -2,7 +2,7 @@
   "id": "afti-loot",
   "title": "Afti Tools · Loot",
   "description": "Botín de cofres y enemigos con reparto justo de objetos y monedas.",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "compatibility": {
     "minimum": "14",
     "verified": "14.367"
@@ -62,7 +62,7 @@
   },
   "url": "https://github.com/LiraOL/foundry-afti",
   "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-loot.json",
-  "download": "https://github.com/LiraOL/foundry-afti/releases/download/v0.3.0/afti-loot.zip",
+  "download": "https://github.com/LiraOL/foundry-afti/releases/download/v0.4.0/afti-loot.zip",
   "flags": {
     "afti": {
       "key": "loot",

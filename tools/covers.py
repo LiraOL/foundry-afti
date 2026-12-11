@@ -184,6 +184,14 @@ def g_rep(m, a):
     m.line(P(inner + [inner[0]]), fill=0, width=R(2.6), joint="curve")
     poly(a, star(5, 19, 8, cx=0, cy=-2))
 
+def g_lectern(m, a):
+    left = [(-46, -20)] + bez((-46, -20), (-32, -31), (-13, -30), (-2, -19))[1:] + [(-2, 31)] + bez((-2, 31), (-13, 22), (-32, 22), (-46, 29))[1:]
+    poly(m, left); poly(m, [(-x, y) for x, y in left])
+    for i, y in enumerate((-12, -3, 6, 15)):
+        line(m, [(-39, y + 1), (-24, y - 1), (-9, y + 1)], 2.2, 0)
+        line(m, [(9, y + 1), (24, y - 1), (39 - (14 if i == 3 else 0), y + 1)], 2.2, 0)
+    poly(a, [(-4, -21), (5, -21), (5, 44), (0.5, 37), (-4, 44)])
+
 def g_wauto(m, a):
     arc(m, 0, 0, 36, 205, 335, 7); arc(m, 0, 0, 36, 25, 155, 7)
     for ang in (335, 155):
@@ -251,7 +259,7 @@ def render(mod):
 
 out = ROOT / "packages" / "afti-gallery" / "assets"
 out.mkdir(parents=True, exist_ok=True)
-sheet = Image.new("RGB", (W // 2 * 3, H // 2 * 6), (20, 20, 20))
+sheet = Image.new("RGB", (W // 2 * 3, H // 2 * math.ceil(len(MODULES) / 3)), (20, 20, 20))
 for i, mod in enumerate(MODULES):
     img = render(mod)
     img.save(out / f"{mod['key']}.webp", "WEBP", quality=86, method=6)

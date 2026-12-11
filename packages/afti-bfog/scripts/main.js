@@ -83,6 +83,7 @@ function forgetToken(id) {
 
 function onRefreshToken(token, flags) {
   if (!tracked(token)) return;
+  if (AFTI.core.has("afti-wweather") && AFTI.wweather.flashState?.()) return;      // lo visto con un relámpago no se recuerda
   const visible = !!token.visible;
   if (visible) lastPos.set(token.id, { x: token.x, y: token.y });
   const before = wasVisible.get(token.id);

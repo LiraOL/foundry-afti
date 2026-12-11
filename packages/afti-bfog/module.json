@@ -2,7 +2,7 @@
   "id": "afti-bfog",
   "title": "Afti Tools · B.Fog",
   "description": "Niebla de guerra con memoria: zonas recordadas con estilo, últimas posiciones y excepciones.",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "compatibility": {
     "minimum": "14",
     "verified": "14.367"
@@ -48,7 +48,7 @@
   },
   "url": "https://github.com/LiraOL/foundry-afti",
   "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-bfog.json",
-  "download": "https://github.com/LiraOL/foundry-afti/releases/download/v0.3.0/afti-bfog.zip",
+  "download": "https://github.com/LiraOL/foundry-afti/releases/download/v0.4.0/afti-bfog.zip",
   "flags": {
     "afti": {
       "key": "bfog",

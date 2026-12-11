@@ -66,7 +66,8 @@ export function refresh() {
   if (!canvas.ready) return;
   // La oscuridad cambia poco a poco: se avisa a los paneles cuando de verdad se hace de noche o de día.
   const night = isNight();
-  if (night !== wasNight) { wasNight = night; Hooks.callAll("afti.wlight.vision"); }
+  // El destello de un relámpago no cuenta como amanecer.
+  if (night !== wasNight && !AFTI.wweather?.flashState?.()) { wasNight = night; Hooks.callAll("afti.wlight.vision"); }
   for (const token of canvas.tokens.placeables) {
     if (token.vision && !same(token._aftiNight, nightSight(token) ?? undefined)) token.initializeVisionSource();
   }

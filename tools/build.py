@@ -43,7 +43,7 @@ def module_json(m):
             "requires": [dep(r) for r in (["afti-core"] if mid != "afti-core" else []) + m["requires"]],
         },
         "url": REPO,
-        # Cada versión publica los 18 módulos en una misma release «v<VERSION>».
+        # Cada versión publica los 19 módulos en una misma release «v<VERSION>».
         "manifest": f"{REPO}/releases/latest/download/{mid}.json",
         "download": f"{REPO}/releases/download/v{VERSION}/{mid}.zip",
         "flags": {"afti": {"key": m["key"], "category": m["category"], "code": m["code"]}},

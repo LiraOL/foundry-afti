@@ -2,7 +2,7 @@
   "id": "afti-core",
   "title": "Afti Tools · Núcleo",
   "description": "Núcleo de Afti Tools: permisos, comunicación entre clientes, acciones, audio, estilos comunes e interfaz para móvil.",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "compatibility": {
     "minimum": "14",
     "verified": "14.367"
@@ -35,7 +35,7 @@
   },
   "url": "https://github.com/LiraOL/foundry-afti",
   "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-core.json",
-  "download": "https://github.com/LiraOL/foundry-afti/releases/download/v0.3.0/afti-core.zip",
+  "download": "https://github.com/LiraOL/foundry-afti/releases/download/v0.4.0/afti-core.zip",
   "flags": {
     "afti": {
       "key": "core",

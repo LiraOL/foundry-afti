@@ -2,7 +2,7 @@
   "id": "afti-wweather",
   "title": "Afti Tools · W.Weather",
   "description": "Clima con efectos visuales y sonoros, interiores amortiguados, niebla local y relámpagos.",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "compatibility": {
     "minimum": "14",
     "verified": "14.367"
@@ -58,7 +58,7 @@
   },
   "url": "https://github.com/LiraOL/foundry-afti",
   "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-wweather.json",
-  "download": "https://github.com/LiraOL/foundry-afti/releases/download/v0.3.0/afti-wweather.zip",
+  "download": "https://github.com/LiraOL/foundry-afti/releases/download/v0.4.0/afti-wweather.zip",
   "flags": {
     "afti": {
       "key": "wweather",

@@ -4,7 +4,7 @@
 ![Foundry VTT v14](https://img.shields.io/badge/Foundry%20VTT-v14-informational)
 ![D&D 5e 5.3](https://img.shields.io/badge/D%26D%205e-5.3-informational)
 
-Colección de 18 módulos para [Foundry Virtual Tabletop](https://foundryvtt.com/) que cubren lo que pasa en la mesa entre combate y combate: conversaciones con retratos, tiendas, botín, reputación, el paso del tiempo, la luz, el clima, los viajes, los secretos y las trampas.
+Colección de 19 módulos para [Foundry Virtual Tabletop](https://foundryvtt.com/) que cubren lo que pasa en la mesa entre combate y combate: conversaciones con retratos, tiendas, botín, reputación, el paso del tiempo, la luz, el clima, los viajes, los libros, los secretos y las trampas.
 
 Los módulos son independientes: se activa solo lo que hace falta y, cuando hay varios activos, trabajan juntos. Por ejemplo, la reputación cambia los precios de las tiendas, la hora cambia la luz de la escena y el clima afecta a la percepción.
 
@@ -25,6 +25,8 @@ Los módulos son independientes: se activa solo lo que hace falta y, cuando hay 
 - Susurrar, hablar o gritar decide quién oye cada frase, y lo que se dice aparece en globos sobre los tokens.
 - Idiomas con [Polyglot](https://foundryvtt.com/packages/polyglot): cada personaje habla los que sabe y entiende los que entiende, incluidos los hechizos que lo permiten.
 - Reputación con facciones y PNJ, por personaje y por grupo, con efecto en precios y reacciones.
+- Libros con tapa a medida que se leen hoja a hoja, escritos en Foundry o en PDF, y estanterías en el mapa de donde los personajes los cogen. Para leer hace falta luz y, con Polyglot, saber el idioma.
+- Un diario en la ficha de cada personaje para escribir, dibujar con tintas de colores y pegar imágenes.
 
 **Economía**
 
@@ -35,7 +37,7 @@ Los módulos son independientes: se activa solo lo que hace falta y, cuando hay 
 **Mundo**
 
 - Reloj y calendario, descansos del grupo, y luz de escena según la hora. De noche cada personaje ve según su ficha.
-- Clima con efectos visuales y sonoros, zonas de interior, y música y ambiente automáticos.
+- Clima con efectos visuales y sonoros, zonas de interior, y música y ambiente automáticos. De noche, los relámpagos dejan ver la escena un instante.
 - Rutinas de PNJ que siguen el reloj o el tiempo en la escena, y que se interrumpen al ver a alguien o al saltar una trampa.
 
 **Exploración**
@@ -62,7 +64,7 @@ Los módulos son independientes: se activa solo lo que hace falta y, cuando hay 
 |---|---|
 | Foundry VTT | v14 (verificado con la 14.367) |
 | Sistema D&D 5e | 5.3 o posterior, solo para los módulos que lo indican en la [tabla](#módulos) |
-| Polyglot | Opcional. Añade los idiomas a las conversaciones de TalkTo |
+| Polyglot | Opcional. Añade los idiomas a las conversaciones de TalkTo y a los libros y diarios de Lectern |
 
 La interfaz está en español y en inglés.
 
@@ -96,6 +98,7 @@ Todos necesitan el **Núcleo** (`afti-core`), que se instala solo.
 | **Rol** | | | |
 | TalkTo | `afti-talkto` | — | Conversaciones con retratos, poses, volumen de voz, globos en el mapa e idiomas. |
 | Rep | `afti-rep` | — | Reputación con facciones y PNJ, propia y de cada grupo. |
+| Lectern | `afti-lectern` | D&D 5e | Libros con tapa, estanterías en el mapa y el diario de cada personaje. |
 | **Economía** | | | |
 | Wallet | `afti-wallet` | D&D 5e | Dinero con `/earn`, `/pay` y `/wallet`, y cambio automático. |
 | Shopy | `afti-shopy` | TalkTo, Wallet, D&D 5e | Tiendas en PNJ: compra, venta y regateo. |

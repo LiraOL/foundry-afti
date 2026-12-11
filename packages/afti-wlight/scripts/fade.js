@@ -45,7 +45,7 @@ export function fade(seconds = game.settings.get(MODULE_ID, "nightFade")) {
 /** Foundry avisa antes de aplicar la oscuridad nueva: si con ella se hace de noche o de día, ahí empieza el fundido. */
 export function watchNight() {
   Hooks.on("configureCanvasEnvironment", config => {
-    if (!canvas.ready || !applies()) return;
+    if (!canvas.ready || !applies() || config?.aftiFlash) return;      // el relámpago de W.Weather lleva su propio fundido
     const now = canvas.environment.darknessLevel ?? 0, next = config?.environment?.darknessLevel ?? canvas.scene.environment.darknessLevel, from = threshold();
     if (now >= from === next >= from) return;
     try { fade(); } catch (err) { console.warn("AFTI | W.Light | fundido", err); }

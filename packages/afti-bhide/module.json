@@ -2,7 +2,7 @@
   "id": "afti-bhide",
   "title": "Afti Tools · B.Hide",
   "description": "Criaturas, puertas y mecanismos escondidos, y tiradas de Percepción para descubrirlos.",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "compatibility": {
     "minimum": "14",
     "verified": "14.367"
@@ -72,7 +72,7 @@
   },
   "url": "https://github.com/LiraOL/foundry-afti",
   "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-bhide.json",
-  "download": "https://github.com/LiraOL/foundry-afti/releases/download/v0.3.0/afti-bhide.zip",
+  "download": "https://github.com/LiraOL/foundry-afti/releases/download/v0.4.0/afti-bhide.zip",
   "flags": {
     "afti": {
       "key": "bhide",

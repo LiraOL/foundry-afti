@@ -1,7 +1,7 @@
 # Guía de uso
 
 - [Para todos los módulos](#para-todos-los-módulos) · [Jugar desde el móvil](#jugar-desde-el-móvil)
-- [TalkTo](#talkto) · [Rep](#rep)
+- [TalkTo](#talkto) · [Rep](#rep) · [Lectern](#lectern)
 - [Wallet](#wallet) · [Shopy](#shopy) · [Loot](#loot)
 - [W.Clock](#wclock) · [W.Light](#wlight) · [W.Weather](#wweather) · [W.Auto](#wauto)
 - [B.Fog](#bfog) · [B.Hide](#bhide) · [B.Interact](#binteract)
@@ -105,6 +105,43 @@ Quien oye sin participar lo lee en el chat. Las dos distancias se cambian en los
 
 Al cambiar, un aviso muestra la diferencia, y después el valor, la barra y el nivel nuevos. Cada jugador elige si lo ve y su volumen.
 
+## Lectern
+
+Libros que se leen como libros de verdad, estanterías en el mapa y un diario para cada personaje.
+
+**Crear libros (GM).** El botón *Biblioteca* de la barra de diarios abre la biblioteca, que también es una sección de W.Control. *Libro nuevo* crea uno para escribirlo en Foundry: cada página de texto o de imagen del diario empieza en una hoja nueva, y los secretos no salen. *Desde un PDF* usa sus páginas tal cual; queda mejor en tamaño A5. Un diario de Foundry que ya existe se convierte con *Convertir en libro* en su menú, o soltándolo en la biblioteca. Los jugadores no necesitan permiso sobre el diario: leen el libro cuando lo tienen delante.
+
+**La tapa.** Al tocar un libro en la biblioteca se cambian el título, el autor, los colores de la tapa, las letras y el papel, el material (cuero, tela, madera, metal o papel), los adornos, el tipo de letra y una imagen, en un marco o en toda la tapa. Un PDF puede usar su primera página como tapa. Los cambios se ven al momento, también en los ejemplares que llevan los personajes.
+
+**Leer.** La hoja se pasa con las flechas de abajo, tocando el lado derecho o izquierdo de la página, deslizando el dedo o con las teclas ← y →. En una ventana estrecha se ve una página cada vez.
+
+**Luz.** Se lee con la luz que hay en la casilla del personaje. Con poca luz la página se ve oscura, a oscuras no se lee nada, y con visión en la oscuridad se ve en blanco y negro. Junto a una antorcha o una hoguera, la página toma su color y parpadea. La tinta que brilla se lee a oscuras: en todo el libro, con la casilla del editor, o solo en algunos pasajes, seleccionándolos en el editor de texto de Foundry y eligiendo *Lectern → Tinta que brilla*. El GM lee siempre con luz, salvo que tenga seleccionado el token del personaje. Todo esto se quita con el ajuste *Hace falta luz para leer*.
+
+**Idiomas.** Con Polyglot, un libro puede estar escrito en un idioma: quien no lo sabe ve el texto con sus letras, y las páginas de un PDF, borrosas. Para pasajes sueltos se usa el menú de Polyglot del editor.
+
+**Estanterías.** En la biblioteca, *Estantería nueva* pide marcar en el mapa dónde está; también se puede añadir el comportamiento *Estantería de libros (Lectern)* a cualquier región. El GM pone libros con *Añadir libros* o soltándolos desde la barra de diarios. Cuando un jugador ve la zona, aparece un icono; si está cerca (el alcance se ajusta en la región), lo toca y ve los lomos. Al elegir uno puede leerlo o llevárselo: va a su mochila y desaparece de la estantería. En cada libro, el GM decide si se puede sacar. Abajo salen los libros que lleva el personaje, para dejarlos.
+
+**Libros en la mochila.** Son objetos: se dan, se cambian y se venden como los demás, y *Leer* en su menú los abre. Desde la biblioteca, *Dar a un personaje* pone uno en una mochila.
+
+**El diario.** La ficha de cada personaje tiene una pestaña *Diario*. La primera vez que se abre trae un diario en blanco (se quita con el ajuste *Diario al empezar*); si lo pierde, tendrá que comprar o encontrar otro. *Abrir en grande* lo abre en su propia ventana, y todo se guarda solo.
+
+| Herramienta | Qué hace |
+|---|---|
+| Mano | Leer: tocar la página pasa la hoja |
+| Escribir | Tocar donde se quiera y escribir, en tres tamaños |
+| Pluma | Dibujar a mano, con tres grosores |
+| Goma | Borrar trazos de pluma |
+| Mover | Mover y cambiar de tamaño textos, dibujos e imágenes. La papelera, o la tecla Supr, los borra |
+
+- **Tintas.** La negra siempre está; las de colores y la que brilla, mientras el personaje lleve el frasco. *Tintas y diarios*, en la biblioteca, crea los frascos y un diario en blanco en la carpeta de objetos *Lectern*, para ponerlos en las tiendas.
+- **Idioma.** Lo que se escribe en un idioma solo lo leen quienes lo saben.
+- **Imágenes.** Con el botón de imagen, arrastrando un archivo o pegándolo. Las imágenes que se muestran, como las de *Mostrar a los jugadores*, tienen una pluma en la cabecera que las pega en el diario.
+- **Más hojas.** En la última página, el botón **+** añade una hoja.
+- **Enseñar estas páginas** muestra las páginas abiertas a otros jugadores conectados. Las leen con su luz y sus idiomas.
+- **La tapa** del diario se cambia con el botón del libro.
+
+**Desde el móvil.** Las estanterías cercanas salen entre los botones del mapa, y *Más → Diario* abre los libros que lleva el personaje y su diario, donde también se escribe y se dibuja.
+
 ## Wallet
 
 | Comando | Quién | Qué hace |
@@ -148,6 +185,8 @@ La oscuridad de la escena sigue la hora, y las luces pueden tener horario. Si la
 **Zonas de interior.** *Dibujar zona de interior* marca con un rectángulo una casa o una cueva. Dentro, el clima no se ve y se oye la versión de interior. También se puede marcar toda la escena. Cada zona de la lista se activa, se renombra, se busca en el mapa y se borra por separado; *Separar* divide una zona hecha de varias partes, y *Otras regiones* permite usar una región que ya existía.
 
 **Sonidos.** Los de cada clima, de exterior y de interior, se eligen en *Sonidos*.
+
+**Relámpagos de noche.** De noche, cada relámpago deja ver la escena en color durante un segundo a los personajes que están al aire libre, tengan o no visión en la oscuridad. Lo que ven no queda en la niebla de guerra y no descubre a quien está escondido. Se quita con el ajuste *Los relámpagos iluminan la noche*.
 
 ## W.Auto
 

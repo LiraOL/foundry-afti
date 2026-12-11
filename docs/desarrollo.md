@@ -11,7 +11,7 @@
 2. Comprobar con `sh tools/check.sh`, hacer commit y subir `main`.
 3. Crear y subir la etiqueta de la versión: `git tag vX.Y.Z` y `git push origin vX.Y.Z`.
 
-El flujo `.github/workflows/release.yml` crea la release con los 18 zip, sus manifiestos y `catalog.json`. Cada versión publica todos los módulos juntos, y los manifiestos apuntan a `releases/latest`.
+El flujo `.github/workflows/release.yml` crea la release con los 19 zip, sus manifiestos y `catalog.json`. Cada versión publica todos los módulos juntos, y los manifiestos apuntan a `releases/latest`.
 
 `tools/modules_meta.py` es la única fuente de nombres, versión y dependencias: los `module.json` y `catalog.json` se generan a partir de él. `tools/covers.py` dibuja las portadas de la galería y `tools/effects.py` genera los sonidos de los eventos.
 
@@ -38,6 +38,10 @@ El flujo `.github/workflows/release.yml` crea la release con los 18 zip, sus man
 | Idiomas | Los lee Polyglot de la ficha. La magia que permite entenderlos se reconoce por los efectos activos del personaje: identificador de D&D 5e, o nombre en español o en inglés. |
 | Interfaz para móvil | Se enciende por dispositivo y solo añade la clase `afti-mobile` al `<body>`: al quitarla, Foundry vuelve a ser el de siempre. El estilo de cada módulo para el móvil va en su propio CSS. |
 | Escena al recargar | Cada jugador guarda en su navegador la escena donde estaba su personaje. Vuelve a ella si el token sigue allí y el GM no ha activado otra. |
+| Libros que el jugador no puede abrir | El contenido de un libro escrito en Foundry se lo da el GM (`afti-lectern.content`), solo si el personaje lo lleva o está en una estantería. Así el diario de Foundry no necesita permisos. |
+| Luz para leer | Se mide en la casilla del token: luz de la escena, luces cercanas y su animación (las de fuego parpadean). Con visión en la oscuridad, la penumbra cuenta como luz y la oscuridad se ve en gris. El GM lee con luz salvo que controle el token. |
+| Diario | Se guarda en el propio objeto, en `flags.afti-lectern.diary`, una página por clave para que cada cambio escriba poco. Las fotos que sube un jugador sin permiso de archivos pasan por el GM. |
+| Relámpagos de noche | Se calculan en cada cliente: cambian la luz que ve durante un segundo, sin tocar la escena, y no se guardan en la niebla. Solo para quien está al aire libre. |
 | Sonidos | CC0 de Freesound, con versión de exterior e interior por clima; los de los eventos se generan por código. Detalle en `CREDITS.md`. |
 
 ## Interfaz para móvil
@@ -88,6 +92,8 @@ Foundry escribe en el objeto de opciones que recibe `update`, `createEmbeddedDoc
 - *CallGM:* llamada, lista y respuesta.
 - *Interfaz para móvil,* en un navegador de escritorio con tamaño de teléfono (vertical y horizontal) y de tableta: gestos, caminos con puntos de paso, puertas, palanca, cofre y opciones de una trampa; objetivos, también uno mismo; cosas escondidas que no salen hasta descubrirlas; ataque, daño y conjuros; combate; conversación, compra y botín; chat, diarios, ajustes y ficha completa; viaje a otra escena; corte de red; modo zurdo; apagarla.
 - *Ajustes:* un jugador solo ve sus preferencias.
+- *Lectern:* libro escrito y en PDF, tapa en vivo, luz (oscuridad, penumbra con antorcha, visión en la oscuridad, tinta que brilla), idiomas con Polyglot en libros, PDF y diario. Estantería: marcador, leer, coger y dejar como jugador. Diario: crearlo al abrir la pestaña, escribir, pluma, goma, mover y redimensionar, tintas, añadir hojas, pegar una imagen mostrada y enseñar páginas a otro usuario. En tamaño de teléfono: estantería cercana, leer, deslizar y escribir.
+- *W.Weather:* relámpagos de noche al aire libre, y que no queden en la niebla.
 
 **Pendiente de probar en Foundry**
 
@@ -97,6 +103,7 @@ Foundry escribe en el objeto de opciones que recibe `update`, `createEmbeddedDoc
 - Grupos: paso de la reputación que ya había al primer grupo que se crea.
 - B.Interact: exportar e importar el compendio de trampas, y el efecto de las acciones de luz, sonido ambiental, diario, macro, pausa, botín, tienda y clima.
 - Instalación con un solo enlace en un Foundry limpio.
+- Lectern: subir una foto al diario desde el ordenador de un jugador sin permiso de archivos.
 
 ## Limitaciones conocidas
 

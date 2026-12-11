@@ -57,5 +57,7 @@
   "AFTI.WWEATHER.ZoneSelect": "Seleccionarla en el mapa",
   "AFTI.WWEATHER.ZoneDelete": "Borrar esta zona",
   "AFTI.WWEATHER.ZoneDeleteConfirm": "¿Borrar la zona «{name}»? Las demás no se tocan.",
-  "AFTI.WWEATHER.OtherRegions": "Otras regiones de la escena ({n})"
+  "AFTI.WWEATHER.OtherRegions": "Otras regiones de la escena ({n})",
+  "AFTI.WWEATHER.Settings.flashVision.name": "Los relámpagos iluminan la noche",
+  "AFTI.WWEATHER.Settings.flashVision.hint": "De noche, con cada relámpago los personajes que están al aire libre ven la escena como de día durante un segundo. No queda en la niebla de guerra y no descubre a quien está escondido."
 }

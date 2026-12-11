@@ -2,7 +2,7 @@
   "id": "afti-shopy",
   "title": "Afti Tools · Shopy",
   "description": "Tiendas visuales en NPC: inventario, carrito, compra segura y venta.",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "compatibility": {
     "minimum": "14",
     "verified": "14.367"
@@ -72,7 +72,7 @@
   },
   "url": "https://github.com/LiraOL/foundry-afti",
   "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-shopy.json",
-  "download": "https://github.com/LiraOL/foundry-afti/releases/download/v0.3.0/afti-shopy.zip",
+  "download": "https://github.com/LiraOL/foundry-afti/releases/download/v0.4.0/afti-shopy.zip",
   "flags": {
     "afti": {
       "key": "shopy",

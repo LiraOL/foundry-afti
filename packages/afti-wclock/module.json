@@ -2,7 +2,7 @@
   "id": "afti-wclock",
   "title": "Afti Tools · W.Clock",
   "description": "Reloj y calendario del mundo con modos manual, por turnos y tiempo real.",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "compatibility": {
     "minimum": "14",
     "verified": "14.367"
@@ -41,7 +41,7 @@
   },
   "url": "https://github.com/LiraOL/foundry-afti",
   "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-wclock.json",
-  "download": "https://github.com/LiraOL/foundry-afti/releases/download/v0.3.0/afti-wclock.zip",
+  "download": "https://github.com/LiraOL/foundry-afti/releases/download/v0.4.0/afti-wclock.zip",
   "flags": {
     "afti": {
       "key": "wclock",

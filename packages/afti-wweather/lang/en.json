@@ -57,5 +57,7 @@
   "AFTI.WWEATHER.ZoneSelect": "Select it on the map",
   "AFTI.WWEATHER.ZoneDelete": "Delete this zone",
   "AFTI.WWEATHER.ZoneDeleteConfirm": "Delete the zone “{name}”? The others are not touched.",
-  "AFTI.WWEATHER.OtherRegions": "Other regions in the scene ({n})"
+  "AFTI.WWEATHER.OtherRegions": "Other regions in the scene ({n})",
+  "AFTI.WWEATHER.Settings.flashVision.name": "Lightning lights up the night",
+  "AFTI.WWEATHER.Settings.flashVision.hint": "At night, each lightning bolt lets characters outdoors see the scene as if it were day for a second. It is not kept in the fog of war and does not reveal hidden creatures."
 }
