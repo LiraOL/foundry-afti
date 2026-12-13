@@ -29,7 +29,7 @@ export function myBooksHTML(actor) {
     return `<button type="button" class="lr-mine" data-open="${kind}" data-item="${item.id}" data-tooltip="${esc(item.name)}">${coverHTML({ ...cover, title: cover.title || item.name })}<span>${esc(item.name)}</span></button>`;
   };
   return `<div class="lr-mybooks">${[...diaries.map(d => card(d, "diary")), ...books.map(b => card(b, "book"))].join("") || `<p class="afti-empty">${L("AFTI.LECTERN.NoneCarried")}</p>`}</div>
-    <div class="lr-myinks afti-row"><span class="afti-muted">${L("AFTI.LECTERN.Ink.label")}</span>${inks.map(i => `<i class="lr-ink-dot ${i.glow ? "glow" : ""}" style="--ink:${esc(i.color)}" data-tooltip="${esc(i.name)}"></i>`).join("")}</div>`;
+    <div class="lr-myinks afti-row"><span class="afti-muted">${L("AFTI.LECTERN.Ink.label")}</span>${inks.map(i => `<i class="lr-ink-dot ${i.glow ? "glow" : ""} ${i.magic ? "magic" : ""}" style="--ink:${esc(i.color)}" data-tooltip="${esc(i.name)}"></i>`).join("")}</div>`;
 }
 
 function bindMyBooks(root, actor) {

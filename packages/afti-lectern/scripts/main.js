@@ -1,19 +1,21 @@
 /**
  * Lectern: libros que se leen como libros de verdad, estanterías en el mapa y el diario de cada personaje.
  */
-import { MODULE_ID, L, isBook, bookOf, bookItemOf, createBook, makeBook, giveBook, createSupplies, gmContent } from "./books.js";
+import { MODULE_ID, L, isBook, bookOf, bookItemOf, createBook, makeBook, giveBook, ensureSupplies, gmContent } from "./books.js";
 import { readBook, openDiary, showShared } from "./reader.js";
 import { LibraryApp, BookEditor } from "./editor.js";
 import { defineShelf, drawShelves, drawShelvesSoon, checkShelves, clearShelves, refreshShelves, gmTake, gmPut, gmCovers, canRead, createShelf, shelves, ShelfApp, mobileNearby, TYPE as SHELF } from "./shelves.js";
 import { patchCharacterSheet, MyBooksApp, imageButton, itemMenu, pasteToDiary, ensureDiary } from "./sheet.js";
 import { gmImage } from "./diary.js";
 import { readingLight } from "./light.js";
+import { seesMagic, onUseActivity as magicCast } from "./magic.js";
 
 function registerSettings() {
   const reg = (key, data) => game.settings.register(MODULE_ID, key, { name: `AFTI.LECTERN.Settings.${key}.name`, hint: `AFTI.LECTERN.Settings.${key}.hint`, ...data });
   reg("needLight", { scope: "world", config: true, type: Boolean, default: true });
   reg("startDiary", { scope: "world", config: true, type: Boolean, default: true });
   reg("animate", { scope: "client", config: true, type: Boolean, default: true });
+  game.settings.register(MODULE_ID, "supplies", { scope: "world", config: false, type: Array, default: [] });     // lo que ya se puso en el compendio
 }
 
 Hooks.once("init", () => {
@@ -21,9 +23,9 @@ Hooks.once("init", () => {
   defineShelf();
   const api = {
     /** Leer un libro (uuid del diario de Foundry) con un personaje. */
-    read: readBook, openDiary, pasteToDiary, ensureDiary, readingLight,
+    read: readBook, openDiary, pasteToDiary, ensureDiary, readingLight, seesMagic,
     library: () => LibraryApp.open(), editBook: entry => BookEditor.edit(entry),
-    createBook, makeBook, giveBook, createSupplies, isBook, bookOf,
+    createBook, makeBook, giveBook, ensureSupplies, isBook, bookOf,
     shelves, createShelf, openShelf: shelf => ShelfApp.open(shelf),
     myBooks: actor => MyBooksApp.open(actor ?? AFTI.core.utils.targetActor())
   };
@@ -56,6 +58,8 @@ Hooks.once("ready", () => {
   AFTI.core.mobile.nearby(MODULE_ID, mobileNearby);
   imageButton();
   itemMenu();
+  // Al activar Lectern, el compendio de tintas y diarios (y lo nuevo de cada versión).
+  if (game.user.isActiveGM) ensureSupplies().catch(err => console.warn("AFTI | Lectern | compendio", err));
 });
 
 /* ------------------------------------------------------------------ */
@@ -125,7 +129,10 @@ Hooks.on("getHeaderControlsJournalEntrySheet", (app, controls) => {
   } else controls.push({ icon: "fa-solid fa-book", label: "AFTI.LECTERN.MakeBook", action: "aftiLecternMake", onClick: () => makeBook(entry).then(e => BookEditor.edit(e)) });
 });
 
-// Tinta que brilla en la oscuridad, en el editor de texto de los diarios.
+// Detectar magia y similares: un efecto para leer la tinta mágica mientras dure.
+Hooks.on("dnd5e.postUseActivity", activity => { magicCast(activity).catch(err => console.warn("AFTI | Lectern", err)); });
+
+// Tinta que brilla en la oscuridad y tinta mágica, en el editor de texto de los diarios.
 Hooks.on("getProseMirrorMenuDropDowns", (menu, items) => {
   if (!items?.format || !menu.schema?.marks?.span) return;
   items.format.entries.push({
@@ -133,6 +140,9 @@ Hooks.on("getProseMirrorMenuDropDowns", (menu, items) => {
     children: [{
       action: "afti-glow", title: L("AFTI.LECTERN.GlowInk"), mark: menu.schema.marks.span, attrs: { class: "afti-glow" },
       cmd: ProseMirror.commands.toggleMark(menu.schema.marks.span, { _preserve: { class: "afti-glow" } })
+    }, {
+      action: "afti-magic", title: L("AFTI.LECTERN.MagicInk"), mark: menu.schema.marks.span, attrs: { class: "afti-magic" },
+      cmd: ProseMirror.commands.toggleMark(menu.schema.marks.span, { _preserve: { class: "afti-magic" } })
     }]
   });
 });

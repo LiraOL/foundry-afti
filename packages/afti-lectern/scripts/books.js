@@ -25,7 +25,7 @@ export function bookOf(entry) {
   const f = entry?.flags?.[MODULE_ID]?.book;
   if (!f) return null;
   return {
-    source: "journal", pdf: "", pdfCover: false, language: "", glow: false, takeable: true,
+    source: "journal", pdf: "", pdfCover: false, language: "", glow: false, magic: false, takeable: true,
     ...f, cover: { ...coverDefaults(), title: entry.name, ...(f.cover ?? {}) }
   };
 }
@@ -40,21 +40,24 @@ export const allBooks = () => game.journal.filter(isBook).sort((a, b) => a.name.
 /** Libro (diario de Foundry) al que apunta un objeto, o null. */
 export const bookItemOf = item => item?.flags?.[MODULE_ID]?.book ?? null;
 export const isDiary = item => !!item?.flags?.[MODULE_ID]?.diary;
-/** Tinta de un objeto: { color, glow }, o null. */
+/** Tinta de un objeto: { color, glow, magic }, o null. */
 export function inkOf(item) {
   const f = item?.flags?.[MODULE_ID]?.ink;
-  return f?.color ? { color: f.color, glow: !!f.glow } : null;
+  return f?.color ? { color: f.color, glow: !!f.glow, magic: !!f.magic } : null;
 }
+
+/** ¿Es la misma tinta? (color, que brille y que sea mágica) */
+export const sameInk = (a, b) => !!a && !!b && a.color === b.color && !!a.glow === !!b.glow && !!a.magic === !!b.magic;
 
 export const diariesOf = actor => (actor?.items ?? []).filter(isDiary);
 export const booksOf = actor => (actor?.items ?? []).filter(i => bookItemOf(i));
 
 /** Tintas que lleva: la negra siempre, y una de cada color de los frascos que tenga. */
 export function inksOf(actor) {
-  const out = [{ color: BLACK, glow: false, name: L("AFTI.LECTERN.Ink.black") }];
+  const out = [{ color: BLACK, glow: false, magic: false, name: L("AFTI.LECTERN.Ink.black") }];
   for (const item of actor?.items ?? []) {
     const ink = inkOf(item);
-    if (ink && !out.some(i => i.color === ink.color && i.glow === ink.glow)) out.push({ ...ink, name: item.name });
+    if (ink && !out.some(i => sameInk(i, ink))) out.push({ ...ink, name: item.name });
   }
   return out;
 }
@@ -181,7 +184,7 @@ export async function createBook({ name, pdf = "", pdfCover = false, cover = {} 
   const f = await folder();
   const data = {
     name: title, folder: f.id, ownership: { default: CONST.DOCUMENT_OWNERSHIP_LEVELS.NONE },
-    flags: { [MODULE_ID]: { book: { source: pdf ? "pdf" : "journal", pdf, pdfCover, language: "", glow: false, takeable: true, cover: { ...coverDefaults(), title, ...cover } } } }
+    flags: { [MODULE_ID]: { book: { source: pdf ? "pdf" : "journal", pdf, pdfCover, language: "", glow: false, magic: false, takeable: true, cover: { ...coverDefaults(), title, ...cover } } } }
   };
   if (!pdf) data.pages = [{ name: L("AFTI.LECTERN.FirstPage"), type: "text", title: { show: false, level: 1 }, text: { content: `<p>${L("AFTI.LECTERN.FirstPageText")}</p>` } }];
   return JournalEntry.implementation.create(data, stamp());
@@ -214,25 +217,47 @@ export async function giveBook(entry, actor) {
   return item;
 }
 
-/** Tintas y diario en blanco listos para poner en las tiendas. */
+/** Tintas y diario en blanco listos para poner en las tiendas: [id, color, brilla, precio, mágica]. */
 export const INKS = [
   ["red", "#a3262a", false, 10], ["blue", "#1f4e9c", false, 10], ["green", "#2f7a3b", false, 10], ["purple", "#6a2c8c", false, 15],
-  ["gold", "#b8892d", false, 25], ["silver", "#8c9aa6", false, 25], ["white", "#f4f1e8", false, 15], ["glow", "#7ff0ff", true, 50]
+  ["gold", "#b8892d", false, 25], ["silver", "#8c9aa6", false, 25], ["white", "#f4f1e8", false, 15], ["glow", "#7ff0ff", true, 50],
+  ["magic", "#6d4fc2", false, 100, true]
 ];
 
-export async function createSupplies() {
-  const name = "Lectern";
-  const f = game.folders.find(x => x.type === "Item" && x.name === name) ?? await Folder.implementation.create({ name, type: "Item", color: "#6b2f2a" });
-  const have = new Set(game.items.filter(i => i.folder === f).map(i => i.name));
-  const items = INKS.map(([id, color, glow, price]) => ({
-    name: L(`AFTI.LECTERN.Ink.${id}`), type: "loot", img: glow ? "icons/tools/scribal/ink-quill-pink.webp" : "icons/tools/scribal/ink-quill-red.webp",
-    folder: f.id, system: { type: { value: "gear" }, price: { value: price, denomination: "gp" }, weight: { value: 0.1, units: "lb" }, quantity: 1,
-      description: { value: `<p>${L(glow ? "AFTI.LECTERN.Ink.GlowText" : "AFTI.LECTERN.Ink.Text")}</p>` } },
-    flags: { [MODULE_ID]: { ink: { color, glow } } }
+/** El compendio del mundo con las tintas y el diario en blanco. */
+export const suppliesPack = () => AFTI.core.utils.worldPack({ name: "afti-lectern", label: L("AFTI.LECTERN.Pack"), type: "Item" });
+
+/** Tintas y diario en blanco, cada uno con su marca (flags.afti-lectern.supply) para saber cuál es. */
+function suppliesData() {
+  const items = INKS.map(([id, color, glow, price, magic = false]) => ({
+    name: L(`AFTI.LECTERN.Ink.${id}`), type: "loot",
+    img: magic ? "icons/consumables/potions/bottle-bulb-corked-purple.webp" : glow ? "icons/tools/scribal/ink-quill-pink.webp" : "icons/tools/scribal/ink-quill-red.webp",
+    system: { type: { value: "gear" }, price: { value: price, denomination: "gp" }, weight: { value: 0.1, units: "lb" }, quantity: 1,
+      description: { value: `<p>${L(magic ? "AFTI.LECTERN.Ink.MagicText" : glow ? "AFTI.LECTERN.Ink.GlowText" : "AFTI.LECTERN.Ink.Text")}</p>` } },
+    flags: { [MODULE_ID]: { ink: { color, glow, magic }, supply: id } }
   }));
   const blank = diaryItemData(L("AFTI.LECTERN.BlankDiary"));
-  items.push({ ...blank, folder: f.id, system: { ...blank.system, description: { value: `<p>${L("AFTI.LECTERN.BlankDiaryText")}</p>` } } });
-  const missing = items.filter(i => !have.has(i.name));
-  if (missing.length) await Item.implementation.createDocuments(missing, stamp());
-  ui.notifications.info(L("AFTI.LECTERN.SuppliesDone", { n: missing.length }));
+  items.push({ ...blank, system: { ...blank.system, description: { value: `<p>${L("AFTI.LECTERN.BlankDiaryText")}</p>` } },
+    flags: { [MODULE_ID]: { ...blank.flags[MODULE_ID], supply: "diary" } } });
+  return items;
+}
+
+/**
+ * GM: pone en el compendio las tintas y el diario que falten. Al cargar el mundo solo añade lo que no había creado
+ * nunca (lo que el GM borra no vuelve); con el botón de la biblioteca, todo lo que no esté.
+ */
+export async function ensureSupplies({ open = false, all = false } = {}) {
+  if (!game.user.isGM) return null;
+  const pack = await suppliesPack();
+  if (!pack) return null;
+  const made = new Set(game.settings.get(MODULE_ID, "supplies") ?? []);
+  const have = all ? new Set((await pack.getIndex({ fields: [`flags.${MODULE_ID}.supply`] })).map(i => i.flags?.[MODULE_ID]?.supply)) : made;
+  const missing = suppliesData().filter(i => !have.has(i.flags[MODULE_ID].supply));
+  if (missing.length) {
+    await Item.implementation.createDocuments(missing, { pack: pack.collection });
+    await game.settings.set(MODULE_ID, "supplies", [...new Set([...made, ...missing.map(i => i.flags[MODULE_ID].supply)])]);
+    if (all) ui.notifications.info(L("AFTI.LECTERN.SuppliesDone", { n: missing.length }));
+  }
+  if (open) pack.render(true);
+  return pack;
 }

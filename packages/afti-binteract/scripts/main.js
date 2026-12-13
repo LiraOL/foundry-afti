@@ -31,13 +31,24 @@ async function useNow(tile, tokenLike) {
   const d = I.dataOf(tile);
   if (!d || !token) return null;
   if (d.type === "hideSpot" && AFTI.core.has("afti-bhide")) return AFTI.bhide.openHide(token);
-  let roll = null;
-  if (I.needsCheck(d) && !(d.once && d.used)) {
+  const rollNow = async () => {
     const rolls = await token.actor.rollSkill({ skill: d.check.skill });
-    roll = rolls?.[0]?.total;
+    return rolls?.[0]?.total;
+  };
+  const ask = roll => AFTI.core.askGM(`${MODULE_ID}.use`, { target: tile.uuid, token: token.uuid, roll, userId: game.user.id });
+  // Un cofre cerrado con llave: primero se mira si la lleva; la tirada, después.
+  const locked = d.type === "container" && d.key && !d.unlocked;
+  let roll = null;
+  if (!locked && I.needsCheck(d) && !(d.once && d.used)) {
+    roll = await rollNow();
     if (!Number.isFinite(roll)) return null;
   }
-  const res = await AFTI.core.askGM(`${MODULE_ID}.use`, { target: tile.uuid, token: token.uuid, roll, userId: game.user.id });
+  let res = await ask(roll);
+  if (res?.needRoll) {
+    roll = await rollNow();
+    if (!Number.isFinite(roll)) return null;
+    res = await ask(roll);
+  }
   if (!res?.ok && res?.reason) ui.notifications.warn(res.reason);
   return res;
 }

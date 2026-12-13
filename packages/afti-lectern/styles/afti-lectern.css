@@ -226,3 +226,13 @@
 /* En el móvil, los desplegables del diario comparten fila con sus botones */
 .afti-mobile .lr-tools { margin-left: 0; width: 100%; }
 .afti-mobile .lr-tools select { flex: 1 1 5rem; min-width: 0; max-width: 100%; }
+
+/* Tinta mágica: con la magia a la vista, un halo violeta; sin ella, la página parece en blanco. */
+.lr-ink-dot.magic { box-shadow: 0 0 9px #a98bff, inset 0 0 0 3px rgba(255, 255, 255, 0.3); }
+.lr-view.magic-sight :is(.lr-flow .afti-magic, .lr-flow.all-magic, .lr-note.afti-magic) { text-shadow: 0 0 2px rgba(160, 110, 255, 0.9), 0 0 7px rgba(140, 90, 255, 0.5); }
+.lr-view.magic-sight .lr-ink path.afti-magic { filter: drop-shadow(0 0 2px rgba(150, 100, 255, 0.9)); }
+.lr-view.magic-sight .lr-pdf.all-magic { filter: drop-shadow(0 0 3px rgba(150, 100, 255, 0.6)); }
+.lr-view.magic-blind :is(.lr-flow .afti-magic, .lr-flow .afti-magic *, .lr-flow.all-magic, .lr-flow.all-magic *) { color: transparent !important; text-shadow: none !important; border-color: transparent !important; background: none !important; }
+.lr-view.magic-blind :is(.lr-flow .afti-magic img, .lr-flow.all-magic img, .lr-note.afti-magic, .lr-ink path.afti-magic, .lr-pdf.all-magic) { visibility: hidden; }
+.lr-view.magic-blind.magic-faint:not(.light-dark) :is(.lr-note.afti-magic, .lr-ink path.afti-magic) { visibility: visible; opacity: 0.15; }
+.lr-view.magic-blind.magic-faint:not(.light-dark) .lr-note.afti-magic[contenteditable=true] { opacity: 0.6; }

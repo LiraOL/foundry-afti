@@ -2,7 +2,7 @@
   "id": "afti-lectern",
   "title": "Afti Tools · Lectern",
   "description": "Libros que se leen como libros de verdad (escritos en Foundry o en PDF), estanterías en el mapa y un diario en la ficha para escribir, dibujar y pegar imágenes.",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "compatibility": {
     "minimum": "14",
     "verified": "14.367"
@@ -73,7 +73,7 @@
   },
   "url": "https://github.com/LiraOL/foundry-afti",
   "manifest": "https://github.com/LiraOL/foundry-afti/releases/latest/download/afti-lectern.json",
-  "download": "https://github.com/LiraOL/foundry-afti/releases/download/v0.4.0/afti-lectern.zip",
+  "download": "https://github.com/LiraOL/foundry-afti/releases/download/v0.5.0/afti-lectern.zip",
   "flags": {
     "afti": {
       "key": "lectern",

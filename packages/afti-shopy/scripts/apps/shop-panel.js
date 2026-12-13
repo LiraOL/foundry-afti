@@ -3,6 +3,29 @@ import * as S from "../api.js";
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
 const on = v => (v ? "checked" : "");
 
+/** Idioma del tendero: si no lo hablas, sube el precio. Solo con los idiomas de TalkTo (Polyglot). */
+function languageRow(shop) {
+  const Lang = AFTI.core.has("afti-talkto") && AFTI.talkto.languages?.active?.() ? AFTI.talkto.languages : null;
+  if (!Lang) return "";
+  const esc = AFTI.core.utils.escape;
+  const list = Lang.choices(null).others;
+  const opt = (v, label) => `<option value="${esc(v)}" ${v === (shop.language ?? "") ? "selected" : ""}>${esc(label)}</option>`;
+  return `<div class="afti-row">
+    <label>${L("AFTI.SHOPY.Language")} <select data-f="language">${opt("", L("AFTI.SHOPY.LanguageNone"))}${opt("npc", L("AFTI.SHOPY.LanguageNpc"))}${list.map(l => opt(l.id, l.label)).join("")}</select></label>
+    <label>${L("AFTI.SHOPY.LanguageMarkup")} <input type="number" data-f="languageMarkup" data-k="langPct" value="${shop.languageMarkup ?? 25}" min="0" step="1" style="width:4.5rem" ${shop.language ? "" : "disabled"}> %</label>
+  </div>`;
+}
+
+/** Cuánto cambia el precio con la reputación en esta tienda (vacío: la tabla de Rep). */
+function repRow(shop) {
+  if (!AFTI.core.has("afti-rep")) return "";
+  const table = AFTI.rep.prices?.() ?? {};
+  const pct = m => (m === null || m === undefined ? "" : `${Math.round((Number(m) - 1) * 100)}`);
+  const cells = ["wary", "friendly", "ally"].map(t => `<label>${AFTI.core.utils.escape(AFTI.rep.tierLabel(t))}
+    <input type="number" data-f="rep" data-tier="${t}" data-k="rep-${t}" value="${shop.rep?.[t] ?? ""}" placeholder="${pct(table[t])}" step="1" min="-100" style="width:4.5rem"> %</label>`).join("");
+  return `<div class="afti-row afti-shopy-rep"><strong>${L("AFTI.SHOPY.RepTitle")}</strong>${cells}</div><p class="afti-hint">${L("AFTI.SHOPY.RepHint")}</p>`;
+}
+
 /** Pestaña «Tienda» de un PNJ (en su ficha o en la ventana de Afti). Todo se guarda al momento. */
 export async function renderShopPanel(body, npc, host) {
   const esc = AFTI.core.utils.escape;
@@ -55,6 +78,7 @@ export async function renderShopPanel(body, npc, host) {
         <label title="${L("AFTI.SHOPY.HaggleHint")}">${L("AFTI.SHOPY.HaggleTries")} <input type="number" data-f="haggleTries" data-k="tries" value="${shop.haggleTries}" min="0" step="1" style="width:4rem"></label>
         <button type="button" class="afti-btn small" data-do="resetHaggle" ${foundry.utils.isEmpty(shop.haggle ?? {}) ? "disabled" : ""}><i class="fa-solid fa-rotate-left"></i> ${L("AFTI.SHOPY.ResetHaggle")}</button>
       </div>
+      ${languageRow(shop)}${repRow(shop)}
     </fieldset>
 
     <fieldset class="afti-fieldset">
@@ -97,7 +121,13 @@ export async function renderShopPanel(body, npc, host) {
     hoursOn: (s, el) => { s.hours = el.checked ? { open: "08:00", close: "19:00" } : null; },
     open: (s, el) => { if (s.hours && AFTI.core.time.parse(el.value) !== null) s.hours.open = el.value.trim(); },
     close: (s, el) => { if (s.hours && AFTI.core.time.parse(el.value) !== null) s.hours.close = el.value.trim(); },
-    restockDays: (s, el) => { s.restockDays = num(el.value) || null; }
+    restockDays: (s, el) => { s.restockDays = num(el.value) || null; },
+    language: (s, el) => { s.language = el.value; },
+    languageMarkup: (s, el) => { s.languageMarkup = num(el.value) ?? 0; },
+    rep: (s, el) => {
+      const v = el.value.trim() === "" || !Number.isFinite(Number(el.value)) ? null : Math.max(-100, Number(el.value));
+      s.rep = { ...(s.rep ?? {}), [el.dataset.tier]: v };
+    }
   };
   const entryFields = {
     price: (e, el) => { e.price = num(el.value); },

@@ -45,7 +45,7 @@ function createApi() {
     get: (target, actor = null, opts = {}) => R.get(target, actor, opts),
     change: R.change, set: R.set,
     tier: v => R.tier(v), tierLabel: R.tierLabel,
-    priceModifier: R.priceModifier,
+    priceModifier: R.priceModifier, prices: () => R.prices(),
     factions: R.factions, findFaction: R.findFaction, saveFaction: R.saveFaction, deleteFaction: R.deleteFaction,
     assignNpc: R.assignNpc, npcData: R.npcData, keyOf: R.keyOf, history: key => R.entry(R.keyOf(key)).log,
     open: () => RepApp.open(),

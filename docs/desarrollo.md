@@ -39,9 +39,14 @@ El flujo `.github/workflows/release.yml` crea la release con los 19 zip, sus man
 | Interfaz para móvil | Se enciende por dispositivo y solo añade la clase `afti-mobile` al `<body>`: al quitarla, Foundry vuelve a ser el de siempre. El estilo de cada módulo para el móvil va en su propio CSS. |
 | Escena al recargar | Cada jugador guarda en su navegador la escena donde estaba su personaje. Vuelve a ella si el token sigue allí y el GM no ha activado otra. |
 | Libros que el jugador no puede abrir | El contenido de un libro escrito en Foundry se lo da el GM (`afti-lectern.content`), solo si el personaje lo lleva o está en una estantería. Así el diario de Foundry no necesita permisos. |
-| Luz para leer | Se mide en la casilla del token: luz de la escena, luces cercanas y su animación (las de fuego parpadean). Con visión en la oscuridad, la penumbra cuenta como luz y la oscuridad se ve en gris. El GM lee con luz salvo que controle el token. |
+| Luz para leer | Se mide en la casilla del token: luz de la escena, luces cercanas y su animación (las de fuego parpadean). Con visión en la oscuridad, la penumbra cuenta como luz y la oscuridad se ve en gris. El GM lee con luz salvo que controle el token. La luz de la escena se lee de `scene._source`: el destello de un relámpago escribe su oscuridad en los datos de la escena en memoria (`EnvironmentCanvasGroup#initialize`). |
+| Tinta mágica | La ve quien tenga un efecto activo de *Detectar magia*, *Ver lo invisible* o *Visión verdadera* (por identificador, nombre en español o inglés, o el conjuro de su `origin`, que incluye la concentración de D&D 5e), o visión verdadera en la ficha. Si el conjuro no deja efecto, Lectern pone uno con su duración (`dnd5e.postUseActivity`). |
+| Choque con escondidos | Se envuelve `Token#constrainMovementPath` (con libWrapper si está) solo en el movimiento de verdad, no en la vista previa, y se miran los tokens que el hook `dnd5e.determineOccupiedGridSpaceBlocking` dio por bloqueantes. Solo cuenta si acaba al lado y sin pared en medio. Los que se pueden atravesar se quitan de ese hook y del de terreno difícil. |
+| Descanso largo | Hook `dnd5e.restCompleted`, en el cliente que descansa. Se quitan los efectos del actor con `isTemporary` y 86 400 s o menos (`duration.seconds`); los de asaltos o turnos también. |
+| Compendios del mundo | `AFTI.core.utils.worldPack` los crea al vuelo (solo el GM). Lectern recuerda en el ajuste `supplies` qué ha creado, para no volver a poner lo que el GM borre. |
+| Precios por idioma y reputación | `languageModifier` y `repModifier` multiplican al comprar y dividen al vender; la venta nunca supera lo que se cobraría al mismo personaje. |
 | Diario | Se guarda en el propio objeto, en `flags.afti-lectern.diary`, una página por clave para que cada cambio escriba poco. Las fotos que sube un jugador sin permiso de archivos pasan por el GM. |
-| Relámpagos de noche | Se calculan en cada cliente: cambian la luz que ve durante un segundo, sin tocar la escena, y no se guardan en la niebla. Solo para quien está al aire libre. |
+| Relámpagos de noche | Se calculan en cada cliente: cambian la luz que ve durante un segundo, sin guardar nada en la escena, y no se guardan en la niebla. Solo para quien está al aire libre. No sirven para leer. |
 | Sonidos | CC0 de Freesound, con versión de exterior e interior por clima; los de los eventos se generan por código. Detalle en `CREDITS.md`. |
 
 ## Interfaz para móvil
@@ -89,11 +94,17 @@ Foundry escribe en el objeto de opciones que recibe `update`, `createEmbeddedDoc
 - *W.Weather:* zonas de interior independientes y cambio del sonido al entrar.
 - *W.Auto:* rutinas por hora y saltos de varias horas; rutinas por tiempo con la escena activa y con un jugador en ella; interrupciones al ver a un personaje, saltar una trampa, abrirse una puerta y recibir daño; acudir y volver, cruzando puertas y rodeando enemigos; combate y conversación automáticos.
 - *W.Travel:* viaje por horas y por días, raciones, llegada, y encuentro con el grupo en juego.
-- *CallGM:* llamada, lista y respuesta.
+- *CallGM:* llamada, lista y respuesta; aviso del GM a todos y a un jugador.
 - *Interfaz para móvil,* en un navegador de escritorio con tamaño de teléfono (vertical y horizontal) y de tableta: gestos, caminos con puntos de paso, puertas, palanca, cofre y opciones de una trampa; objetivos, también uno mismo; cosas escondidas que no salen hasta descubrirlas; ataque, daño y conjuros; combate; conversación, compra y botín; chat, diarios, ajustes y ficha completa; viaje a otra escena; corte de red; modo zurdo; apagarla.
 - *Ajustes:* un jugador solo ve sus preferencias.
 - *Lectern:* libro escrito y en PDF, tapa en vivo, luz (oscuridad, penumbra con antorcha, visión en la oscuridad, tinta que brilla), idiomas con Polyglot en libros, PDF y diario. Estantería: marcador, leer, coger y dejar como jugador. Diario: crearlo al abrir la pestaña, escribir, pluma, goma, mover y redimensionar, tintas, añadir hojas, pegar una imagen mostrada y enseñar páginas a otro usuario. En tamaño de teléfono: estantería cercana, leer, deslizar y escribir.
 - *W.Weather:* relámpagos de noche al aire libre, y que no queden en la niebla.
+- *Tinta mágica:* libro entero ilegible sin magia y legible con la concentración de *Detectar magia* al momento; efecto propio cuando no hay otro; nota mágica del diario tenue para quien escribe; frasco de tinta mágica en la barra; el destello de un relámpago no cambia la luz para leer.
+- *Compendios:* tintas y diario en blanco al activar Lectern; llave nueva de cofre y de puerta en *Llaves*.
+- *B.Interact:* cofre cerrado sin la llave, abierto con ella desde el compendio, y que se quede abierto.
+- *B.Hide:* choque de un jugador con un escondido (pregunta al GM, *Lo descubre* y *Sigue escondido*), parada por una pared sin aviso, atravesarlo marcado como *Se puede atravesar*, y los campos del desglose.
+- *W.Clock:* descanso largo con efectos de 8 h, *Ayuda* (bajan los puntos de golpe), asaltos, 7 días y sin duración; descanso corto; ajuste apagado; casilla de la ventana del descanso.
+- *Shopy:* idioma del tendero al comprar y al vender, nota para el jugador; porcentaje por tienda para desconfiado, amistoso y aliado, tabla de Rep si está vacío; hostil no vende; tope de lo que paga.
 
 **Pendiente de probar en Foundry**
 
@@ -104,6 +115,8 @@ Foundry escribe en el objeto de opciones que recibe `update`, `createEmbeddedDoc
 - B.Interact: exportar e importar el compendio de trampas, y el efecto de las acciones de luz, sonido ambiental, diario, macro, pausa, botín, tienda y clima.
 - Instalación con un solo enlace en un Foundry limpio.
 - Lectern: subir una foto al diario desde el ordenador de un jugador sin permiso de archivos.
+- Lectern: lanzar *Ver lo invisible* y *Visión verdadera* desde la ficha. *Detectar magia* se probó con la pestaña del jugador en segundo plano, donde el uso del conjuro no termina de mostrarse; el efecto sí se crea.
+- CallGM: escribir el aviso desde la sección de W.Control (usa la misma plantilla que la ventana).
 
 ## Limitaciones conocidas
 

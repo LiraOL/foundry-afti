@@ -3,6 +3,7 @@ import * as I from "../api.js";
 import * as Z from "../zones.js";
 import * as D from "../doors.js";
 import * as Lib from "../library.js";
+import * as K from "../keys.js";
 import { renderOptions } from "./options-editor.js";
 
 const { ApplicationV2 } = foundry.applications.api;
@@ -66,14 +67,8 @@ export class EventEditor extends ApplicationV2 {
     div.className = "afti-col";
 
     if (this.isDoor) {
-      const key = d.key ? `<div class="afti-row afti-event-key"><img src="${esc(d.key.img || "icons/sundries/misc/key-steel-grey.webp")}" alt=""><strong class="afti-grow">${esc(d.key.name)}</strong>
-          <button type="button" class="afti-btn small" data-do="noKey" title="${L("AFTI.BINTERACT.Key.Remove")}"><i class="fa-solid fa-xmark"></i></button></div>
-        <div class="afti-row">${check("keyParty", "AFTI.BINTERACT.Key.Party")}${check("keyUse", "AFTI.BINTERACT.Key.Use")}${check("keyTell", "AFTI.BINTERACT.Key.Tell")}${check("relock", "AFTI.BINTERACT.Key.Relock")}</div>`
-        : `<p class="afti-hint">${L("AFTI.BINTERACT.Key.Hint")}</p>`;
       div.innerHTML = `<div class="afti-row">${name}${who}</div>
-        <fieldset class="afti-fieldset" data-keyzone><legend><i class="fa-solid fa-key"></i> ${L("AFTI.BINTERACT.Key.Title")}</legend>${key}
-          <div class="afti-row"><button type="button" class="afti-btn small" data-do="pickKey"><i class="fa-solid fa-magnifying-glass"></i> ${L("AFTI.BINTERACT.Key.Pick")}</button>
-            <button type="button" class="afti-btn small" data-do="newKey"><i class="fa-solid fa-plus"></i> ${L("AFTI.BINTERACT.Key.New")}</button></div></fieldset>
+        ${K.keyFieldset(d, check, { extra: check("relock", "AFTI.BINTERACT.Key.Relock") })}
         ${actions("open", "AFTI.BINTERACT.When.open", "fa-solid fa-door-open")}
         ${actions("close", "AFTI.BINTERACT.When.close", "fa-solid fa-door-closed", false)}
         ${actions("locked", "AFTI.BINTERACT.When.locked", "fa-solid fa-lock", false)}${footer}`;
@@ -164,37 +159,14 @@ export class EventEditor extends ApplicationV2 {
         if (b) ui.notifications.info(L("AFTI.BINTERACT.Pass.ReturnDone", { scene: b.parent.parent.name }));
         this.render();
       },
-      pickKey: async () => { const [uuid] = await AFTI.core.ui.pickItems({ title: L("AFTI.BINTERACT.Key.Pick"), multiple: false }); if (uuid) await this.#setKey(uuid); },
-      newKey: () => this.#newKey(),
-      noKey: () => { this.#read(); this.draft.key = null; this.render(); }
     };
     this.element.querySelectorAll("[data-do]").forEach(b => b.addEventListener("click", async () => {
       try { await doing[b.dataset.do]?.(); } catch (err) { console.error("AFTI | B.Interact", err); ui.notifications.error(err.message); }
     }));
-    const zone = this.element.querySelector("[data-keyzone]");
-    if (zone) AFTI.core.ui.dropZone(zone, ([uuid]) => this.#setKey(uuid));
-  }
-
-  async #setKey(uuid) {
-    const item = await fromUuid(uuid);
-    if (!item) return;
-    this.#read();
-    // Si se elige la copia que lleva un personaje, cuenta también el objeto del que salió.
-    this.draft.key = { uuid: (item.parent ? item._stats?.compendiumSource ?? item._stats?.duplicateSource : null) ?? item.uuid, name: item.name, img: item.img };
-    this.render();
-  }
-
-  /** Crea la llave como objeto del mundo, para dársela a un personaje, meterla en un botín o venderla. */
-  async #newKey() {
-    const door = this.draft.label || AFTI.core.ui.describe(this.doc.uuid);
-    const answer = await foundry.applications.api.DialogV2.prompt({
-      window: { title: "AFTI.BINTERACT.Key.New", icon: "fa-solid fa-key" }, classes: ["afti-app"], rejectClose: false,
-      content: `<p>${L("AFTI.BINTERACT.Key.NewHint")}</p><input type="text" name="name" class="afti-input-big" value="${AFTI.core.utils.escape(L("AFTI.BINTERACT.Key.NewName", { door }))}" autofocus>`,
-      ok: { label: L("AFTI.CORE.Add"), icon: "fa-solid fa-key", callback: (ev, button) => ({ name: button.form.elements.name.value.trim() }) }
+    K.bindKeyFieldset(this.element, {
+      set: key => { this.#read(); this.draft.key = key; this.render(); },
+      defaultName: () => L("AFTI.BINTERACT.Key.NewName", { door: this.draft.label || AFTI.core.ui.describe(this.doc.uuid) })
     });
-    if (!answer?.name) return;
-    const item = await Item.implementation.create({ name: answer.name, type: "loot", img: "icons/sundries/misc/key-steel-grey.webp" });
-    if (item) await this.#setKey(item.uuid);
   }
 
   #read() {

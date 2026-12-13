@@ -1,4 +1,5 @@
 export const MODULE_ID = "afti-binteract";
+import * as K from "./keys.js";
 export const TYPES = ["examine", "container", "lever", "trap", "hideSpot"];
 export const ICONS = {
   examine: "fa-solid fa-magnifying-glass", container: "fa-solid fa-box-open", lever: "fa-solid fa-toggle-on",
@@ -11,7 +12,8 @@ const stamp = () => ({ afti: { source: MODULE_ID } });       // uno nuevo cada v
 export function defaults() {
   return {
     type: "examine", label: "", range: 1, check: null, detect: null, text: "",
-    onSuccess: [], onFail: [], options: [], once: false, used: false, disarmed: false, hideBonus: 3, state: "up", detectedBy: []
+    onSuccess: [], onFail: [], options: [], once: false, used: false, disarmed: false, hideBonus: 3, state: "up", detectedBy: [],
+    key: null, keyParty: false, keyUse: false, keyTell: true, unlocked: false          // cofre con llave (key: {uuid, name, img})
   };
 }
 
@@ -145,6 +147,17 @@ export async function gmUse({ target, token, roll = null, userId, free = false }
     return { ok: true, used: true };
   }
   const label = labelOf(tile);
+  // Un cofre cerrado con llave: hace falta llevarla, salvo que se abra con otra opción (forzarlo).
+  if (d.type === "container" && d.key && !d.unlocked) {
+    if (!free) {
+      const key = await K.useKey(tokenDoc.actor, d);
+      if (!key) { await showText(K.lockedText(d), [userId], label); return { ok: true, locked: true }; }
+      const esc = AFTI.core.utils.escape;
+      ChatMessage.create({ speaker: ChatMessage.getSpeaker({ token: tokenDoc }),
+        content: `<p><i class="fa-solid fa-key"></i> ${L(d.keyUse ? "AFTI.BINTERACT.Key.ChestUsed" : "AFTI.BINTERACT.Key.Chest", { who: esc(tokenDoc.name), key: esc(key.name), label: esc(label) })}</p>` });
+    }
+    await tile.update({ [`flags.${MODULE_ID}.unlocked`]: true }, stamp());
+  }
   const context = {
     userId, actor: tokenDoc.actor?.uuid, token: tokenDoc.uuid, tile: tile.uuid, scene: tile.parent.uuid, point: tileCenter(tile),
     speaker: ChatMessage.getSpeaker({ token: tokenDoc })
@@ -185,5 +198,5 @@ export async function reset(doc) {
   doc = typeof doc === "string" ? await fromUuid(doc) : (doc.document ?? doc);
   const clean = { [`flags.${MODULE_ID}.detectedBy`]: [], ...(doc.getFlag(MODULE_ID, "tried") ? { [`flags.${MODULE_ID}.tried`]: new foundry.data.operators.ForcedDeletion() } : {}) };
   if (doc.documentName === "RegionBehavior") return doc.update({ disabled: false, ...clean, [`flags.${MODULE_ID}.passBy`]: [] });
-  return doc.update({ [`flags.${MODULE_ID}.used`]: false, [`flags.${MODULE_ID}.disarmed`]: false, [`flags.${MODULE_ID}.state`]: "up", ...clean }, stamp());
+  return doc.update({ [`flags.${MODULE_ID}.used`]: false, [`flags.${MODULE_ID}.disarmed`]: false, [`flags.${MODULE_ID}.state`]: "up", [`flags.${MODULE_ID}.unlocked`]: false, ...clean }, stamp());
 }

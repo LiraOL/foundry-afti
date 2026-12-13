@@ -8,6 +8,8 @@ export function defaultShop(npc) {
     enabled: false, name: npc?.name ?? "", icon: "", priceMultiplier: 1, sellRatio: game.settings.get(MODULE_ID, "defaultSellRatio"),
     buys: true, buyTypes: null,        // qué compra a los jugadores: null = todo; si no, lista de tipos
     haggleTries: 1,                    // intentos de regateo por personaje y día (0 = no se regatea)
+    language: "", languageMarkup: 25,  // idioma del tendero ("" = ninguno, "npc" = el suyo de TalkTo) y cuánto sube si no lo hablas (%)
+    rep: {},                           // % por reputación: { wary, friendly, ally }; vacío = la tabla de Rep
     lootStock: true,                   // si muere, lo que tiene a la venta también es botín
     own: false,                        // token sin enlazar con su propia tienda (si no, la comparte con su ficha)
     hours: null, restockDays: null, lastRestock: 0, closed: false, items: []
@@ -94,11 +96,37 @@ export function basePriceCp(item) {
   return Math.round((Number(p.value) || 0) * coinCp(p.denomination || "gp"));
 }
 
-/** Multiplicador por reputación (null = no vende). */
+/** Multiplicador por reputación (null = no vende). Cada tienda puede cambiar el de la tabla de Rep. */
 export function repModifier(npc, actor) {
   if (!AFTI.core.has("afti-rep") || !actor) return 1;
   const m = AFTI.rep.priceModifier(npc, actor);
+  if (m === null) return null;                       // con los hostiles no hay tratos
+  const own = getShop(npc)?.rep ?? {};
+  if (!foundry.utils.isEmpty(own) && AFTI.rep.keyOf?.(npc)) {
+    const pct = own[AFTI.rep.tier(AFTI.rep.get(npc, actor))];
+    if (pct !== null && pct !== undefined && pct !== "" && Number.isFinite(Number(pct))) return Math.max(0, 1 + Number(pct) / 100);
+  }
   return m === undefined ? 1 : m;
+}
+
+const langs = () => (AFTI.core.has("afti-talkto") && AFTI.talkto.languages?.active?.() ? AFTI.talkto.languages : null);
+
+/** Idioma que pide la tienda: el elegido o, con «npc», el que habla el tendero en TalkTo. "" = ninguno. */
+export function shopLanguage(npc, shop = getShop(npc)) {
+  const id = shop?.language ?? "", Lang = langs();
+  if (!id || !Lang) return "";
+  if (id !== "npc") return id;
+  const own = npc?.flags?.["afti-talkto"]?.language || keeper(npc)?.flags?.["afti-talkto"]?.language;
+  if (own) return own;
+  const known = Lang.known(npc);
+  return known.has(Lang.common()) ? Lang.common() : [...known][0] ?? "";
+}
+
+/** Recargo por no hablar su idioma: 1 si lo habla (o no hay idioma). */
+export function languageModifier(npc, actor, shop = getShop(npc)) {
+  const lang = shopLanguage(npc, shop);
+  if (!lang || !actor || langs().understands(actor, lang)) return 1;
+  return 1 + Math.max(0, Number(shop?.languageMarkup) || 0) / 100;
 }
 
 /** Precio final en cobre de una entrada de la tienda para un comprador. */
@@ -112,7 +140,7 @@ function entryPriceCp(npc, entry, item, actor) {
     ? Math.round(Number(entry.price) * coinCp("gp")) : basePriceCp(item);
   const rep = repModifier(npc, actor);
   if (rep === null) return null;
-  const v = base * (shop?.priceMultiplier ?? 1) * rep * (1 - discountOf(shop, actor));
+  const v = base * (shop?.priceMultiplier ?? 1) * rep * languageModifier(npc, actor, shop) * (1 - discountOf(shop, actor));
   return base > 0 ? Math.max(1, Math.round(v)) : 0;
 }
 
@@ -160,10 +188,13 @@ export function offer(npc, item) {
   if (shop.buyTypes && !shop.buyTypes.includes(item.type)) return { reason: "Type" };
   if (item.system.identified === false) return { reason: "Unidentified" };
   if (isFull(item)) return { reason: "Full" };
-  let unit = basePriceCp(item) * shop.sellRatio * (1 + discountOf(shop, item.actor));      // el regateo también vale al vender
-  // Nunca paga más de lo que cobra por lo mismo: si no, comprar y revender daría dinero sin fin.
+  // El regateo también vale al vender; la reputación y el idioma, al revés que al comprar: si te cobra más, te paga menos.
+  const markup = (repModifier(npc, item.actor) ?? 1) * languageModifier(npc, item.actor, shop);
+  let unit = basePriceCp(item) * shop.sellRatio * (1 + discountOf(shop, item.actor)) / (markup || 1);
+  // Nunca paga más de lo que cobra por lo mismo (aunque no lo tenga a la venta): si no, comprar y revender daría dinero sin fin.
   const entry = entryFor(shop, item);
-  const price = entry ? entryPriceCp(npc, entry, item, item.actor) : null;
+  const price = entry ? entryPriceCp(npc, entry, item, item.actor)
+    : basePriceCp(item) * (shop.priceMultiplier ?? 1) * markup * (1 - discountOf(shop, item.actor));
   if (price !== null) unit = Math.min(unit, price);
   return floorCp(unit * (item.system.quantity ?? 1)) < 1 ? { reason: "Price" } : { unit };
 }

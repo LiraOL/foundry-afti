@@ -1,7 +1,7 @@
 /**
  * GM: la biblioteca (todos los libros), y la tapa y los ajustes de cada uno. Los cambios se guardan al momento.
  */
-import { MODULE_ID, L, esc, MATERIALS, DECOS, coverDefaults, bookOf, allBooks, createBook, makeBook, saveBook, giveBook, createSupplies, isBook } from "./books.js";
+import { MODULE_ID, L, esc, MATERIALS, DECOS, coverDefaults, bookOf, allBooks, createBook, makeBook, saveBook, giveBook, ensureSupplies, isBook } from "./books.js";
 import { coverHTML, hydrateCovers } from "./cover.js";
 import { optionsHTML, active as polyActive } from "./lang.js";
 import { readBook } from "./reader.js";
@@ -117,6 +117,8 @@ export class BookEditor extends ApplicationV2 {
             <p class="afti-hint">${L(pdf ? "AFTI.LECTERN.Lang.PdfHint" : "AFTI.LECTERN.Lang.BookHint")}</p>` : ""}
           <label class="afti-row"><input type="checkbox" name="glow" ${b.glow ? "checked" : ""}> ${L("AFTI.LECTERN.Glow")}</label>
           ${pdf ? "" : `<p class="afti-hint">${L("AFTI.LECTERN.GlowHint")}</p>`}
+          <label class="afti-row"><input type="checkbox" name="magic" ${b.magic ? "checked" : ""}> ${L("AFTI.LECTERN.Magic")}</label>
+          ${pdf ? "" : `<p class="afti-hint">${L("AFTI.LECTERN.MagicHint")}</p>`}
           <label class="afti-row"><input type="checkbox" name="takeable" ${b.takeable ? "checked" : ""}> ${L("AFTI.LECTERN.Takeable")}</label>
         </fieldset>
         ${coverFields(c)}
@@ -176,7 +178,7 @@ export function libraryHTML() {
   const books = allBooks();
   const cards = books.map(e => {
     const b = bookOf(e);
-    const tags = [b.source === "pdf" ? "PDF" : "", b.language ? `<i class="fa-solid fa-language"></i>` : "", b.glow ? `<i class="fa-solid fa-moon"></i>` : "", b.takeable ? "" : `<i class="fa-solid fa-lock"></i>`].filter(Boolean).join(" ");
+    const tags = [b.source === "pdf" ? "PDF" : "", b.language ? `<i class="fa-solid fa-language"></i>` : "", b.glow ? `<i class="fa-solid fa-moon"></i>` : "", b.magic ? `<i class="fa-solid fa-wand-sparkles"></i>` : "", b.takeable ? "" : `<i class="fa-solid fa-lock"></i>`].filter(Boolean).join(" ");
     return `<div class="lr-card" data-uuid="${e.uuid}">
       <button type="button" class="lr-thumb" data-lib="edit" data-tooltip="${L("AFTI.LECTERN.EditBook")}">${coverHTML(b.cover, { pdf: b.source === "pdf" && b.pdfCover ? b.pdf : "" })}</button>
       <div class="lr-card-name">${esc(e.name)}</div><div class="lr-card-tags afti-muted">${tags}</div>
@@ -216,7 +218,7 @@ export function bindLibrary(root, redraw) {
         case "newPdf": return pickPdf(redraw);
         case "newShelf": { const s = await createShelf(); if (s) ShelfApp.open(s); return redraw(); }
         case "shelf": return ShelfApp.open(fromUuidSync(b.dataset.shelf));
-        case "supplies": return createSupplies();
+        case "supplies": return ensureSupplies({ open: true, all: true });
       }
     } catch (err) { console.error("AFTI | Lectern", err); ui.notifications.error(err.message); }
   });

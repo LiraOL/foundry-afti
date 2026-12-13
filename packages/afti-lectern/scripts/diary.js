@@ -3,11 +3,11 @@
  * las fotos se pegan o se sueltan, y todo se mueve y cambia de tamaño.
  *
  * Cada página: { items: [...] } con coordenadas de página (440 × 624):
- *   { id, kind: "text", x, y, w, text, color, glow, size, lang }
- *   { id, kind: "ink", p: [x, y, x, y…], dx, dy, color, glow, w }
+ *   { id, kind: "text", x, y, w, text, color, glow, magic, size, lang }
+ *   { id, kind: "ink", p: [x, y, x, y…], dx, dy, color, glow, magic, w }
  *   { id, kind: "image", x, y, w, h, src }
  */
-import { MODULE_ID, L, esc, stamp, diaryOf, inksOf, BLACK } from "./books.js";
+import { MODULE_ID, L, esc, stamp, diaryOf, inksOf, sameInk, BLACK } from "./books.js";
 import { PW, PH } from "./view.js";
 import { understands, scramble, optionsHTML, active as polyActive } from "./lang.js";
 
@@ -67,6 +67,10 @@ function hitsStroke(stroke, x, y, extra = 6) {
 /*  Dibujar una página                                                 */
 /* ------------------------------------------------------------------ */
 
+/** Clases de la tinta: que brille o que sea mágica. */
+const inkClass = i => [i.glow ? "afti-glow" : "", i.magic ? "afti-magic" : ""].filter(Boolean).join(" ");
+const PLAIN = Object.freeze({ color: BLACK, glow: false, magic: false });
+
 function noteText(item, ctx) {
   let text = item.text ?? "", style = "", foreign = false;
   if (item.lang && !ctx.knowsAll && !understands(ctx.actor, item.lang)) {
@@ -81,12 +85,12 @@ function noteText(item, ctx) {
 export function pageHTML(page, ctx) {
   const items = page?.items ?? [];
   const strokes = items.filter(i => i.kind === "ink").map(s =>
-    `<path data-id="${esc(s.id)}" d="${pathOf(s)}" stroke="${esc(s.color || BLACK)}" stroke-width="${Number(s.w) || 3}" class="${s.glow ? "afti-glow" : ""}"/>`).join("");
+    `<path data-id="${esc(s.id)}" d="${pathOf(s)}" stroke="${esc(s.color || BLACK)}" stroke-width="${Number(s.w) || 3}" class="${inkClass(s)}"/>`).join("");
   const photos = items.filter(i => i.kind === "image").map(i =>
     `<div class="lr-item lr-photo" data-id="${esc(i.id)}" style="left:${i.x}px;top:${i.y}px;width:${i.w}px;height:${i.h}px"><img src="${esc(i.src)}" alt="" draggable="false"></div>`).join("");
   const notes = items.filter(i => i.kind === "text").map(i => {
     const t = noteText(i, ctx);
-    return `<div class="lr-item lr-note ${i.glow ? "afti-glow" : ""} ${t.foreign ? "lr-foreign" : ""}" data-id="${esc(i.id)}"
+    return `<div class="lr-item lr-note ${inkClass(i)} ${t.foreign ? "lr-foreign" : ""}" data-id="${esc(i.id)}"
       style="left:${i.x}px;top:${i.y}px;width:${i.w}px;color:${esc(i.color || BLACK)};font-size:${SIZES[i.size] ?? SIZES.m}px;${t.style}">${t.html}</div>`;
   }).join("");
   return `${photos}<svg class="lr-ink" viewBox="0 0 ${PW} ${PH}" xmlns="http://www.w3.org/2000/svg">${strokes}</svg>${notes}`;
@@ -163,7 +167,7 @@ export class DiaryPager {
     this.data = foundry.utils.deepClone(data ?? diaryOf(item));
     this.salt = data?.salt ?? item?.id ?? "";
     this.tool = this.editable ? "text" : "read";
-    this.ink = { color: BLACK, glow: false };
+    this.ink = { ...PLAIN };
     this.size = "m";
     this.pen = "mid";
     this.lang = "";
@@ -272,12 +276,12 @@ export class DiaryPager {
 
   #toolbar(view) {
     const inks = inksOf(this.actor);
-    if (!inks.some(i => i.color === this.ink.color && i.glow === this.ink.glow)) this.ink = { color: BLACK, glow: false };
+    if (!inks.some(i => sameInk(i, this.ink))) this.ink = { ...PLAIN };
     const off = this.dark ? "disabled" : "";
     const tools = TOOLS.map(([id, icon]) => `<button type="button" class="lr-tool ${this.tool === id ? "on" : ""}" data-tool="${id}" ${id !== "read" ? off : ""}
       data-tooltip="${L(`AFTI.LECTERN.Tool.${id}`)}"><i class="fa-solid ${icon}"></i></button>`).join("");
-    const dots = inks.map(i => `<button type="button" class="lr-ink-dot ${i.glow ? "glow" : ""} ${i.color === this.ink.color && i.glow === this.ink.glow ? "on" : ""}"
-      data-color="${esc(i.color)}" data-glow="${i.glow ? 1 : 0}" style="--ink:${esc(i.color)}" data-tooltip="${esc(i.name)}" ${off}></button>`).join("");
+    const dots = inks.map(i => `<button type="button" class="lr-ink-dot ${i.glow ? "glow" : ""} ${i.magic ? "magic" : ""} ${sameInk(i, this.ink) ? "on" : ""}"
+      data-color="${esc(i.color)}" data-glow="${i.glow ? 1 : 0}" data-magic="${i.magic ? 1 : 0}" style="--ink:${esc(i.color)}" data-tooltip="${esc(i.name)}" ${off}></button>`).join("");
     const sizes = this.tool === "pen" || this.tool === "eraser"
       ? Object.keys(PENS).map(k => `<option value="${k}" ${k === this.pen ? "selected" : ""}>${L(`AFTI.LECTERN.Pen.${k}`)}</option>`).join("")
       : Object.keys(SIZES).map(k => `<option value="${k}" ${k === this.size ? "selected" : ""}>${L(`AFTI.LECTERN.Size.${k}`)}</option>`).join("");
@@ -293,7 +297,7 @@ export class DiaryPager {
     const t = view.tools;
     for (const b of t.querySelectorAll("[data-tool]")) b.addEventListener("click", () => { this.tool = b.dataset.tool; this.selected = null; view.refresh(); });
     for (const b of t.querySelectorAll("[data-color]")) b.addEventListener("click", () => {
-      this.ink = { color: b.dataset.color, glow: b.dataset.glow === "1" };
+      this.ink = { color: b.dataset.color, glow: b.dataset.glow === "1", magic: b.dataset.magic === "1" };
       this.#restyle();
       this.#toolbar(view);
     });
@@ -311,7 +315,7 @@ export class DiaryPager {
   #restyle() {
     const s = this.#selectedItem();
     if (!s || s.kind === "image") return;
-    Object.assign(s, { color: this.ink.color, glow: this.ink.glow });
+    Object.assign(s, { color: this.ink.color, glow: this.ink.glow, magic: this.ink.magic });
     if (s.kind === "text") Object.assign(s, { size: this.size, lang: this.lang });
     this.#touch(this.selected.n);
     this.view?.refresh();
@@ -415,7 +419,7 @@ export class DiaryPager {
     const w = PENS[this.pen] ?? PENS.mid;
     path.setAttribute("stroke", this.ink.color);
     path.setAttribute("stroke-width", w);
-    if (this.ink.glow) path.setAttribute("class", "afti-glow");
+    path.setAttribute("class", inkClass(this.ink));
     svg.append(path);
     const pts = [];
     const add = e => {
@@ -430,7 +434,7 @@ export class DiaryPager {
     const up = () => {
       c.removeEventListener("pointermove", move);
       const p = simplify(pts).flat().map(r1);
-      this.page(n).items.push({ id: newId(), kind: "ink", p, dx: 0, dy: 0, color: this.ink.color, glow: this.ink.glow, w });
+      this.page(n).items.push({ id: newId(), kind: "ink", p, dx: 0, dy: 0, color: this.ink.color, glow: this.ink.glow, magic: this.ink.magic, w });
       this.#touch(n);
     };
     c.addEventListener("pointermove", move);

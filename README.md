@@ -26,25 +26,25 @@ Los módulos son independientes: se activa solo lo que hace falta y, cuando hay 
 - Idiomas con [Polyglot](https://foundryvtt.com/packages/polyglot): cada personaje habla los que sabe y entiende los que entiende, incluidos los hechizos que lo permiten.
 - Reputación con facciones y PNJ, por personaje y por grupo, con efecto en precios y reacciones.
 - Libros con tapa a medida que se leen hoja a hoja, escritos en Foundry o en PDF, y estanterías en el mapa de donde los personajes los cogen. Para leer hace falta luz y, con Polyglot, saber el idioma.
-- Un diario en la ficha de cada personaje para escribir, dibujar con tintas de colores y pegar imágenes.
+- Un diario en la ficha de cada personaje para escribir, dibujar con tintas de colores y pegar imágenes. La tinta mágica solo se lee con *Detectar magia* y conjuros parecidos.
 
 **Economía**
 
 - Monedas con comandos de chat, cambio automático y registro.
-- Tiendas en los propios PNJ: carrito, venta de objetos, regateo y existencias.
+- Tiendas en los propios PNJ: carrito, venta de objetos, regateo y existencias. Los precios cambian si no se habla el idioma del tendero y con la reputación.
 - Botín de cofres y enemigos, con reparto.
 
 **Mundo**
 
-- Reloj y calendario, descansos del grupo, y luz de escena según la hora. De noche cada personaje ve según su ficha.
+- Reloj y calendario, descansos del grupo que acaban con los efectos temporales, y luz de escena según la hora. De noche cada personaje ve según su ficha.
 - Clima con efectos visuales y sonoros, zonas de interior, y música y ambiente automáticos. De noche, los relámpagos dejan ver la escena un instante.
 - Rutinas de PNJ que siguen el reloj o el tiempo en la escena, y que se interrumpen al ver a alguien o al saltar una trampa.
 
 **Exploración**
 
-- Criaturas, puertas y mecanismos escondidos que se descubren con tiradas de Percepción, o que ve solo quien elige el GM.
+- Criaturas, puertas y mecanismos escondidos que se descubren con tiradas de Percepción, o que ve solo quien elige el GM. Quien choca con una criatura escondida se para, salvo que esté en el techo o volando.
 - Trampas que los jugadores pueden saltar, desarmar o examinar, con las tiradas y las consecuencias que prepara el GM.
-- Placas de presión, trampas, pasos entre escenas, puertas con llave y objetos interactivos, sin escribir macros.
+- Placas de presión, trampas, pasos entre escenas, puertas y cofres con llave, y objetos interactivos, sin escribir macros. Las llaves van a un compendio.
 - Niebla de guerra con memoria, y viajes con provisiones y encuentros.
 
 **Dirección de la partida**
@@ -52,7 +52,7 @@ Los módulos son independientes: se activa solo lo que hace falta y, cuando hay 
 - Panel táctil para el GM, pensado para una tablet o un segundo monitor, con disposiciones guardadas y botones propios.
 - Distancia con colores al mover un token: verde, amarillo si hay que correr y rojo si no llega.
 - Varios grupos de personajes en el mismo mundo.
-- Avisos privados de los jugadores al GM.
+- Avisos privados de los jugadores al GM, y del GM a todos o a uno.
 
 **Jugar desde el móvil**
 
@@ -94,14 +94,14 @@ Todos necesitan el **Núcleo** (`afti-core`), que se instala solo.
 | Núcleo | `afti-core` | — | Permisos, comunicación entre clientes, grupos, acciones, audio, estilos comunes e interfaz para móvil. |
 | Afti Tools | `afti-gallery` | — | Galería para ver, activar, desactivar y abrir los módulos. |
 | W.Control | `afti-wcontrol` | — | Panel táctil del GM, con secciones que se ordenan y se sacan a otra ventana. |
-| CallGM | `afti-callgm` | — | Avisos privados de los jugadores al GM. |
+| CallGM | `afti-callgm` | — | Avisos privados de los jugadores al GM, y del GM a los jugadores. |
 | **Rol** | | | |
 | TalkTo | `afti-talkto` | — | Conversaciones con retratos, poses, volumen de voz, globos en el mapa e idiomas. |
 | Rep | `afti-rep` | — | Reputación con facciones y PNJ, propia y de cada grupo. |
 | Lectern | `afti-lectern` | D&D 5e | Libros con tapa, estanterías en el mapa y el diario de cada personaje. |
 | **Economía** | | | |
 | Wallet | `afti-wallet` | D&D 5e | Dinero con `/earn`, `/pay` y `/wallet`, y cambio automático. |
-| Shopy | `afti-shopy` | TalkTo, Wallet, D&D 5e | Tiendas en PNJ: compra, venta y regateo. |
+| Shopy | `afti-shopy` | TalkTo, Wallet, D&D 5e | Tiendas en PNJ: compra, venta, regateo y precios por idioma y reputación. |
 | Loot | `afti-loot` | Wallet, D&D 5e | Botín de cofres y enemigos con reparto. |
 | **Mundo** | | | |
 | W.Clock | `afti-wclock` | — | Reloj y calendario: manual, por turnos o en tiempo real. Descansos del grupo. |
@@ -112,7 +112,7 @@ Todos necesitan el **Núcleo** (`afti-core`), que se instala solo.
 | **Exploración** | | | |
 | B.Fog | `afti-bfog` | — | Niebla de guerra con memoria y diagnóstico de la escena. |
 | B.Hide | `afti-bhide` | D&D 5e | Criaturas, puertas y mecanismos escondidos, y tiradas para descubrirlos. |
-| B.Interact | `afti-binteract` | D&D 5e | Placas, trampas, pasos, zonas, puertas con llave y objetos interactivos. |
+| B.Interact | `afti-binteract` | D&D 5e | Placas, trampas, pasos, zonas, puertas y cofres con llave, y objetos interactivos. |
 | W.Travel | `afti-wtravel` | W.Clock, D&D 5e | Viajes que pasan el tiempo, gastan provisiones y traen encuentros. |
 
 ## Primeros pasos

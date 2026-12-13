@@ -77,7 +77,7 @@ function createApi() {
     targetAt: W.targetAt,
     sceneConfig: W.sceneConfig,
     scheduledOn: W.scheduledOn,
-    night: { applies: V.applies, isNight: V.isNight, darkSight: V.darkSight, refresh: V.refresh, fade },
+    night: { applies: V.applies, isNight: V.isNight, darkSight: V.darkSight, refresh: V.refresh, threshold: V.threshold, fade },
     refreshProjections: () => projections.refresh(),
     openSceneConfig: (scene = canvas.scene) => new SceneLightEditor({ scene }).render({ force: true }),
     openLightConfig: light => new LightEditor({ light: light.document ?? light }).render({ force: true }),

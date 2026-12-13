@@ -197,6 +197,9 @@ export function createCoreApi() {
   return core;
 }
 
+/** Compendios que se están creando (para no crear dos veces el mismo). */
+const packsMaking = {};
+
 function createUtils() {
   return {
     loc(key, data) {
@@ -294,6 +297,17 @@ function createUtils() {
     /** Pregunta sí/no táctil. */
     async confirm(title, content) {
       return foundry.applications.api.DialogV2.confirm({ window: { title }, content: `<p>${content}</p>`, rejectClose: false });
+    },
+    /**
+     * Compendio del mundo de un módulo (llaves, tintas…). Si falta, lo crea el GM; a los demás les devuelve null.
+     * @param {{name:string, label:string, type?:string}} meta   name: identificador (queda «world.<name>»)
+     */
+    worldPack({ name, label, type = "Item" }) {
+      const have = game.packs.get(`world.${name}`);
+      if (have || !game.user.isGM) return Promise.resolve(have ?? null);
+      packsMaking[name] ??= foundry.documents.collections.CompendiumCollection.createCompendium({ name, label, type, package: "world" })
+        .finally(() => { delete packsMaking[name]; });
+      return packsMaking[name];
     },
     /** Muestra HTML en una ventana simple. */
     showHTML(title, html) {

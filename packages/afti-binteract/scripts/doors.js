@@ -5,6 +5,7 @@
  */
 import { MODULE_ID } from "./api.js";
 import { guard, who as whoMatches } from "./rules.js";
+import * as K from "./keys.js";
 
 export const MOMENTS = ["open", "close", "locked"];
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
@@ -61,43 +62,23 @@ export async function run(wall, moment, { userId = null, test = false, tokenId =
 /*  Llaves                                                             */
 /* ------------------------------------------------------------------ */
 
-const plain = s => String(s ?? "").trim().toLowerCase();
-
-/** La llave en el inventario: una copia de ese objeto, o uno que se llame igual. */
-export function findKey(actor, key) {
-  if (!actor || !key) return null;
-  return actor.items.find(i => {
-    if (Number(i.system?.quantity ?? 1) <= 0) return false;
-    return (key.uuid && [i.uuid, i._stats?.compendiumSource, i._stats?.duplicateSource, i.flags?.core?.sourceId].includes(key.uuid)) || plain(i.name) === plain(key.name);
-  }) ?? null;
-}
-
 /** Alguien prueba la puerta cerrada (GM activo): con la llave se abre; sin ella, salta lo que tenga preparado. */
 async function tryDoor(wall, user, tokenId) {
   const d = dataOf(wall);
   const token = tokenOf(user, wall, tokenId);
   const actor = token?.actor ?? (user?.isGM ? null : user?.character) ?? null;
-  if (d.key && actor) {
-    const holders = d.keyParty ? [actor, ...AFTI.core.utils.party(actor).filter(a => a !== actor)] : [actor];
-    for (const holder of holders) {
-      const item = findKey(holder, d.key);
-      if (!item) continue;
-      const esc = AFTI.core.utils.escape;
-      if (d.keyUse) {
-        const n = Number(item.system?.quantity ?? 1);
-        if (n > 1) await item.update({ "system.quantity": n - 1 });
-        else await item.delete();
-      }
-      await wall.update({ ds: CONST.WALL_DOOR_STATES.OPEN }, { sound: true, aftiUser: user?.id });
-      await ChatMessage.create({
-        speaker: token ? ChatMessage.getSpeaker({ token }) : ChatMessage.getSpeaker({ actor }),
-        content: `<p><i class="fa-solid fa-key"></i> ${L(d.keyUse ? "AFTI.BINTERACT.Key.OpenedUsed" : "AFTI.BINTERACT.Key.Opened", { who: esc(token?.name ?? actor.name), key: esc(item.name) })}</p>`
-      });
-      return { ok: true, opened: true };
-    }
+  const key = d.key && actor ? await K.useKey(actor, d) : null;
+  if (key) {
+    const esc = AFTI.core.utils.escape;
+    await wall.update({ ds: CONST.WALL_DOOR_STATES.OPEN }, { sound: true, aftiUser: user?.id });
+    await ChatMessage.create({
+      speaker: token ? ChatMessage.getSpeaker({ token }) : ChatMessage.getSpeaker({ actor }),
+      content: `<p><i class="fa-solid fa-key"></i> ${L(d.keyUse ? "AFTI.BINTERACT.Key.OpenedUsed" : "AFTI.BINTERACT.Key.Opened", { who: esc(token?.name ?? actor.name), key: esc(key.name) })}</p>`
+    });
+    return { ok: true, opened: true };
   }
   run(wall, "locked", { userId: user?.id, tokenId });          // sin esperar: sus acciones pueden usar la misma cola
-  return { ok: true, message: d.key ? L(d.keyTell ? "AFTI.BINTERACT.Key.Needs" : "AFTI.BINTERACT.Key.Locked", { key: d.key.name }) : "" };
+  return { ok: true, message: d.key ? K.lockedText(d) : "" };
 }
 
 /** Probar una puerta cerrada con llave no cambia nada en Foundry: se avisa al GM. */

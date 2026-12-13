@@ -46,7 +46,8 @@ export class CallListApp extends HandlebarsApplicationMixin(ApplicationV2) {
         hour: new Date(c.time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
       };
     });
-    return { calls, quick: AFTI.callgm.quickReplies() };
+    const players = game.users.filter(u => !u.isGM).sort((a, b) => b.active - a.active || a.name.localeCompare(b.name)).map(u => ({ id: u.id, name: u.name, active: u.active }));
+    return { calls, quick: AFTI.callgm.quickReplies(), players };
   }
 
   async _prepareContext() { return CallListApp.context(); }
@@ -60,6 +61,20 @@ export class CallListApp extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   static bind(root) {
+    // Aviso del GM a todos o a un jugador, sin que nadie haya llamado.
+    const box = root.querySelector("[data-notice]");
+    if (box) {
+      const input = box.querySelector("[name=notice]");
+      const send = async () => {
+        const text = input.value.trim();
+        if (!text) return;
+        const to = box.querySelector("[name=noticeTo]").value;
+        input.value = "";
+        await AFTI.callgm.notice(text, to ? [to] : []);
+      };
+      box.querySelector("[data-notice-send]").addEventListener("click", send);
+      input.addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); ev.stopPropagation(); send(); } });
+    }
     root.querySelectorAll("[data-call-action]").forEach(btn => btn.addEventListener("click", async () => {
       const id = btn.closest("[data-call-id]").dataset.callId;
       const act = btn.dataset.callAction;

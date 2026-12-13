@@ -18,3 +18,7 @@
 .afti-callgm-call.urgent { border-color: #d9534f; box-shadow: 0 0 8px rgba(217, 83, 79, 0.6); }
 .afti-callgm-call.status-seen { opacity: 0.85; }
 .afti-callgm-text { margin: 0; padding: 0.3rem 0.6rem; border-left: 3px solid #d9a441; font-style: italic; }
+
+/* Avisos del GM */
+.afti-callgm-notice select { width: 100%; }
+.afti-callgm-notice-msg p { margin: 0.25rem 0 0; }

@@ -1,5 +1,5 @@
 import { ClockWidget, widgetMode } from "./apps/widget.js";
-import { rest, restDialog, restMinutes } from "./apps/rest.js";
+import { rest, restDialog, restMinutes, registerRestEffects } from "./apps/rest.js";
 import { dateDialog, dateToTime } from "./apps/date.js";
 
 const MODULE_ID = "afti-wclock";
@@ -40,6 +40,7 @@ function registerSettings() {
   reg("showWidget", { scope: "client", config: false, type: Boolean, default: true });   // antiguo
   reg("widgetCollapsed", { scope: "client", config: false, type: Boolean, default: false });
   reg("widgetPosition", { scope: "client", config: false, type: Object, default: { top: 8, right: 330 } });
+  reg("restEffects", { scope: "world", config: true, type: Boolean, default: true });
   game.settings.register(MODULE_ID, "restPrefs", { scope: "client", config: false, type: Object, default: { hitDice: true, advance: true } });
   game.settings.register(MODULE_ID, "running", { scope: "world", config: false, type: Boolean, default: false, onChange: () => { syncRealtime(); refreshAll(); } });
 }
@@ -258,6 +259,7 @@ function createApi() {
 
 Hooks.once("init", () => {
   registerSettings();
+  registerRestEffects();
   const api = createApi();
   game.modules.get(MODULE_ID).api = api;
   AFTI.core.register({ id: MODULE_ID, key: "wclock", name: "W.Clock", category: "mundo", api });

@@ -117,5 +117,20 @@
   "AFTI.BHIDE.Who.rollOnly": "Solo con una tirada (la percepción pasiva no basta)",
   "AFTI.BHIDE.Who.known": "Ya lo conocen",
   "AFTI.BHIDE.Who.seesList": "Lo ven siempre: {names}",
-  "AFTI.BHIDE.Who.blindList": "No lo ven nunca: {names}"
+  "AFTI.BHIDE.Who.blindList": "No lo ven nunca: {names}",
+  "AFTI.BHIDE.Move.title": "Si alguien intenta pasar",
+  "AFTI.BHIDE.Move.pass": "Se puede atravesar (en el techo, volando alto…)",
+  "AFTI.BHIDE.Move.passShort": "Se puede atravesar",
+  "AFTI.BHIDE.Move.bump": "Si choca con él quien no lo ve",
+  "AFTI.BHIDE.Move.ask": "Preguntarme",
+  "AFTI.BHIDE.Move.reveal": "Lo descubre",
+  "AFTI.BHIDE.Move.stay": "Sigue escondido",
+  "AFTI.BHIDE.Move.hint": "Quien no lo ve se para delante, como con cualquier criatura enemiga (movimiento automático de dnd5e).",
+  "AFTI.BHIDE.Bump.Blocked": "Algo te cierra el paso.",
+  "AFTI.BHIDE.Bump.Title": "Choque con alguien escondido",
+  "AFTI.BHIDE.Bump.Ask": "<strong>{who}</strong> choca con <strong>{name}</strong>, que está escondido. ¿Lo descubre?",
+  "AFTI.BHIDE.Bump.Revealed": "{who} choca con {name} y lo descubre.",
+  "AFTI.BHIDE.Bump.Stayed": "{who} choca con {name}, que sigue escondido.",
+  "AFTI.BHIDE.Settings.bump.name": "Al chocar con alguien escondido",
+  "AFTI.BHIDE.Settings.bump.hint": "Lo que pasa cuando un personaje que no ve a una criatura escondida intenta pasar por su casilla. Se puede cambiar en cada criatura."
 }

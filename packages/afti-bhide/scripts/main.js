@@ -3,6 +3,7 @@ import * as D from "./doors.js";
 import { SecretsApp, renderSecrets } from "./apps/secrets-app.js";
 import { triesFields, bindTries, readTries } from "./apps/tries.js";
 import { people, whoRows, whoSelect, readWho } from "./apps/who.js";
+import * as M from "./movement.js";
 
 const { MODULE_ID } = H;
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
@@ -58,9 +59,9 @@ async function hide(token, { mode = "all", roll = null, sees = [] } = {}) {
   return applyHide(doc, { total, mode, env, sees, force: doc.getFlag(MODULE_ID, "force") ?? null });
 }
 
-async function applyHide(doc, { total, mode = "all", env = H.environmentModifier(doc.object?.center ?? doc, doc.parent), force = null, method = "roll", sees = [], blind = [] }) {
+async function applyHide(doc, { total, mode = "all", env = H.environmentModifier(doc.object?.center ?? doc, doc.parent), force = null, method = "roll", sees = [], blind = [], pass = false, bump = null }) {
   if (method === "fixed") env = { total: 0, breakdown: [] };
-  const data = { hidden: true, roll: total, mode, force, method, sees, blind, found: [], breakdown: env.breakdown, rules: H.rules(), time: game.time.worldTime };
+  const data = { hidden: true, roll: total, mode, force, method, sees, blind, found: [], pass: !!pass, bump: H.BUMPS.includes(bump) ? bump : null, breakdown: env.breakdown, rules: H.rules(), time: game.time.worldTime };
   await doc.update({ [`flags.${MODULE_ID}`]: data, ...AFTI.core.search.tries.cleared(doc) }, stamp());
   try { await doc.actor.toggleStatusEffect?.("hiding", { active: true }); } catch (err) { /* sin estado */ }
   Hooks.callAll("afti.bhide.hidden", doc, data);
@@ -80,8 +81,9 @@ async function stealthOf(actor, method) {
  * @param {"roll"|"passive"|"fixed"|"chosen"} method   tirar Sigilo por cada uno, usar su Sigilo pasivo, poner un valor o que solo lo vean los elegidos
  * @param {string[]} [sees]  [blind]           ids de los personajes que lo ven siempre, y de los que no lo ven nunca
  * @param {{on, person, party}} [tries]        límite de intentos para encontrarlos
+ * @param {boolean} [pass]  [bump]              se puede atravesar, y qué pasa si alguien que no lo ve choca con él
  */
-async function gmHide(tokens, { method = "roll", value = 15, tries = null, sees = [], blind = [] } = {}) {
+async function gmHide(tokens, { method = "roll", value = 15, tries = null, sees = [], blind = [], pass = false, bump = null } = {}) {
   if (!game.user.isGM) return ui.notifications.warn(L("AFTI.CORE.OnlyGM"));
   const out = [];
   for (const t of [tokens].flat()) {
@@ -90,7 +92,7 @@ async function gmHide(tokens, { method = "roll", value = 15, tries = null, sees 
     const total = method === "fixed" ? Number(value) : await stealthOf(doc.actor, method === "chosen" ? "passive" : method);
     if (!Number.isFinite(total)) continue;
     if (tries) await AFTI.core.search.tries.set(doc, tries);
-    out.push(await applyHide(doc, { total, method, sees, blind, force: method === "chosen" ? "hidden" : null }));
+    out.push(await applyHide(doc, { total, method, sees, blind, pass, bump, force: method === "chosen" ? "hidden" : null }));
   }
   return out;
 }
@@ -114,7 +116,7 @@ async function reveal(token, { silent = false } = {}) {
   const doc = token.document ?? token;
   if (!doc) return;
   if (!doc.isOwner) return AFTI.core.askGM(`${MODULE_ID}.reveal`, { token: doc.uuid });
-  await doc.update({ [`flags.${MODULE_ID}`]: { hidden: false, force: null, found: [], sees: [], blind: [] } }, stamp());
+  await doc.update({ [`flags.${MODULE_ID}`]: { hidden: false, force: null, found: [], sees: [], blind: [], pass: false, bump: null } }, stamp());
   try { await doc.actor?.toggleStatusEffect?.("hiding", { active: false }); } catch (err) { /* sin estado */ }
   if (!silent) ui.notifications.info(L("AFTI.BHIDE.Revealed", { name: doc.name }));
   Hooks.callAll("afti.bhide.revealed", doc);
@@ -164,7 +166,7 @@ function decorate(token) {
   const showBadge = hidden && game.user.isGM && game.settings.get(MODULE_ID, "gmIndicator");
   if (!showBadge) { if (badge) { token.removeChild(badge); badge.destroy({ children: true }); } }
   else {
-    const text = `${L("AFTI.BHIDE.Hidden")} ${st.force === "hidden" ? "⛔" : st.force === "visible" ? "👁" : st.roll}${st.mode === "party" ? " ★" : ""}${st.sees?.length ? ` 👁${st.sees.length}` : ""}`;
+    const text = `${L("AFTI.BHIDE.Hidden")} ${st.force === "hidden" ? "⛔" : st.force === "visible" ? "👁" : st.roll}${st.mode === "party" ? " ★" : ""}${st.sees?.length ? ` 👁${st.sees.length}` : ""}${st.pass ? " ⇡" : ""}`;
     if (!badge || badge.text !== text) {
       if (badge) { token.removeChild(badge); badge.destroy({ children: true }); }
       badge = new PIXI.Container();
@@ -262,7 +264,7 @@ async function gmHideDialog(tokens = canvas.tokens.controlled) {
     content: `<p>${docs.map(d => `<strong>${esc(d.name)}</strong>`).join(", ")}</p>
       ${radio("roll")}${radio("passive")}${radio("fixed", ` <input type="number" name="value" value="${last.value}" min="1" max="40">`)}${radio("chosen")}
       <details class="afti-bhide-people" ${last.method === "chosen" ? "open" : ""}><summary>${L("AFTI.BHIDE.Who.title")}</summary>${whoRows(docs.length === 1 ? docs[0] : null, "name")}</details>
-      ${triesFields(limit, "name")}`,
+      ${triesFields(limit, "name")}${M.moveFields(docs.length === 1 ? H.state(docs[0]) ?? {} : {})}`,
     render: (event, dialog) => {
       bindTries(dialog.element);
       const num = dialog.element.querySelector("[name=value]");
@@ -272,10 +274,11 @@ async function gmHideDialog(tokens = canvas.tokens.controlled) {
       list.addEventListener("toggle", () => dialog.setPosition({ height: "auto" }));
     },
     buttons: [{ action: "hide", label: L("AFTI.BHIDE.HideNow"), icon: "fa-solid fa-user-ninja", default: true,
-      callback: (event, button) => ({ method: button.form.elements.method.value || "roll", value: Number(button.form.elements.value.value) || 15, tries: readTries(button.form), ...readWho(button.form) }) }]
+      callback: (event, button) => ({ method: button.form.elements.method.value || "roll", value: Number(button.form.elements.value.value) || 15, tries: readTries(button.form), ...readWho(button.form),
+        pass: button.form.elements.pass.checked, bump: button.form.elements.bump.value }) }]
   });
   if (!res?.method) return;
-  const { sees, blind, ...prefs } = res;
+  const { sees, blind, pass, bump, ...prefs } = res;
   await game.settings.set(MODULE_ID, "gmMethod", prefs);
   return gmHide(docs, res);
 }
@@ -301,13 +304,16 @@ async function breakdownDialog(token) {
       dialog.element.querySelectorAll("[data-who]").forEach(s => s.addEventListener("change", async () => { await setWho(doc, s.dataset.who, s.value); await dialog.close(); breakdownDialog(doc); }));
       dialog.element.querySelector("[name=roll]")?.addEventListener("change", ev => again(ev.currentTarget.value));
       dialog.element.querySelector("[data-reroll]")?.addEventListener("click", () => again("roll"));
+      dialog.element.querySelector("[name=pass]")?.addEventListener("change", ev => M.setMove(doc, { pass: ev.currentTarget.checked }));
+      dialog.element.querySelector("[name=bump]")?.addEventListener("change", ev => M.setMove(doc, { bump: ev.currentTarget.value }));
     },
     content: `<div class="afti-row"><label class="afti-row"><strong>${L("AFTI.BHIDE.Value")}</strong> <input type="number" name="roll" value="${st.roll ?? ""}" style="width:4.5rem" ${st.hidden ? "" : "disabled"}></label>
         <button type="button" class="afti-btn small" data-reroll ${st.hidden ? "" : "disabled"}><i class="fa-solid fa-dice-d20"></i> ${L("AFTI.BHIDE.Reroll")}</button></div>
       <p><strong>${L("AFTI.BHIDE.Mods")}:</strong> ${mods}</p>
       <p class="afti-muted">${L("AFTI.BHIDE.RulesNow", { rules: H.rules() })} · ${L(`AFTI.BHIDE.Mode.${st.mode ?? "all"}`)}${st.force ? ` · ${L(`AFTI.BHIDE.Force.${st.force}`)}` : ""}</p>
       <table class="afti-bhide-table"><thead><tr><th>${L("AFTI.BHIDE.Observer")}</th><th>${L("AFTI.BHIDE.Passive")}</th><th>${L("AFTI.BHIDE.DC")}</th><th></th><th>${L("AFTI.BHIDE.Who.column")}</th></tr></thead>
-      <tbody>${rows || `<tr><td colspan="5" class="afti-empty">${L("AFTI.BHIDE.NoObservers")}</td></tr>`}</tbody></table>`,
+      <tbody>${rows || `<tr><td colspan="5" class="afti-empty">${L("AFTI.BHIDE.NoObservers")}</td></tr>`}</tbody></table>
+      ${st.hidden ? M.moveFields(st) : ""}`,
     buttons: [
       { action: "visible", label: L("AFTI.BHIDE.Force.visible"), icon: "fa-solid fa-eye" },
       { action: "hidden", label: L("AFTI.BHIDE.Force.hidden"), icon: "fa-solid fa-eye-slash" },
@@ -338,6 +344,7 @@ function registerSettings() {
   reg("passiveDoors", { scope: "world", config: true, type: Boolean, default: true });
   reg("gmMethod", { scope: "client", config: false, type: Object, default: { method: "roll", value: 15 } });
   reg("gmReport", { scope: "world", config: true, type: Boolean, default: true });
+  reg("bump", { scope: "world", config: true, type: String, default: "ask", choices: Object.fromEntries(H.BUMPS.map(v => [v, `AFTI.BHIDE.Move.${v}`])) });
   reg("gmIndicator", { scope: "client", config: true, type: Boolean, default: true, onChange: () => canvas.tokens?.placeables.forEach(decorate) });
 }
 
@@ -364,7 +371,7 @@ Hooks.once("init", () => {
   registerSettings();
   defineZoneBehavior();
   const api = {
-    hide, gmHide, setValue, setWho, reveal, force, canSee: H.canSee, environmentModifier: H.environmentModifier, lightLevel: H.lightLevel, darkvisionOf: H.darkvisionOf, rules: H.rules,
+    hide, gmHide, setValue, setWho, setMove: M.setMove, reveal, force, canSee: H.canSee, environmentModifier: H.environmentModifier, lightLevel: H.lightLevel, darkvisionOf: H.darkvisionOf, rules: H.rules,
     isHidden: t => !!H.state(t.document ?? t)?.hidden, openHide: hideDialog, openGMHide: gmHideDialog, openBreakdown: breakdownDialog,
     /** Puertas: esconder con una CD, descubrir y volver a esconder. */
     doors: D, openSecrets: () => SecretsApp.open(),
@@ -373,6 +380,8 @@ Hooks.once("init", () => {
   };
   game.modules.get(MODULE_ID).api = api;
   AFTI.core.register({ id: MODULE_ID, key: "bhide", name: "B.Hide", category: "exploracion", api });
+  AFTI.core.registerQuery(`${MODULE_ID}.bump`, (data, ctx) => M.gmBump(data, ctx));
+  M.registerHooks();
   AFTI.core.registerQuery(`${MODULE_ID}.reveal`, async ({ token }) => {
     const doc = await fromUuid(token);
     if (doc) await reveal(doc, { silent: true });
@@ -403,10 +412,7 @@ Hooks.once("init", () => {
       dcFor: observer => H.canSee(observer, t).dc,
       isFound: actor => H.isFoundBy(t, actor) || H.chosenFor(t, actor) !== "auto"       // con lo decidido a mano, la tirada no cambia nada
     })),
-    async reveal(t, actors) {
-      await t.update({ [`flags.${MODULE_ID}.found`]: [...new Set([...(H.state(t)?.found ?? []), ...actors.map(a => a.id)])] }, stamp());
-      Hooks.callAll("afti.bhide.found", t, actors);
-    }
+    reveal: (t, actors) => M.markFound(t, actors)
   });
   D.register();
 });
@@ -419,6 +425,7 @@ function bodyPoints(t) {
 
 Hooks.once("setup", () => {
   AFTI.core.visibility.register(`${MODULE_ID}.stealth`, { priority: 80, test: visibilityTest });
+  M.patchMovement();
 });
 
 // Recalcular cuando cambian el entorno o las tiradas.

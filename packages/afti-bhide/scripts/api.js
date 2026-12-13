@@ -19,6 +19,17 @@ export function state(tokenDoc) {
   return tokenDoc?.flags?.[MODULE_ID] ?? null;
 }
 
+/** Qué pasa si alguien que no lo ve choca con él: preguntar al GM, descubrirlo o seguir escondido. */
+export const BUMPS = ["ask", "reveal", "stay"];
+
+/** ¿Se puede pasar por su casilla mientras está escondido? (en el techo, volando alto…) */
+export const passable = tokenDoc => { const st = state(tokenDoc); return !!st?.hidden && !!st.pass; };
+
+export function bumpOf(tokenDoc) {
+  const v = state(tokenDoc)?.bump;
+  return BUMPS.includes(v) ? v : setting("bump");
+}
+
 /* ------------------------------------------------------------------ */
 /*  Entorno                                                            */
 /* ------------------------------------------------------------------ */

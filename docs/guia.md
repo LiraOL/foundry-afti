@@ -115,7 +115,9 @@ Libros que se leen como libros de verdad, estanterías en el mapa y un diario pa
 
 **Leer.** La hoja se pasa con las flechas de abajo, tocando el lado derecho o izquierdo de la página, deslizando el dedo o con las teclas ← y →. En una ventana estrecha se ve una página cada vez.
 
-**Luz.** Se lee con la luz que hay en la casilla del personaje. Con poca luz la página se ve oscura, a oscuras no se lee nada, y con visión en la oscuridad se ve en blanco y negro. Junto a una antorcha o una hoguera, la página toma su color y parpadea. La tinta que brilla se lee a oscuras: en todo el libro, con la casilla del editor, o solo en algunos pasajes, seleccionándolos en el editor de texto de Foundry y eligiendo *Lectern → Tinta que brilla*. El GM lee siempre con luz, salvo que tenga seleccionado el token del personaje. Todo esto se quita con el ajuste *Hace falta luz para leer*.
+**Luz.** Se lee con la luz que hay en la casilla del personaje. Con poca luz la página se ve oscura, a oscuras no se lee nada, y con visión en la oscuridad se ve en blanco y negro. Junto a una antorcha o una hoguera, la página toma su color y parpadea. La tinta que brilla se lee a oscuras: en todo el libro, con la casilla del editor, o solo en algunos pasajes, seleccionándolos en el editor de texto de Foundry y eligiendo *Lectern → Tinta que brilla*. El GM lee siempre con luz, salvo que tenga seleccionado el token del personaje. El destello de un relámpago no deja leer. Todo esto se quita con el ajuste *Hace falta luz para leer*.
+
+**Tinta mágica.** Solo la leen quienes tengan activo *Detectar magia*, *Ver lo invisible* o *Visión verdadera*, o visión verdadera en la ficha; para los demás, la página parece en blanco. Al lanzar uno de esos conjuros desde la ficha, el efecto se pone solo y dura lo que dura el conjuro. En un libro, la casilla *Escrito con tinta mágica* del editor la pone en todo el libro, y *Lectern → Tinta mágica*, en el editor de texto de Foundry, en los pasajes seleccionados. En el diario se escribe con el frasco de tinta mágica; quien escribe la ve muy tenue, para poder moverla o borrarla. El GM la lee siempre, salvo que tenga seleccionado el token de un personaje.
 
 **Idiomas.** Con Polyglot, un libro puede estar escrito en un idioma: quien no lo sabe ve el texto con sus letras, y las páginas de un PDF, borrosas. Para pasajes sueltos se usa el menú de Polyglot del editor.
 
@@ -133,7 +135,7 @@ Libros que se leen como libros de verdad, estanterías en el mapa y un diario pa
 | Goma | Borrar trazos de pluma |
 | Mover | Mover y cambiar de tamaño textos, dibujos e imágenes. La papelera, o la tecla Supr, los borra |
 
-- **Tintas.** La negra siempre está; las de colores y la que brilla, mientras el personaje lleve el frasco. *Tintas y diarios*, en la biblioteca, crea los frascos y un diario en blanco en la carpeta de objetos *Lectern*, para ponerlos en las tiendas.
+- **Tintas.** La negra siempre está; las de colores, la que brilla y la mágica, mientras el personaje lleve el frasco. Al activar Lectern se crea el compendio *Lectern: tintas y diarios*, con los frascos y un diario en blanco para ponerlos en las tiendas. *Tintas y diarios*, en la biblioteca, lo abre y repone lo que se haya borrado.
 - **Idioma.** Lo que se escribe en un idioma solo lo leen quienes lo saben.
 - **Imágenes.** Con el botón de imagen, arrastrando un archivo o pegándolo. Las imágenes que se muestran, como las de *Mostrar a los jugadores*, tienen una pluma en la cabecera que las pega en el diario.
 - **Más hojas.** En la última página, el botón **+** añade una hoja.
@@ -160,6 +162,8 @@ El cambio entre monedas es automático.
 
 **Regatear.** En cada tienda se elige cuántas veces al día puede intentarlo cada personaje (0: no se regatea). El resultado cambia el precio de todo lo que compra, y cada intento sustituye al anterior.
 
+**Idioma y reputación.** En *Precios y regateo*, con Polyglot, se elige el idioma del tendero (uno concreto o *El que habla en TalkTo*) y cuánto sube el precio a quien no lo habla; el jugador ve en la tienda por qué le sale más caro. Con Rep, cada tienda puede cambiar cuánto suben o bajan los precios con *Desconfiado*, *Amistoso* y *Aliado*, en porcentaje: positivo, más caro; negativo, más barato. Vacío, se usa la tabla de Rep, que sale en gris. Al venderle, al revés: si cobra más, paga menos.
+
 ## Loot
 
 Una criatura solo se puede saquear mientras está muerta y le queda algo; entonces aparece el icono. Si se recupera, el icono desaparece y se cierra la ventana de quien la estaba saqueando. `Mayús+L` abre el botín cercano.
@@ -171,6 +175,8 @@ Una criatura solo se puede saquear mientras está muerta y le queda algo; entonc
 **Quién ve la hora (GM).** El botón del ojo del reloj decide qué ven los jugadores, todos o cada uno por separado: la hora completa, interrogantes en la hora y la fecha, interrogantes en todo, solo la fase del día o nada.
 
 **Descansos (GM).** *Descanso corto* y *Descanso largo* abren una lista para marcar quién descansa, con el grupo en juego ya elegido. Cada personaje hace su descanso de D&D 5e y el reloj avanza una sola vez. Se puede elegir que no avance, y que en el corto no se gasten dados de golpe.
+
+**Efectos temporales.** Al terminar un descanso largo, desde W.Clock o desde la ficha, se quitan los efectos que duran 24 horas o menos: *Armadura de mago*, *Ayuda*, *Bendición*, pociones… Si un efecto subía los puntos de golpe máximos, los actuales bajan con ellos. Los que no tienen duración (maldiciones, agotamiento, estados puestos a mano) se quedan, y en el chat sale qué se ha quitado a cada uno. Se apaga con el ajuste *El descanso largo acaba con los efectos temporales* o con la casilla de la ventana del descanso largo.
 
 **Fecha (GM).** El botón *Fecha y hora*, o un clic en la fecha, permite poner día, mes, año y hora. Antes de aceptar dice cuánto avanza o retrocede.
 
@@ -228,6 +234,8 @@ Cada jugador recuerda dónde vio por última vez a los tokens que ha perdido de 
 
 **Buscar (jugadores).** Cualquier tirada de Percepción descubre lo que esté a 6 casillas o menos, a la vista y con una CD igual o menor. Investigación sirve para puertas y mecanismos. La percepción pasiva también descubre puertas y mecanismos al acercarse. En los ajustes se cambia la distancia y si lo descubre solo quien busca o todo el grupo. En cada cosa escondida se puede elegir otra cosa, y que haga falta una tirada.
 
+**Atravesar a alguien escondido (GM).** Con el movimiento automático de D&D 5e, una criatura escondida bloquea el paso como cualquier enemigo. Si está en el techo o volando alto, se marca *Se puede atravesar* al esconderla o en su desglose, y en *Escondidos y secretos* con el botón de las huellas; su valor lleva entonces una ⇡. Quien choca con ella sin verla se para delante, y le sale *Algo te cierra el paso*. En cada criatura se elige qué pasa entonces: *Preguntarme* (al GM le sale una ventana), *Lo descubre* o *Sigue escondido*. Si lo que le para es una pared, no cuenta como choque. El valor por defecto está en los ajustes.
+
 **Límite de intentos (GM).** Con *Limitar los intentos* se elige cuántas tiradas valen por personaje y cuántas entre todo el grupo. Al acabarse, las siguientes no descubren nada y solo el GM sabe por qué. En los ajustes se pone un límite general. Volver a esconder algo pone la cuenta a cero.
 
 ## B.Interact
@@ -251,7 +259,7 @@ El jugador pulsa la trampa y elige en el menú. Si está lejos, se le pide que s
 
 **Pasos.** Un *Paso* lleva a otra escena, o a otro punto de la misma, a quien lo pisa, y su jugador va detrás. Se elige la casilla de llegada, si pasa todo su grupo, si se pregunta antes, si los jugadores ven el icono y si es secreto. *Crear el paso de vuelta* pone el contrario en el destino. La acción *Llevar a otra escena* sirve para cualquier evento.
 
-**Puertas con llave.** En el apartado *Llave* del evento de una puerta se elige, se arrastra o se crea el objeto que la abre. La abre quien lo lleve o, si se marca, alguien de su grupo. Se puede gastar al usarla, volver a cerrarse con llave, y decir o no qué llave hace falta.
+**Puertas y cofres con llave.** En el apartado *Llave* del evento de una puerta, o de la ventana de un cofre, se elige, se arrastra o se crea el objeto que la abre. La abre quien lo lleve o, si se marca, alguien de su grupo. Se puede gastar al usarla, decir o no qué llave hace falta y, en las puertas, volver a cerrarse con llave. Un cofre abierto con la llave se queda abierto hasta que se reinicia. Las llaves que se crean aquí van al compendio *Llaves* del mundo, para darlas a un personaje o ponerlas en un botín o una tienda.
 
 **Compendio de trampas.** Tiene 12 ya hechas para colocar con dos clics, y las que se guarden con el marcador de cada fila. Sirven en cualquier escena y se exportan a un archivo para otro mundo.
 
@@ -266,3 +274,5 @@ Las secciones se ordenan arrastrándolas por el asa o por su nombre, y se pliega
 ## CallGM
 
 `Mayús+G`, el botón de la barra lateral o `/gm texto` avisan al GM en privado. El GM ve la lista de llamadas, también en la tablet, y puede responder.
+
+**Avisos del GM.** Arriba de la lista, el GM escribe un aviso y elige si es para todos o para un jugador. Le sale en pantalla, como una respuesta, y queda en el chat: público si es para todos, en privado si es para uno.

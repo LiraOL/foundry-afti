@@ -117,5 +117,20 @@
   "AFTI.BHIDE.Who.rollOnly": "Only with a roll (passive perception is not enough)",
   "AFTI.BHIDE.Who.known": "Already known by",
   "AFTI.BHIDE.Who.seesList": "Always seen by: {names}",
-  "AFTI.BHIDE.Who.blindList": "Never seen by: {names}"
+  "AFTI.BHIDE.Who.blindList": "Never seen by: {names}",
+  "AFTI.BHIDE.Move.title": "If someone tries to pass",
+  "AFTI.BHIDE.Move.pass": "Can be passed through (on the ceiling, flying high…)",
+  "AFTI.BHIDE.Move.passShort": "Can be passed through",
+  "AFTI.BHIDE.Move.bump": "If someone who can't see it bumps into it",
+  "AFTI.BHIDE.Move.ask": "Ask me",
+  "AFTI.BHIDE.Move.reveal": "They find it",
+  "AFTI.BHIDE.Move.stay": "It stays hidden",
+  "AFTI.BHIDE.Move.hint": "Whoever can't see it stops in front of it, like with any enemy creature (dnd5e movement automation).",
+  "AFTI.BHIDE.Bump.Blocked": "Something blocks your way.",
+  "AFTI.BHIDE.Bump.Title": "Bumped into someone hidden",
+  "AFTI.BHIDE.Bump.Ask": "<strong>{who}</strong> bumps into <strong>{name}</strong>, who is hidden. Do they find it?",
+  "AFTI.BHIDE.Bump.Revealed": "{who} bumps into {name} and finds it.",
+  "AFTI.BHIDE.Bump.Stayed": "{who} bumps into {name}, who stays hidden.",
+  "AFTI.BHIDE.Settings.bump.name": "When bumping into someone hidden",
+  "AFTI.BHIDE.Settings.bump.hint": "What happens when a character who can't see a hidden creature tries to move through its space. It can be changed on each creature."
 }

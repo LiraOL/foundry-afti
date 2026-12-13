@@ -45,6 +45,42 @@ export async function rest(type, { actors = AFTI.core.utils.party(), hitDice = t
   return done;
 }
 
+/* ------------------------------------------------------------------ */
+/*  Descanso largo: se acaban los efectos temporales                   */
+/* ------------------------------------------------------------------ */
+
+const DAY = 86400;
+
+/** ¿Se acaba con un descanso largo? Lo que dura 24 h o menos (o hasta un momento del combate). Lo que no tiene duración se queda. */
+function endsWithRest(effect) {
+  if (!effect.isTemporary) return false;
+  const d = effect.duration ?? {};
+  if (!Number.isFinite(d.value)) return true;               // solo «hasta el final del turno» y similares
+  const s = Number(d.seconds);
+  return Number.isFinite(s) && s <= DAY;
+}
+
+/** Tras un descanso largo (desde W.Clock o desde la ficha), quita esos efectos. Lo hace el cliente que descansa. */
+async function onRestCompleted(actor, result) {
+  if (result?.type !== "long" || !actor?.isOwner || !game.settings.get(MODULE_ID, "restEffects")) return;
+  const gone = actor.effects.filter(endsWithRest);
+  if (!gone.length) return;
+  const names = [...new Set(gone.map(e => e.name))];
+  await actor.deleteEmbeddedDocuments("ActiveEffect", gone.map(e => e.id), { isRest: true });
+  // Ayuda y similares suben el máximo: sin ellos, los puntos de golpe no pueden pasar del máximo nuevo.
+  const hp = actor.system?.attributes?.hp, max = hp?.effectiveMax ?? hp?.max;
+  if (Number.isFinite(max) && hp.value > max) await actor.update({ "system.attributes.hp.value": max }, { isRest: true });
+  const esc = AFTI.core.utils.escape;
+  await ChatMessage.create({
+    speaker: ChatMessage.getSpeaker({ actor }),
+    content: `<p><i class="fa-solid fa-hourglass-end"></i> ${L("AFTI.WCLOCK.Rest.EffectsGone", { name: esc(actor.name), list: names.map(esc).join(", ") })}</p>`
+  });
+}
+
+export function registerRestEffects() {
+  Hooks.on("dnd5e.restCompleted", (actor, result) => { onRestCompleted(actor, result).catch(err => console.error("AFTI | W.Clock descanso", err)); });
+}
+
 /** Grupos de la lista: cada party y, al final, los personajes sin grupo. */
 function groups() {
   const P = AFTI.core.parties, active = P.active();
@@ -86,13 +122,15 @@ export async function restDialog(type) {
     classes: ["afti-app", "afti-wclock-rest"], rejectClose: false, position: { width: 420 },
     content: `<p class="afti-hint">${L("AFTI.WCLOCK.Rest.Hint")}</p>
       <div class="afti-col afti-party-picks">${body || `<p class="afti-empty">${L("AFTI.CORE.Party.NoCharacters")}</p>`}</div>
-      ${type === "short" ? `<label class="afti-row"><input type="checkbox" name="hitDice" ${prefs.hitDice !== false ? "checked" : ""}> <span class="afti-grow">${L("AFTI.WCLOCK.Rest.HitDice")}</span></label>` : ""}
+      ${type === "short" ? `<label class="afti-row"><input type="checkbox" name="hitDice" ${prefs.hitDice !== false ? "checked" : ""}> <span class="afti-grow">${L("AFTI.WCLOCK.Rest.HitDice")}</span></label>`
+        : `<label class="afti-row"><input type="checkbox" name="effects" ${game.settings.get(MODULE_ID, "restEffects") ? "checked" : ""}> <span class="afti-grow">${L("AFTI.WCLOCK.Rest.Effects")}</span></label>`}
       <label class="afti-row"><input type="checkbox" name="advance" ${prefs.advance !== false ? "checked" : ""}> <span class="afti-grow">${L("AFTI.WCLOCK.Rest.Advance", { span })}</span></label>`,
     ok: {
       label: L("AFTI.WCLOCK.Rest.Go"), icon: "fa-solid fa-check",
       callback: (ev, button) => ({
         uuids: [...button.form.querySelectorAll("[name=who]:checked")].map(i => i.value),
-        hitDice: button.form.elements.hitDice?.checked ?? prefs.hitDice, advance: button.form.elements.advance.checked
+        hitDice: button.form.elements.hitDice?.checked ?? prefs.hitDice, advance: button.form.elements.advance.checked,
+        effects: button.form.elements.effects?.checked
       })
     },
     render: (ev, dialog) => {
@@ -109,6 +147,8 @@ export async function restDialog(type) {
   });
   if (!choice) return;
   await game.settings.set(MODULE_ID, "restPrefs", { hitDice: choice.hitDice, advance: choice.advance });
+  // La casilla del descanso largo es el mismo ajuste del mundo: vale también para los descansos desde la ficha.
+  if (choice.effects !== undefined && choice.effects !== game.settings.get(MODULE_ID, "restEffects")) await game.settings.set(MODULE_ID, "restEffects", choice.effects);
   const actors = choice.uuids.map(u => fromUuidSync(u)).filter(Boolean);
   if (!actors.length) return choice.advance ? advanceSpan() : undefined;
   return rest(type, { actors, hitDice: choice.hitDice, advance: choice.advance });

@@ -3,6 +3,8 @@
  *   bright: se lee bien · dim: más oscuro y teñido por la luz · dark: negro (solo se ve la tinta que brilla)
  *   grey: a oscuras con visión en la oscuridad, en blanco y negro.
  * Con una antorcha o una hoguera (luz animada de fuego) la página parpadea.
+ * La luz de la escena es la que está guardada (_source), no la que se dibuja en cada navegador: el destello de un
+ * relámpago (W.Weather) cambia un momento hasta los datos de la escena en memoria, y así nunca deja leer.
  */
 import { MODULE_ID, tokenOf } from "./books.js";
 
@@ -14,12 +16,20 @@ export function darkvisionOf(actor) {
   return Number(s?.ranges?.darkvision ?? s?.darkvision ?? 0) || 0;
 }
 
+/** Oscuridad y luz global de la escena, tal como están guardadas (con la noche de W.Light, que corta la luz global). */
+function sceneLight(scene = canvas.scene) {
+  const env = scene?._source?.environment ?? scene?.environment ?? {}, g = env.globalLight ?? {};
+  const darkness = Number(env.darknessLevel) || 0;
+  let max = g.darkness?.max ?? 1;
+  const night = AFTI.wlight?.night;
+  if (night?.applies?.(scene) && night.threshold) max = Math.min(max, night.threshold() - 0.0001);
+  return { darkness, global: !!g.enabled && darkness >= (g.darkness?.min ?? 0) && darkness <= max };
+}
+
 /** Luz en un punto: { level, flicker, color }. */
 export function lightAt(point) {
-  const flash = AFTI.core.has("afti-wweather") ? AFTI.wweather.flashState?.() : null;
-  const darkness = flash?.darkness ?? canvas.environment?.darknessLevel ?? 0;
+  const { darkness, global } = sceneLight();
   const gl = canvas.environment?.globalLightSource;
-  const global = flash ? flash.globalLight : !!gl?.active && darkness >= (gl.data.darkness?.min ?? 0) && darkness <= (gl.data.darkness?.max ?? 1);
   if (global || darkness < 0.35) return { level: "bright", flicker: false, color: null };
   let level = darkness < 0.7 ? "dim" : "dark", best = null, bestD = Infinity;
   for (const src of canvas.effects?.lightSources ?? []) {

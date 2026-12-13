@@ -1,5 +1,6 @@
 import { renderOptions } from "./options-editor.js";
 import { MODULE_ID, TYPES, ICONS, dataOf, defaults, reset } from "../api.js";
+import * as K from "../keys.js";
 
 const { ApplicationV2 } = foundry.applications.api;
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
@@ -30,6 +31,7 @@ export class InteractConfig extends ApplicationV2 {
     const skills = Object.entries(CONFIG.DND5E?.skills ?? {}).map(([k, v]) => ({ k, label: game.i18n.localize(v.label ?? k) }))
       .sort((a, b) => a.label.localeCompare(b.label));
     const opt = (v, label, sel) => `<option value="${v}" ${String(v) === String(sel ?? "") ? "selected" : ""}>${esc(label)}</option>`;
+    const check = (name, key) => `<label class="afti-row afti-check"><input type="checkbox" name="${name}" ${d[name] ? "checked" : ""}> ${L(key)}</label>`;
     const div = document.createElement("div");
     div.className = "afti-col";
     div.innerHTML = `
@@ -47,6 +49,7 @@ export class InteractConfig extends ApplicationV2 {
           <label>${L("AFTI.BINTERACT.Field.dc")} <input type="number" name="dc" value="${d.check?.dc ?? 12}" min="1" style="width:4rem"></label>
         </div>
       </fieldset>
+      ${d.type === "container" ? K.keyFieldset(d, check, { hint: "AFTI.BINTERACT.Key.HintChest" }) : ""}
       <fieldset class="afti-fieldset"><legend>${L("AFTI.BINTERACT.Field.detect")}</legend>
         <label class="afti-row"><input type="number" name="detect" value="${d.detect?.passive ?? ""}" min="1" style="width:4rem" placeholder="—"> ${L("AFTI.BINTERACT.DetectHint")}</label>
         <div class="afti-row"><label class="afti-row">${L("AFTI.BINTERACT.Share.label")} <select name="share">${["", "finder", "party"].map(v => opt(v, L(`AFTI.BINTERACT.Share.${v || "default"}`), d.detect?.share)).join("")}</select></label>
@@ -61,7 +64,7 @@ export class InteractConfig extends ApplicationV2 {
       <fieldset class="afti-fieldset"><legend><i class="fa-solid fa-list-check"></i> ${L("AFTI.BINTERACT.Option.Title")}</legend><div data-options></div></fieldset>
       <div class="afti-row">
         <label class="afti-row"><input type="checkbox" name="once" ${d.once ? "checked" : ""}> ${L("AFTI.BINTERACT.Field.once")}</label>
-        <span class="afti-muted">${d.used ? L("AFTI.BINTERACT.IsUsed") : ""} ${d.disarmed ? L("AFTI.BINTERACT.IsDisarmed") : ""} ${d.type === "lever" ? `· ${L(`AFTI.BINTERACT.State.${d.state}`)}` : ""}</span>
+        <span class="afti-muted">${d.used ? L("AFTI.BINTERACT.IsUsed") : ""} ${d.disarmed ? L("AFTI.BINTERACT.IsDisarmed") : ""} ${d.type === "lever" ? `· ${L(`AFTI.BINTERACT.State.${d.state}`)}` : ""} ${d.type === "container" && d.key && d.unlocked ? L("AFTI.BINTERACT.Key.IsOpen") : ""}</span>
       </div>
       <div class="afti-row afti-event-footer">
         ${this.enabled ? `<button type="button" class="afti-btn danger" data-action="remove"><i class="fa-solid fa-trash"></i> ${L("AFTI.BINTERACT.Remove")}</button>
@@ -83,6 +86,10 @@ export class InteractConfig extends ApplicationV2 {
       AFTI.core.ui.actionList(el, this.draft[key]);
     }
     renderOptions(this.element.querySelector("[data-options]"), this.draft.options ??= [], { zone: false });
+    K.bindKeyFieldset(this.element, {
+      set: key => { this.#read(); this.draft.key = key; this.draft.unlocked = false; this.render(); },
+      defaultName: () => L("AFTI.BINTERACT.Key.NewNameChest", { chest: this.draft.label || L("AFTI.BINTERACT.Type.container") })
+    });
     // Cambiar el tipo redibuja (los campos dependen del tipo).
     this.element.querySelector("[name=type]")?.addEventListener("change", ev => { this.#read(); this.draft.type = ev.currentTarget.value; this.render(); });
     const text = this.element.querySelector("[name=text]");
@@ -103,6 +110,7 @@ export class InteractConfig extends ApplicationV2 {
     d.text = fd.text ?? "";
     if ("hideBonus" in fd) d.hideBonus = Math.max(0, Number(fd.hideBonus) || 0);
     d.once = !!fd.once;
+    if (this.element.querySelector("[name=keyParty]")) for (const k of ["keyParty", "keyUse", "keyTell"]) d[k] = !!fd[k];
   }
 
   static async #onSubmit() {

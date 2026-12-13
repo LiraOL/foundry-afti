@@ -44,11 +44,12 @@ function tokenRow(t) {
   const st = H.state(t);
   const found = actorNames(st.found);
   const note = [st.force ? L(`AFTI.BHIDE.Force.${st.force}`) : "", st.mode === "party" ? L("AFTI.BHIDE.Mode.party") : "", found ? L("AFTI.BHIDE.FoundBy", { names: found }) : "",
-    st.sees?.length ? L("AFTI.BHIDE.Who.seesList", { names: actorNames(st.sees) }) : "", st.blind?.length ? L("AFTI.BHIDE.Who.blindList", { names: actorNames(st.blind) }) : ""].filter(Boolean).join(" · ");
+    st.sees?.length ? L("AFTI.BHIDE.Who.seesList", { names: actorNames(st.sees) }) : "", st.blind?.length ? L("AFTI.BHIDE.Who.blindList", { names: actorNames(st.blind) }) : "",
+    st.pass ? L("AFTI.BHIDE.Move.passShort") : ""].filter(Boolean).join(" · ");
   return `<li data-kind="token" data-id="${t.id}"><img src="${esc(t.texture.src)}" alt="">
     <span class="afti-grow"><strong>${esc(t.name)}</strong>${note ? `<br><span class="afti-muted">${esc(note)}</span>` : ""}</span>
     <input type="number" data-do="value" value="${st.roll}" title="${L("AFTI.BHIDE.Value")}">
-    ${btn("reroll", "fa-solid fa-dice-d20", "AFTI.BHIDE.Reroll")}${btn("detail", "fa-solid fa-list", "AFTI.BHIDE.Breakdown")}${triesButton(t)}${whoButton(t, st.sees?.length || st.blind?.length || st.share)}${btn("show", "fa-solid fa-eye", "AFTI.BHIDE.Reveal", "danger")}${triesPanel(t)}${whoPanel(t, "token", st)}</li>`;
+    ${btn("reroll", "fa-solid fa-dice-d20", "AFTI.BHIDE.Reroll")}${btn("pass", "fa-solid fa-shoe-prints", "AFTI.BHIDE.Move.passShort", st.pass ? "active" : "")}${btn("detail", "fa-solid fa-list", "AFTI.BHIDE.Breakdown")}${triesButton(t)}${whoButton(t, st.sees?.length || st.blind?.length || st.share)}${btn("show", "fa-solid fa-eye", "AFTI.BHIDE.Reveal", "danger")}${triesPanel(t)}${whoPanel(t, "token", st)}</li>`;
 }
 
 function btn(act, icon, title, cls = "") {
@@ -128,6 +129,7 @@ export function renderSecrets(element) {
       const t = scene.tokens.get(id);
       row("value", ev => AFTI.bhide.setValue(t, ev.target.value), "change");
       row("reroll", () => AFTI.bhide.setValue(t, "roll"));
+      row("pass", () => AFTI.bhide.setMove(t, { pass: !H.state(t)?.pass }));
       row("detail", () => AFTI.bhide.openBreakdown(t));
       row("show", () => AFTI.bhide.reveal(t));
     } else if (kind === "door") {

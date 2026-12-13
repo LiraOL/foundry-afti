@@ -1,5 +1,36 @@
 # Cambios
 
+## 0.5.0 — 2026-12-13
+
+### Lectern
+
+- **Tinta mágica:** solo la leen quienes tengan activo *Detectar magia*, *Ver lo invisible* o *Visión verdadera*, o visión verdadera en la ficha. Para los demás, la página parece en blanco. En un libro puede ser todo el libro o solo algunos pasajes; en el diario se escribe con el frasco de tinta mágica, y quien escribe la ve muy tenue para poder moverla o borrarla.
+- **Compendio de tintas y diarios:** al activar Lectern se crea el compendio *Lectern: tintas y diarios*, con los frascos de tinta y un diario en blanco listos para arrastrar a una tienda o a un personaje.
+- **Relámpagos:** el destello de un relámpago ya no deja leer.
+
+### B.Hide
+
+- **Atravesar a alguien escondido:** una criatura escondida bloquea el paso como cualquier enemigo, salvo que el GM la marque como *Se puede atravesar* (en el techo, volando alto…). Quien choca con ella sin verla se para delante, y el GM decide en cada criatura qué pasa: que se le pregunte, que la descubra o que siga escondida.
+
+### B.Interact
+
+- **Cofres con llave:** los cofres se cierran con llave igual que las puertas.
+- **Compendio de llaves:** cada llave que se crea, de una puerta o de un cofre, va al compendio *Llaves* del mundo, para darla a un personaje o ponerla en un botín o una tienda.
+
+### W.Clock
+
+- **El descanso largo acaba con los efectos temporales:** al terminar un descanso largo, desde W.Clock o desde la ficha, se quitan los efectos que duran 24 horas o menos, como *Armadura de mago*, *Ayuda* o *Bendición*. Si *Ayuda* subía los puntos de golpe máximos, los actuales bajan con ellos. Los efectos sin duración se quedan. Se quita en los ajustes o en la ventana del descanso.
+
+### CallGM
+
+- **Avisos del GM:** en la lista de llamadas, el GM escribe un aviso para todos o para un jugador, sin que nadie haya llamado. Le sale en pantalla y queda en el chat, en privado si es para uno.
+
+### Shopy
+
+- **Idioma del tendero:** a quien no lo habla se le cobra un porcentaje más y se le paga menos. Se elige el idioma o *El que habla en TalkTo*, y el jugador ve por qué le sale más caro.
+- **Reputación en cada tienda:** cada tienda puede tener su propio porcentaje para *Desconfiado*, *Amistoso* y *Aliado*; si se dejan vacíos, se usa la tabla de Rep. Vale al comprar y al vender.
+- Una tienda nunca paga por un objeto más de lo que cobraría por él, aunque no lo tenga a la venta.
+
 ## 0.4.0 — 2026-12-11
 
 ### Lectern, módulo nuevo

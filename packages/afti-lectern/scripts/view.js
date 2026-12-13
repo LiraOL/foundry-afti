@@ -12,6 +12,7 @@ import { MODULE_ID, L, esc } from "./books.js";
 import { coverHTML, endpaperHTML, hydrateCovers } from "./cover.js";
 import { pageImage } from "./pdf.js";
 import { readingLight, watchLight } from "./light.js";
+import { seesMagic, watchMagic } from "./magic.js";
 import { understands, scrambleHTML, scramble, label as langLabel } from "./lang.js";
 
 export const PW = 440, PH = 624, BOARD = 14, PAD = 38, FOOT = 24, GAP = 60;
@@ -62,7 +63,7 @@ export class BookView {
     this.#swipe();
     this.resize = new ResizeObserver(() => this.fit());
     this.resize.observe(this.stage);
-    this.cleanup = [watchLight(() => this.applyLight())];
+    this.cleanup = [watchLight(() => this.applyLight()), watchMagic(() => this.applyLight())];
   }
 
   get cover() { return this.source.book?.cover ?? this.source.cover; }
@@ -165,13 +166,13 @@ export class BookView {
       const text = document.createElement("div");
       text.className = "lr-text";
       const flow = this.flow.cloneNode(true);
-      flow.className = `lr-flow ${s.book.glow ? "all-glow" : ""}`;
+      flow.className = `lr-flow ${s.book.glow ? "all-glow" : ""} ${s.book.magic ? "all-magic" : ""}`;
       flow.style.transform = `translateX(${-n * (CW + GAP)}px)`;
       text.append(flow);
       sheet.append(text);
     } else if (s.kind === "pdf") {
       const img = document.createElement("img");
-      img.className = `lr-pdf ${s.book.glow ? "all-glow" : ""} ${this.#pdfForeign() ? "lr-blur" : ""}`;
+      img.className = `lr-pdf ${s.book.glow ? "all-glow" : ""} ${s.book.magic ? "all-magic" : ""} ${this.#pdfForeign() ? "lr-blur" : ""}`;
       img.alt = "";
       const w = PW * (this.scale || 1) * (window.devicePixelRatio || 1);
       pageImage(s.book.pdf, n + 1, w).then(src => { img.src = src; }).catch(err => console.warn("AFTI | Lectern | PDF", err));
@@ -350,6 +351,11 @@ export class BookView {
     for (const m of ["bright", "dim", "dark", "grey"]) el.classList.toggle(`light-${m}`, light.mode === m);
     el.classList.toggle("flicker", !!light.flicker);
     el.style.setProperty("--lr-light", light.color ?? "#ffb35a");
+    // Tinta mágica: se ve con magia; sin ella, en blanco (quien escribe en su diario la ve muy tenue).
+    const magic = seesMagic(this.actor);
+    el.classList.toggle("magic-sight", magic);
+    el.classList.toggle("magic-blind", !magic);
+    el.classList.toggle("magic-faint", !magic && !!this.pager?.editable);
     const note = el.querySelector(".lr-dark-note");
     const msg = light.mode === "dark" ? L("AFTI.LECTERN.TooDark") : this.foreign || this.#pdfForeign()
       ? L("AFTI.LECTERN.Foreign", { lang: langLabel(this.foreign || this.source.book.language) }) : "";

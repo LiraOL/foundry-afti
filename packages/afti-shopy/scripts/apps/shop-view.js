@@ -127,6 +127,9 @@ export async function renderShopView(slot, state, overlay) {
   }).join("")}</select>` : "";
 
   const noteLine = note?.text ? `<p class="afti-shopy-note ${note.kind}" role="status">${esc(note.text)}</p>` : "";
+  // Si no habla el idioma del tendero, se le dice por qué le sale más caro.
+  const lang = buyer && S.languageModifier(npc, buyer, shop) > 1 ? S.shopLanguage(npc, shop) : "";
+  const langLine = lang ? `<p class="afti-hint afti-shopy-lang"><i class="fa-solid fa-language"></i> ${esc(L("AFTI.SHOPY.LanguageNote", { lang: AFTI.talkto.languages.label(lang), pct: Math.round(Number(shop.languageMarkup) || 0) }))}</p>` : "";
   slot.innerHTML = `
     <div class="afti-shopy-view">
       <div class="afti-row">
@@ -140,6 +143,7 @@ export async function renderShopView(slot, state, overlay) {
         <button type="button" class="afti-btn ${tab === "buy" ? "primary" : ""}" data-s="tab" data-tab="buy"><i class="fa-solid fa-cart-shopping"></i> ${L("AFTI.SHOPY.Buy")}</button>
         <button type="button" class="afti-btn ${tab === "sell" ? "primary" : ""}" data-s="tab" data-tab="sell"><i class="fa-solid fa-hand-holding-dollar"></i> ${L("AFTI.SHOPY.Sell")}</button>
       </div>` : ""}
+      ${langLine}
       ${tab === "buy" ? `
         <div class="afti-row">
           <input type="search" data-s="search" class="afti-grow" placeholder="${L("AFTI.SHOPY.Search")}" value="${esc(ui$.search)}">

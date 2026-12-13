@@ -111,6 +111,27 @@ async function reply(callId, text) {
   Hooks.callAll("afti.callgm.replied", { ...c, reply: text });
 }
 
+/**
+ * GM: aviso a todos los jugadores o a algunos, sin que nadie haya llamado. Les sale en pantalla, como una respuesta,
+ * y queda en el chat (en privado si es para algunos).
+ * @param {string} text
+ * @param {string[]} [to]   ids de usuario; vacío = todos los jugadores
+ */
+async function notice(text, to = []) {
+  text = String(text ?? "").trim();
+  if (!game.user.isGM || !text) return;
+  const users = to.length ? to : game.users.filter(u => !u.isGM).map(u => u.id);
+  AFTI.core.broadcast("afti-callgm.notice", { to: users, text, from: game.user.id }, { local: false });
+  const esc = AFTI.core.utils.escape;
+  await ChatMessage.create({
+    speaker: { alias: game.user.name },
+    content: `<div class="afti-callgm-notice-msg"><strong><i class="fa-solid fa-bullhorn"></i> ${L("AFTI.CALLGM.Notice.title")}</strong><p>${esc(text)}</p></div>`,
+    whisper: to.length ? [...new Set([...to, game.user.id])] : []
+  });
+  ui.notifications.info(L("AFTI.CALLGM.Notice.sent"));
+  Hooks.callAll("afti.callgm.notice", { text, to: users });
+}
+
 async function setStatus(callId, status) {
   if (!game.user.isGM) return;
   await saveCall({ id: callId, status });
@@ -163,6 +184,16 @@ function onReply({ id, user, text, from }) {
   const gm = game.users.get(from)?.name ?? "GM";
   ui.notifications.info(L("AFTI.CALLGM.ReplyFrom", { gm, text }), { permanent: false });
   AFTI.core.utils.showHTML(L("AFTI.CALLGM.ReplyTitle"), `<p><strong>${AFTI.core.utils.escape(gm)}:</strong> ${AFTI.core.utils.escape(text)}</p>`);
+}
+
+function onNotice({ to, text, from }) {
+  if (game.user.isGM || !to?.includes(game.user.id)) return;
+  const gm = game.users.get(from)?.name ?? "GM";
+  const esc = AFTI.core.utils.escape;
+  const src = get("sound");
+  if (src) foundry.audio.AudioHelper.play({ src, volume: get("volume"), loop: false }, false);
+  ui.notifications.info(L("AFTI.CALLGM.ReplyFrom", { gm, text }));
+  AFTI.core.utils.showHTML(L("AFTI.CALLGM.Notice.title"), `<p><strong>${esc(gm)}:</strong> ${esc(text)}</p>`);
 }
 
 /* ------------------------------------------------------------------ */
@@ -229,7 +260,7 @@ class CallConfigMenu extends foundry.applications.api.HandlebarsApplicationMixin
 Hooks.once("init", () => {
   registerSettings();
   const api = {
-    call, reply, setStatus, pending, openList, reasons, quickReplies,
+    call, reply, notice, setStatus, pending, openList, reasons, quickReplies,
     open: () => (game.user.isGM ? openList() : new CallDialog().render({ force: true }))
   };
   game.modules.get(MODULE_ID).api = api;
@@ -246,6 +277,7 @@ Hooks.once("init", () => {
 Hooks.once("setup", () => {
   AFTI.core.on("afti-callgm.call", onCall);
   AFTI.core.on("afti-callgm.reply", onReply);
+  AFTI.core.on("afti-callgm.notice", onNotice);
 });
 
 Hooks.on("renderChatInput", (app, elements) => addChatButton(elements?.["#chat-controls"]));

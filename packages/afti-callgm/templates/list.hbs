@@ -1,4 +1,17 @@
 <div class="afti-col afti-callgm-calls">
+  <div class="afti-card afti-callgm-notice" data-notice>
+    <strong><i class="fa-solid fa-bullhorn"></i> {{localize "AFTI.CALLGM.Notice.new"}}</strong>
+    <div class="afti-row">
+      <select name="noticeTo" aria-label="{{localize "AFTI.CALLGM.Notice.to"}}">
+        <option value="">{{localize "AFTI.CALLGM.Notice.all"}}</option>
+        {{#each players}}<option value="{{id}}">{{name}}{{#unless active}} ({{localize "AFTI.CALLGM.Notice.offline"}}){{/unless}}</option>{{/each}}
+      </select>
+    </div>
+    <div class="afti-row">
+      <input type="text" name="notice" class="afti-grow" maxlength="300" placeholder="{{localize "AFTI.CALLGM.Notice.placeholder"}}">
+      <button type="button" class="afti-btn small primary" data-notice-send aria-label="{{localize "AFTI.CALLGM.Notice.send"}}"><i class="fa-solid fa-paper-plane"></i></button>
+    </div>
+  </div>
   {{#each calls}}
   <div class="afti-card afti-callgm-call {{#if urgent}}urgent{{/if}} status-{{status}}" data-call-id="{{id}}">
     <div class="afti-row spread">
