@@ -219,8 +219,9 @@ export const formatCp = cp => AFTI.wallet.format(coins(cp));
 
 function sameItem(owned, sourceUuid, srcItem) {
   const cs = owned._stats?.compendiumSource ?? owned.flags?.core?.sourceId;
-  if (cs && cs === sourceUuid) return true;
-  return owned.name === srcItem.name && owned.type === srcItem.type && !owned.system?.container;
+  const hidden = i => i.system?.identified === false;
+  if (cs && cs === sourceUuid && hidden(owned) === hidden(srcItem)) return true;       // uno sin identificar no se junta con los que ya conoce
+  return AFTI.core.utils.sameItem(owned, srcItem) && !owned.system?.container;
 }
 
 async function giveItem(actor, srcItem, sourceUuid, qty) {
@@ -425,7 +426,7 @@ export const lootSource = {
     return shop.items.map(e => {
       let doc = null;
       try { doc = fromUuidSync(e.uuid, { strict: false }); } catch { /* compendio sin activar */ }
-      return doc ? { id: e.uuid, name: doc.name, img: doc.img, type: doc.type, qty: lootQty(e), price: "" } : null;
+      return doc ? { id: e.uuid, name: AFTI.core.utils.itemName(doc), tag: AFTI.core.utils.realNameTag(doc), img: doc.img, type: doc.type, qty: lootQty(e), price: "" } : null;
     }).filter(i => i?.qty > 0);
   },
   async data(actor, uuid) {

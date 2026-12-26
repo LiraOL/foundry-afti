@@ -1,11 +1,11 @@
 # Guía de uso
 
 - [Para todos los módulos](#para-todos-los-módulos) · [Jugar desde el móvil](#jugar-desde-el-móvil)
-- [TalkTo](#talkto) · [Rep](#rep) · [Lectern](#lectern)
+- [TalkTo](#talkto) · [Rep](#rep) · [Lectern](#lectern) · [Tak](#tak)
 - [Wallet](#wallet) · [Shopy](#shopy) · [Loot](#loot)
 - [W.Clock](#wclock) · [W.Light](#wlight) · [W.Weather](#wweather) · [W.Auto](#wauto)
 - [B.Fog](#bfog) · [B.Hide](#bhide) · [B.Interact](#binteract)
-- [W.Control](#wcontrol) · [CallGM](#callgm)
+- [W.Control](#wcontrol) · [CallGM](#callgm) · [Safety](#safety)
 
 ## Para todos los módulos
 
@@ -37,7 +37,11 @@ El Núcleo trae una interfaz para teléfonos. Sustituye a la de Foundry solo en 
 | Tocar una puerta, un cofre o una palanca | Usarlo. Si está lejos, prepara el camino hasta al lado |
 | Mantener el dedo | Señalar ese punto a los demás |
 
-Las flechas mueven el token de casilla en casilla, y el botón del centro devuelve la vista al personaje. Encima de ellas, o a su lado, salen los botones de lo que hay al alcance; si hay muchos, el último los despliega. Lo escondido no sale hasta que el personaje lo descubre.
+Las flechas mueven el token de casilla en casilla, y el botón del centro devuelve la vista al personaje.
+
+**Volar y trepar.** Si el personaje tiene velocidad de vuelo o de trepar, al lado de las flechas sale una columna para subir y bajar de casilla en casilla, con la altura sobre el suelo en medio. Al subir pasa a volar (o a trepar, si no vuela) y gasta esa velocidad, también en combate; al volver al suelo, anda otra vez. Las paredes siguen bloqueando: trepar solo sirve para ganar altura. Lo paran los techos y los suelos de los niveles de la escena, y no baja del suelo del nivel donde está. En el ordenador se sube y se baja como en Foundry: con Ctrl + rueda mientras se arrastra el token, o desde su menú.
+
+Encima de las flechas, o a su lado, salen los botones de lo que hay al alcance; si hay muchos, el último los despliega. Lo escondido no sale hasta que el personaje lo descubre.
 
 **Recorridos con varios puntos.** Toca una casilla, pulsa **Punto**, toca la siguiente y así hasta el final; **Ir** hace el recorrido entero. La flecha quita el último punto y la ✕ lo cancela todo. Los colores son los de la [distancia](#para-todos-los-módulos).
 
@@ -47,7 +51,7 @@ Las flechas mueven el token de casilla en casilla, y el botón del centro devuel
 - **Acciones:** armas, conjuros, mochila y rasgos. Después de atacar, el botón de daño aparece junto al pulgar, con el crítico ya contado.
 - **Dados:** cualquier combinación de dados, y las últimas tiradas para repetirlas.
 - **Chat:** los mensajes y la caja para escribir.
-- **Más:** llamar al GM, buscar, esconderse, reputación, diarios, macros, escenas, ficha completa y las opciones de esta interfaz.
+- **Más:** llamar al GM, semáforo, votación, buscar, esconderse, reputación, diarios, macros, escenas, ficha completa y las opciones de esta interfaz.
 
 Arriba está la vida del personaje. En combate se añaden la CA, el orden de turnos, lo que se ha movido y los botones *Iniciativa* y *Terminar turno*.
 
@@ -144,6 +148,32 @@ Libros que se leen como libros de verdad, estanterías en el mapa y un diario pa
 
 **Desde el móvil.** Las estanterías cercanas salen entre los botones del mapa, y *Más → Diario* abre los libros que lleva el personaje y su diario, donde también se escribe y se dibuja.
 
+## Tak
+
+Un juego de mesa para dos, de James Ernest y Patrick Rothfuss. Gana quien une dos lados opuestos del tablero con un camino de piezas suyas. Las reglas completas, con dibujos, están en *Cómo se juega*, dentro del propio juego.
+
+**Empezar una partida.** Con `/tak` en el chat, con el botón *Jugar a Tak* de la pestaña de ajustes de la barra lateral, o en *Más → Jugar a Tak* en el móvil. Se elige rival, tablero (de 3×3 a 8×8; lo normal es 5×5 o 6×6) y quién empieza:
+
+| Rival | Cómo va |
+|---|---|
+| Un jugador conectado | Le llega el reto y lo acepta o lo rechaza |
+| Quien quiera | Queda en el chat hasta que alguien lo acepte |
+| El ordenador | Tres niveles: principiante, con soltura y experto |
+| Un PNJ | Los que juegan a Tak; ver más abajo |
+| Dos personas en esta pantalla | Se turnan en el mismo ordenador o tableta |
+
+La partida es un mensaje de chat con el dibujo del tablero. Cualquiera la abre desde ahí para mirar, y se puede cerrar y seguir otro día. Mientras haya una a medias, `/tak` y el botón vuelven a ella; `/tak nueva` empieza otra.
+
+**Jugar.** Se elige llana, muro o angular y se toca una casilla vacía. Para mover, se toca una pila propia (cada toque de más coge una pieza menos) y luego hacia dónde va; cada toque deja una pieza. Con el dedo, para poner una pieza hay que tocar dos veces la casilla. También se juega entero con el teclado: flechas, Intro, `1`, `2` y `3` para elegir pieza, y Escape.
+
+El juego avisa de *¡Tak!* cuando alguien está a una jugada de hacer camino. En *Más opciones* se puede dejar para que lo cante cada uno, y dar ventaja a quien empieza en segundo lugar. Durante la partida se pueden repasar las jugadas, girar el tablero, verlo desde arriba, cambiar su aspecto (madera, mármol o tapete), ofrecer tablas, pedir deshacer y copiar la partida en PTN, la notación habitual de Tak. Al acabar, *Revancha* cambia quién empieza y lleva la cuenta de puntos.
+
+**Apuestas.** Con Wallet y el GM conectado, se escribe la apuesta como en Wallet (`5g`, `2p`). Se cobra a las dos partes al empezar y quien gana se lleva todo. Con tablas o si se anula la partida, cada parte recupera lo suyo.
+
+**PNJ que juegan.** En la ficha del PNJ, pestaña **Tak**, el GM marca *Juega a Tak*, su nivel, la apuesta máxima y si paga con lo que lleva encima. Los jugadores le retan con doble clic en su token. El GM puede jugar por él en cualquier momento con el botón de la mano y luego devolvérselo.
+
+**Desde los eventos.** La acción *Jugar a Tak* abre la ventana de partida nueva a quien la activa: sirve para poner un tablero en una taberna con B.Interact. En W.Control, la sección *Tak* tiene las partidas en marcha.
+
 ## Wallet
 
 | Comando | Quién | Qué hace |
@@ -167,6 +197,15 @@ El cambio entre monedas es automático.
 ## Loot
 
 Una criatura solo se puede saquear mientras está muerta y le queda algo; entonces aparece el icono. Si se recupera, el icono desaparece y se cierra la ventana de quien la estaba saqueando. `Mayús+L` abre el botín cercano.
+
+**Objetos misteriosos.** El GM prepara un objeto para que los jugadores no sepan qué hace. Está en el menú de la cabecera de su ficha, con clic derecho en el inventario y en el botón **?** de los cofres, los enemigos y las tiendas. Elige:
+
+- El nombre, la descripción y la imagen que ven los jugadores. El nombre viene propuesto: *Frasco sin etiqueta*, *Anillo extraño*…
+- Cuándo se revela: *Al usarlo*, *Al usarlo o ponérselo* o *Solo cuando lo revele yo*.
+
+El jugador lo lleva en la mochila como cualquier otro, sin tirada, fórmula, cargas ni precio. Al usarlo se le avisa de que no sabe lo que hace; si sigue adelante, se revela, se usa de verdad y el chat cuenta a todos lo que era. Con *Solo cuando lo revele yo* se puede usar, pero sigue sin saberse qué es. El GM ve el nombre de verdad al lado del inventado, y cuando lo usa él elige si lo revela o no.
+
+Los objetos se guardan como *sin identificar* de D&D 5e: identificarlo desde su ficha, o con *Revelar ahora*, también lo revela. Los jugadores no pueden identificarlo ellos. Si el objeto es de un compendio cerrado, se copia antes a los objetos del mundo.
 
 ## W.Clock
 
@@ -276,3 +315,24 @@ Las secciones se ordenan arrastrándolas por el asa o por su nombre, y se pliega
 `Mayús+G`, el botón de la barra lateral o `/gm texto` avisan al GM en privado. El GM ve la lista de llamadas, también en la tablet, y puede responder.
 
 **Avisos del GM.** Arriba de la lista, el GM escribe un aviso y elige si es para todos o para un jugador. Le sale en pantalla, como una respuesta, y queda en el chat: público si es para todos, en privado si es para uno.
+
+## Safety
+
+**Semáforo.** Debajo del botón *Afti Tools*, en la pestaña de ajustes de la barra lateral, hay tres botones:
+
+| Color | Qué dice |
+|---|---|
+| Verde | Todo bien |
+| Amarillo | Algo me incomoda, pero podemos seguir |
+| Rojo | Estoy en mi límite |
+
+Solo lo ve el GM: los demás jugadores no ven ni el color ni quién lo ha cambiado. No hace falta dar explicaciones.
+
+El GM recibe un aviso con sonido cuando alguien se pone en amarillo o en rojo, y con el rojo se le abre la ventana del semáforo. En ella, y en la sección *Semáforo* de W.Control, están el color general (el peor de todos) y quién ha puesto cada uno. La pestaña de ajustes lleva un punto del color general mientras no sea verde. Con *A verde* o *Todos a verde* lo quita, y al jugador se le avisa. Si el GM no estaba conectado, lo ve al entrar. Un color de hace más de 8 horas, de otra sesión, ya no cuenta.
+
+**Votaciones.** Cualquiera empieza una con el botón *Votación*, debajo del semáforo, o en el chat:
+
+- `/voto ¿Descansamos aquí?` pregunta sí o no.
+- `/voto ¿Por dónde vamos? | El puente | El bosque | Nos volvemos` pone opciones propias, hasta ocho.
+
+Se abre una ventana a todos, y queda en el chat. Se ve quién ha votado cada cosa y quién falta. El voto se cambia o se quita pulsando otra vez, hasta que termina quien la empezó o el GM. Si hay empate, lo dice. En los ajustes, cada jugador puede quitar la ventana y votar solo desde el chat. Para votar tiene que haber un GM conectado.

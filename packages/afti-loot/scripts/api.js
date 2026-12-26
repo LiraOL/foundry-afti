@@ -84,9 +84,10 @@ const qtyOf = data => {
   return Number.isFinite(q) ? q : 1;
 };
 
+/** Sin identificar, los jugadores no ven ni su nombre de verdad ni lo que vale. */
 const row = (id, data) => ({
-  id, name: data.name, img: data.img, type: data.type, qty: qtyOf(data),
-  price: data.system?.price ? `${data.system.price.value ?? 0} ${data.system.price.denomination ?? "gp"}` : ""
+  id, name: AFTI.core.utils.itemName(data), tag: AFTI.core.utils.realNameTag(data), img: data.img, type: data.type, qty: qtyOf(data),
+  price: data.system?.price && (game.user.isGM || data.system.identified !== false) ? `${data.system.price.value ?? 0} ${data.system.price.denomination ?? "gp"}` : ""
 });
 const tidy = list => list.filter(i => i.qty > 0).sort((a, b) => a.name.localeCompare(b.name));
 
@@ -153,6 +154,12 @@ async function removeFromSource(doc, itemId, qty) {
   return doc.update({ [`flags.${MODULE_ID}.items`]: items }, stamp());
 }
 
+/** Cambia los datos de un objeto guardado en un cofre (solo GM). */
+export function replaceInTile(doc, itemId, data) {
+  const items = foundry.utils.deepClone(flagsOf(doc).items ?? []).map(d => (d._id === itemId ? data : d));
+  return doc.update({ [`flags.${MODULE_ID}.items`]: items }, stamp());
+}
+
 /** Añade objetos a una fuente: token, loseta o actor (el GM suelta objetos en la ventana). */
 export async function addItems(doc, datas) {
   datas = datas.filter(d => ITEM_TYPES.includes(d.type)).map(d => {
@@ -184,7 +191,7 @@ async function giveItem(actor, data, qty) {
   foundry.utils.setProperty(data, "system.container", null);
   if (data.system && "attuned" in data.system) data.system.attuned = false;
   if (STACKABLE.includes(data.type)) {
-    const same = actor.items.find(i => i.type === data.type && i.name === data.name
+    const same = actor.items.find(i => AFTI.core.utils.sameItem(i, data)
       && (i.system.identifier ?? "") === (data.system?.identifier ?? "") && !i.system.container);
     if (same) return same.update({ "system.quantity": qtyOf(same) + qty }, stamp());
   }
@@ -258,15 +265,16 @@ export async function gmTake({ source, itemId, actor, qty = null, assign = false
     const n = Math.max(1, Math.min(have, Math.floor(Number(qty) || have)));
     await removeFromSource(doc, itemId, n);
     const given = await giveItem(target, foundry.utils.deepClone(data), n);
-    await log(doc, { itemId, name: data.name, qty: n, by: target.uuid, byName: target.name, user: user.id, kind: mode === "assign" || assign ? "assign" : "take" });
+    const name = AFTI.core.utils.itemName(data);
+    await log(doc, { itemId, name, qty: n, by: target.uuid, byName: target.name, user: user.id, kind: mode === "assign" || assign ? "assign" : "take" });
     const key = mode === "assign" || assign ? "AFTI.LOOT.Msg.assigned" : "AFTI.LOOT.Msg.took";
     ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: target }),
       content: `<div class="afti-loot-msg"><img src="${data.img}" width="28" height="28"><span>${L(key, {
-        actor: target.name, qty: n > 1 ? `${n}× ` : "", item: data.name, source: nameOf(doc)
+        actor: target.name, qty: n > 1 ? `${n}× ` : "", item: name, source: nameOf(doc)
       })}</span></div>`
     });
-    Hooks.callAll("afti.loot.taken", doc, { id: itemId, name: data.name, qty: n, item: given }, target);
+    Hooks.callAll("afti.loot.taken", doc, { id: itemId, name, qty: n, item: given }, target);
     await checkEmptied(doc);
     return { ok: true, qty: n };
   });

@@ -10,7 +10,7 @@ const plain = s => String(s ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLow
 
 async function catalogue(types) {
   const out = [];
-  const add = (i, from) => { if (!types || types.includes(i.type)) out.push({ uuid: i.uuid, name: i.name, img: i.img, key: plain(i.name), from }); };
+  const add = (i, from) => { if (!types || types.includes(i.type)) out.push({ uuid: i.uuid, name: AFTI.core.utils.itemName(i), tag: AFTI.core.utils.realNameTag(i), img: i.img, key: plain(`${i.name} ${AFTI.core.utils.realItemName(i)}`), from }); };
   for (const i of game.items) add(i, L("AFTI.CORE.Items.World"));
   const packs = game.packs.filter(p => p.documentName === "Item" && p.visible);
   await Promise.all(packs.map(async p => { for (const i of await p.getIndex()) add(i, p.metadata.label); }));
@@ -39,7 +39,7 @@ export async function pickItems({ title = L("AFTI.CORE.Items.Title"), multiple =
         const found = all.filter(i => words.every(w => i.key.includes(w)));
         const shown = [...[...chosen.values()].filter(i => !found.slice(0, MAX).includes(i)), ...found.slice(0, MAX)];
         ul.innerHTML = shown.map(i => `<li class="afti-pick ${chosen.has(i.uuid) ? "on" : ""}" data-uuid="${i.uuid}" tabindex="0"><img src="${i.img}" loading="lazy">
-          <span class="afti-grow"><strong>${esc(i.name)}</strong><br><span class="afti-muted">${esc(i.from)}</span></span>
+          <span class="afti-grow"><strong>${esc(i.name)}</strong>${i.tag}<br><span class="afti-muted">${esc(i.from)}</span></span>
           <i class="fa-solid ${chosen.has(i.uuid) ? "fa-check" : "fa-plus"}"></i></li>`).join("") || `<li class="afti-empty">${L("AFTI.CORE.Items.None")}</li>`;
         more.textContent = found.length > MAX ? L("AFTI.CORE.Items.More", { n: found.length - MAX }) : "";
         ok.disabled = !chosen.size;

@@ -127,7 +127,7 @@ async function deactivate(id) {
 const WINDOWS = {
   "afti-bfog": api => canvas.scene && api.openConfig(), "afti-bhide": api => api.openSecrets(), "afti-binteract": api => api.openEvents(),
   "afti-wauto": api => canvas.scene && api.openRoutes(), "afti-wlight": api => canvas.scene && api.openSceneConfig(), "afti-wsound": api => api.openGlobalRules(),
-  ...Object.fromEntries(["afti-callgm", "afti-rep", "afti-wclock", "afti-wcontrol", "afti-wtravel", "afti-wweather"].map(id => [id, api => api.open()]))
+  ...Object.fromEntries(["afti-callgm", "afti-rep", "afti-safety", "afti-tak", "afti-wclock", "afti-wcontrol", "afti-wtravel", "afti-wweather"].map(id => [id, api => api.open()]))
 };
 const hasWindow = id => id in WINDOWS && !!game.modules.get(id)?.api;
 

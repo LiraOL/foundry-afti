@@ -1,4 +1,5 @@
 import * as Lt from "../api.js";
+import { mysteryApi } from "../mystery.js";
 
 const { ApplicationV2, DialogV2 } = foundry.applications.api;
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
@@ -40,7 +41,7 @@ export class LootApp extends ApplicationV2 {
     position: { width: 480, height: "auto" },
     actions: {
       take: LootApp.#onTake, split: LootApp.#onSplit, mode: LootApp.#onMode, show: LootApp.#onShow,
-      stop: LootApp.#onStop, coins: LootApp.#onCoins, makeLoot: LootApp.#onMakeLoot
+      stop: LootApp.#onStop, coins: LootApp.#onCoins, makeLoot: LootApp.#onMakeLoot, mystery: LootApp.#onMystery
     }
   };
 
@@ -112,8 +113,9 @@ export class LootApp extends ApplicationV2 {
     const list = items.length ? `<ul class="afti-list afti-loot-items">${items.map(i => `
       <li data-id="${i.id}">
         <img src="${i.img}" alt="">
-        <span class="afti-grow"><strong>${esc(i.name)}</strong>${i.qty > 1 ? ` <span class="afti-badge">×${i.qty}</span>` : ""}
+        <span class="afti-grow"><strong>${esc(i.name)}</strong>${i.tag ?? ""}${i.qty > 1 ? ` <span class="afti-badge">×${i.qty}</span>` : ""}
           <br><span class="afti-muted">${esc(game.i18n.localize(CONFIG.Item.typeLabels?.[i.type] ?? i.type))}${i.price ? ` · ${esc(i.price)}` : ""}</span></span>
+        ${gm && !i.source ? `<button type="button" class="afti-btn small" data-action="mystery" data-tooltip="${L("AFTI.LOOT.Mystery.Title")}"><i class="fa-solid fa-question"></i></button>` : ""}
         ${canAct && recips.length ? `${i.qty > 1 ? `<input type="number" name="qty" value="${i.qty}" min="1" max="${i.qty}" step="1">` : ""}
           <button type="button" class="afti-btn ${assigning ? "" : "primary"}" data-action="take" ${this.busy ? "disabled" : ""}><i class="fa-solid ${assigning ? "fa-hand-holding" : "fa-hand"}"></i> ${btnLabel}</button>` : ""}
       </li>`).join("")}</ul>` : `<p class="afti-empty">${L(Lt.hasCoins(money) ? "AFTI.LOOT.NoItems" : "AFTI.LOOT.Empty")}</p>`;
@@ -190,6 +192,14 @@ export class LootApp extends ApplicationV2 {
     await this.#ask(`${Lt.MODULE_ID}.${assign ? "assign" : "take"}`, {
       source: this.doc.uuid, itemId: li.dataset.id, actor: this.recipient, qty
     });
+  }
+
+  /** GM: hacerlo misterioso, cambiar lo que ven o revelarlo. */
+  static async #onMystery(event, target) {
+    const { id } = target.closest("li[data-id]").dataset;
+    if (Lt.isToken(this.doc)) return void mysteryApi.edit(this.doc.actor.items.get(id));
+    const data = (Lt.flagsOf(this.doc).items ?? []).find(d => d._id === id), next = data && await mysteryApi.editData(data);
+    if (next) await Lt.replaceInTile(this.doc, id, next);
   }
 
   static async #onSplit() {

@@ -11,7 +11,7 @@
 2. Comprobar con `sh tools/check.sh`, hacer commit y subir `main`.
 3. Crear y subir la etiqueta de la versión: `git tag vX.Y.Z` y `git push origin vX.Y.Z`.
 
-El flujo `.github/workflows/release.yml` crea la release con los 19 zip, sus manifiestos y `catalog.json`. Cada versión publica todos los módulos juntos, y los manifiestos apuntan a `releases/latest`.
+El flujo `.github/workflows/release.yml` crea la release con los 21 zip, sus manifiestos y `catalog.json`. Cada versión publica todos los módulos juntos, y los manifiestos apuntan a `releases/latest`.
 
 `tools/modules_meta.py` es la única fuente de nombres, versión y dependencias: los `module.json` y `catalog.json` se generan a partir de él. `tools/covers.py` dibuja las portadas de la galería y `tools/effects.py` genera los sonidos de los eventos.
 
@@ -36,6 +36,7 @@ El flujo `.github/workflows/release.yml` crea la release con los 19 zip, sus man
 | Quién está en una conversación | Cuenta el usuario que metió a cada personaje, no los permisos: en muchas mesas todos son propietarios de todos los personajes. |
 | Lo que ve quien se une | Las líneas desde que entra. Las anteriores que oyó desde cerca siguen en su chat. |
 | Idiomas | Los lee Polyglot de la ficha. La magia que permite entenderlos se reconoce por los efectos activos del personaje: identificador de D&D 5e, o nombre en español o en inglés. |
+| Altura en el móvil | Solo con velocidad de vuelo o de trepar en la ficha (`movement.fly`, `movement.climb`). Pone `movementAction` del token en `fly` o `climb` y sube con `canvas.tokens.moveMany({ dz })`, como el teclado de Foundry, así que el coste y los colores son los de esa velocidad. El techo es una superficie que restringe el movimiento (`scene.testSurfaceCollision`); `Token#checkCollision` no las mira. La altura del nivel no limita, porque en una escena de un solo nivel no hay techo (cada nivel nace con 20 de alto). No cambia de nivel. |
 | Interfaz para móvil | Se enciende por dispositivo y solo añade la clase `afti-mobile` al `<body>`: al quitarla, Foundry vuelve a ser el de siempre. El estilo de cada módulo para el móvil va en su propio CSS. |
 | Escena al recargar | Cada jugador guarda en su navegador la escena donde estaba su personaje. Vuelve a ella si el token sigue allí y el GM no ha activado otra. |
 | Libros que el jugador no puede abrir | El contenido de un libro escrito en Foundry se lo da el GM (`afti-lectern.content`), solo si el personaje lo lleva o está en una estantería. Así el diario de Foundry no necesita permisos. |
@@ -45,6 +46,13 @@ El flujo `.github/workflows/release.yml` crea la release con los 19 zip, sus man
 | Descanso largo | Hook `dnd5e.restCompleted`, en el cliente que descansa. Se quitan los efectos del actor con `isTemporary` y 86 400 s o menos (`duration.seconds`); los de asaltos o turnos también. |
 | Compendios del mundo | `AFTI.core.utils.worldPack` los crea al vuelo (solo el GM). Lectern recuerda en el ajuste `supplies` qué ha creado, para no volver a poner lo que el GM borre. |
 | Precios por idioma y reputación | `languageModifier` y `repModifier` multiplican al comprar y dividen al vender; la venta nunca supera lo que se cobraría al mismo personaje. |
+| Semáforo | Va en `flags.afti-safety.light` del usuario, con la hora. La interfaz solo enseña al GM el color de los demás; los datos de usuario de Foundry llegan a todos los clientes, así que no es un secreto a prueba de la consola. Caduca a las 8 h para no arrastrar el de la sesión anterior. |
+| Votaciones | Van en el propio mensaje de chat (`flags.afti-safety.vote`). Los votos pasan por el GM (`afti-safety.cast` y `.close`), porque un jugador no puede cambiar el mensaje de otro. |
+| Tak: dónde va la partida | En el mensaje de chat (`flags.afti-tak.game`): tamaño, jugadas en PTN, quién juega y apuesta. El tablero se recalcula de las jugadas (`rules.js`, sin nada de Foundry). Las jugadas pasan por el GM, o por quien creó la partida si no hay GM, que las comprueba y rechaza las que no valen. |
+| Tak: el ordenador | Busca en un *worker* (`ai-worker.js`), en el navegador de la persona contra la que juega, así que no frena el mapa. Piensa un máximo de unos 3 segundos. Si se recarga la página, sigue donde estaba. |
+| Tak: apuestas | Solo con Wallet y un GM conectado. Se cobran al empezar, y se devuelven con tablas, al anular la partida o al borrar su mensaje. Con dinero en la mesa no se deshacen jugadas. |
+| Tak: piezas | Las del reglamento oficial. El 7×7 no tiene reparto oficial: usa 40 piedras y 2 angulares, lo más habitual. |
+| Objetos misteriosos | Usan lo *sin identificar* de D&D 5e (`system.identified` y `system.unidentified`) más `flags.afti-loot.mystery` con cuándo se revela y la imagen de verdad. `item.name` es entonces el nombre inventado también para el GM; el de verdad es `item._source.name` (`AFTI.core.utils.realItemName`). Se envuelve `Item#use`. Las fichas de objeto de D&D 5e heredan de `DocumentSheetV2`, no de `ItemSheetV2`: los hooks son los de la primera. |
 | Diario | Se guarda en el propio objeto, en `flags.afti-lectern.diary`, una página por clave para que cada cambio escriba poco. Las fotos que sube un jugador sin permiso de archivos pasan por el GM. |
 | Relámpagos de noche | Se calculan en cada cliente: cambian la luz que ve durante un segundo, sin guardar nada en la escena, y no se guardan en la niebla. Solo para quien está al aire libre. No sirven para leer. |
 | Sonidos | CC0 de Freesound, con versión de exterior e interior por clima; los de los eventos se generan por código. Detalle en `CREDITS.md`. |
@@ -95,7 +103,7 @@ Foundry escribe en el objeto de opciones que recibe `update`, `createEmbeddedDoc
 - *W.Auto:* rutinas por hora y saltos de varias horas; rutinas por tiempo con la escena activa y con un jugador en ella; interrupciones al ver a un personaje, saltar una trampa, abrirse una puerta y recibir daño; acudir y volver, cruzando puertas y rodeando enemigos; combate y conversación automáticos.
 - *W.Travel:* viaje por horas y por días, raciones, llegada, y encuentro con el grupo en juego.
 - *CallGM:* llamada, lista y respuesta; aviso del GM a todos y a un jugador.
-- *Interfaz para móvil,* en un navegador de escritorio con tamaño de teléfono (vertical y horizontal) y de tableta: gestos, caminos con puntos de paso, puertas, palanca, cofre y opciones de una trampa; objetivos, también uno mismo; cosas escondidas que no salen hasta descubrirlas; ataque, daño y conjuros; combate; conversación, compra y botín; chat, diarios, ajustes y ficha completa; viaje a otra escena; corte de red; modo zurdo; apagarla.
+- *Interfaz para móvil,* en un navegador de escritorio con tamaño de teléfono (vertical y horizontal) y de tableta: gestos, caminos con puntos de paso, puertas, palanca, cofre y opciones de una trampa; objetivos, también uno mismo; cosas escondidas que no salen hasta descubrirlas; ataque, daño y conjuros; combate; conversación, compra y botín; chat, diarios, ajustes y ficha completa; viaje a otra escena; corte de red; modo zurdo; apagarla. Subir y bajar volando y trepando, por encima del alto del nivel en exterior, bajo un techo y al salir de él, vuelta a andar en el suelo, coste en combate, sin flechas y en modo zurdo, y oculto para quien no vuela ni trepa.
 - *Ajustes:* un jugador solo ve sus preferencias.
 - *Lectern:* libro escrito y en PDF, tapa en vivo, luz (oscuridad, penumbra con antorcha, visión en la oscuridad, tinta que brilla), idiomas con Polyglot en libros, PDF y diario. Estantería: marcador, leer, coger y dejar como jugador. Diario: crearlo al abrir la pestaña, escribir, pluma, goma, mover y redimensionar, tintas, añadir hojas, pegar una imagen mostrada y enseñar páginas a otro usuario. En tamaño de teléfono: estantería cercana, leer, deslizar y escribir.
 - *W.Weather:* relámpagos de noche al aire libre, y que no queden en la niebla.
@@ -104,6 +112,9 @@ Foundry escribe en el objeto de opciones que recibe `update`, `createEmbeddedDoc
 - *B.Interact:* cofre cerrado sin la llave, abierto con ella desde el compendio, y que se quede abierto.
 - *B.Hide:* choque de un jugador con un escondido (pregunta al GM, *Lo descubre* y *Sigue escondido*), parada por una pared sin aviso, atravesarlo marcado como *Se puede atravesar*, y los campos del desglose.
 - *W.Clock:* descanso largo con efectos de 8 h, *Ayuda* (bajan los puntos de golpe), asaltos, 7 días y sin duración; descanso corto; ajuste apagado; casilla de la ventana del descanso.
+- *Safety:* los tres colores como jugador, aviso al GM, ventana y sección de W.Control, *A verde* y *Todos a verde*. Votación de un jugador y del GM, sí o no y opciones propias, cambiar y quitar el voto, empate, terminarla quien puede y quien no. En tamaño de teléfono.
+- *Tak:* reglas comprobadas contra los recuentos publicados de jugadas posibles (5×5, 4 de profundidad) y con partidas al azar. En Foundry, dos jugadores con GM y sin él, contra el ordenador, contra un PNJ, dos personas en la misma pantalla, y mirar una partida ajena; con ratón, con teclado y en tamaño de teléfono. Camino, rendirse, tablas, deshacer, revancha, anular y borrar el mensaje; apuestas entre jugadores y con un PNJ; *¡Tak!* automático y a mano; recargar a mitad de partida; el GM juega por un PNJ. La acción *Jugar a Tak* de los eventos y la sección de W.Control.
+- *Objetos misteriosos:* usarlo como jugador en la ficha y en el móvil, ponérselo, atacar con él, revelarlo el GM, *Usar sin revelar*, intento de identificarlo como jugador; en un cofre, en una tienda (con copia desde el compendio) y dentro de una mochila; que no se junte con el identificado.
 - *Shopy:* idioma del tendero al comprar y al vender, nota para el jugador; porcentaje por tienda para desconfiado, amistoso y aliado, tabla de Rep si está vacío; hostil no vende; tope de lo que paga.
 
 **Pendiente de probar en Foundry**

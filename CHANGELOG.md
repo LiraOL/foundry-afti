@@ -1,5 +1,35 @@
 # Cambios
 
+## 1.0.0 — 2026-12-26
+
+### Tak, módulo nuevo
+
+- **El juego de mesa Tak,** de James Ernest y Patrick Rothfuss, en tableros de 3×3 a 8×8. Se juega contra otro jugador, contra el ordenador (tres niveles), contra un PNJ o entre dos personas en la misma pantalla. Es una versión no oficial, con dibujos y textos propios.
+- **La partida va en el chat:** los demás la abren para mirar, y se puede cerrar y seguir otro día. Empieza con `/tak`, con un botón de la barra lateral o desde *Más* en el móvil.
+- **PNJ que juegan:** el GM lo activa en la ficha, con su nivel y lo que se apuesta. Los jugadores le retan con doble clic en el token, y el GM puede jugar por él.
+- **Apuestas** con el dinero de Wallet, que se cobran al empezar y se devuelven si hay tablas o se anula la partida.
+- Reglas explicadas con dibujos, repaso de las jugadas, deshacer, tablas, revancha con puntos, tres aspectos de tablero, vista desde arriba y partida entera con el teclado.
+- Acción *Jugar a Tak* para los eventos de B.Interact, y sección en W.Control.
+
+### Safety, módulo nuevo
+
+- **Semáforo:** debajo del botón *Afti Tools* de la barra lateral hay tres botones, verde, amarillo y rojo, para que cada jugador diga cómo está. Solo lo ve el GM, que recibe un aviso con cada cambio a amarillo o a rojo; con el rojo se le abre la ventana con el estado general y quién ha puesto qué. Desde ahí pone a uno o a todos en verde.
+- **Votaciones:** cualquiera, jugador o GM, pregunta algo al grupo, con *sí o no* o con hasta ocho opciones propias. Se vota en la ventana que se abre o en el chat, se ve quién vota qué y se puede cambiar el voto hasta que termine. También con `/voto ¿Descansamos?` o `/voto ¿Por dónde? | Puente | Bosque`.
+- Las dos cosas están también en la interfaz para móvil, y el semáforo en W.Control.
+
+### Loot
+
+- **Objetos misteriosos:** el GM elige el nombre, la descripción y la imagen que ven los jugadores, y cuándo se descubre lo que es: al usarlo, al ponérselo o cuando él lo revele. Al usarlo se revela, hace su efecto y sale en el chat. El GM ve siempre el nombre de verdad al lado. Se prepara desde la ficha del objeto, el inventario, un cofre, un enemigo o una tienda.
+- Un objeto sin identificar ya no se junta en la mochila con otro igual que sí lo está, ni sale su nombre de verdad en los mensajes y el registro del botín y de las tiendas.
+
+### Interfaz para móvil
+
+- **Volar y trepar:** quien tiene velocidad de vuelo o de trepar ve, junto a las flechas, una columna para subir y bajar, con la altura a la que está. Al subir pasa a volar o a trepar, y gasta esa velocidad; al volver al suelo, anda otra vez. Los techos y los suelos de los niveles de Foundry lo paran, y no baja del suelo de su nivel.
+
+### Afti Tools
+
+- Los dos ajustes de la galería vuelven a tener nombre y explicación.
+
 ## 0.5.0 — 2026-12-13
 
 ### Lectern

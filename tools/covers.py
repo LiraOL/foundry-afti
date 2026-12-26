@@ -216,6 +216,18 @@ def g_callgm(m, a):
     arc(a, 0, -6, 44, -48, -14, 4); arc(a, 0, -6, 44, 194, 228, 4)
     arc(a, 0, -6, 54, -42, -20, 3.5); arc(a, 0, -6, 54, 200, 222, 3.5)
 
+def g_safety(m, a):
+    rrect(m, -19, -46, 19, 46, 10)
+    for y in (-28, 0, 28): circ(m, 0, y, 11, 0)
+    circ(a, 0, 28, 10); circ(a, 0, 0, 6); circ(a, 0, -28, 6)
+    for s in (-1, 1):
+        for y in (-28, 0, 28): poly(m, [(s * 22, y - 9), (s * 36, y - 9), (s * 22, y + 7)])
+def g_tak(m, a):
+    for y, d in ((40, m), (24, a), (8, m)): rrect(d, -40, y - 7, 12, y + 6, 4)      # pila de llanas
+    poly(m, bez((-28, -2), (-26, -18), (-18, -22), (-19, -30)) + bez((-9, -30), (-10, -22), (-2, -18), (0, -2)))      # la angular
+    circ(m, -14, -37, 10); rrect(a, -25, -30, -3, -25, 2.5)
+    rrect(a, 24, -6, 38, 46, 4)      # un muro
+
 GLYPHS = {k[2:]: v for k, v in globals().items() if k.startswith("g_")}
 
 # ---------------------------------------------------------------- fondo

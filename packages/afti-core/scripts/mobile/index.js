@@ -6,7 +6,7 @@
 import { MODULE_ID, L, esc, isOn, el, buzz, mount, unmount, openSheet, openSide, closeSide, closeSheet, current, sideOpen, addUnread, setUnread, toast, defineActions, refreshSheet } from "./shell.js";
 import { hero, myToken } from "./who.js";
 import { listen, resetGestures, watchPlacing, placeActions } from "./gestures.js";
-import { padHTML, bindPad, go, cancelPlan, centerOn, addStop, undoStop, known, findPath } from "./route.js";
+import { padHTML, bindPad, go, cancelPlan, centerOn, addStop, undoStop, known, findPath, drawAlt } from "./route.js";
 import { drawNearby, refreshNearby, nearbyActions, addSource } from "./nearby.js";
 import { registerHero, topHTML, meActions, rollInitiative } from "./hero.js";
 import { registerDice } from "./dice.js";
@@ -36,6 +36,8 @@ function start() {
   for (const li of document.querySelectorAll("#notifications .notification")) if (li.textContent.includes("1024")) li.remove();     // «la ventana es demasiado pequeña»
   el(".am-pad").innerHTML = padHTML();
   bindPad(el(".am-pad"));
+  bindPad(el(".am-alt"));
+  drawAlt();
   drawTop();
   drawTurn();
   drawTargets();
@@ -232,6 +234,8 @@ export function readyMobile() {
   Hooks.on("renderChatMessageHTML", (message, html) => { if (message.isAuthor && message.isRoll) html.classList.add("am-own-roll"); });       // ya sale en grande
   for (const h of ["updateActor", "controlToken", "afti.core.mobileHero", "updateUser", "createActiveEffect", "deleteActiveEffect", "updateItem", "updateCombat", "createCombat", "deleteCombat", "createCombatant", "deleteCombatant"]) Hooks.on(h, () => isOn() && drawTopSoon());
   for (const h of ["updateCombat", "createCombat", "deleteCombat", "createCombatant", "updateCombatant", "deleteCombatant", "combatTurnChange", "canvasReady", "controlToken", "moveToken", "updateToken"]) Hooks.on(h, () => isOn() && drawTurnSoon());
+  for (const h of ["updateActor", "controlToken", "afti.core.mobileHero", "canvasReady", "createToken", "deleteToken"]) Hooks.on(h, () => isOn() && drawAlt());
+  Hooks.on("updateToken", (doc, changes) => { if (isOn() && ["x", "y", "elevation", "movementAction", "level"].some(k => k in changes)) drawAlt(); });
   Hooks.on("canvasReady", () => {
     if (!isOn()) return;
     resetGestures();

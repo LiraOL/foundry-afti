@@ -1,6 +1,6 @@
 """Efectos de sonido propios de Afti Tools, generados por código (sin grabaciones de terceros).
 
-python tools/effects.py   ->  packages/afti-core/sounds/*.wav  (mono, 16 bits)
+python tools/effects.py   ->  packages/afti-core/sounds/*.wav y packages/afti-tak/sounds/*.wav  (mono, 16 bits)
 """
 import wave
 from pathlib import Path
@@ -104,17 +104,26 @@ def alarm():
     return mix(1.9, *[(i * 0.105, d, 0.9 if i < 12 else 0.9 - (i - 11) * 0.25) for i in range(14)])
 
 
-def save(name, y, peak=0.8):
+def tak_place():
+    """Una ficha de piedra sobre un tablero de madera: golpe seco, cuerpo del tablero y un rebote muy corto."""
+    hit = noise(0.05, 900, 5200) * np.exp(-t(0.05) * 130)
+    stone = bell(1180, 0.16, [(1, 1), (1.71, 0.5), (2.63, 0.25)], 38)
+    board = np.sin(2 * np.pi * 205 * t(0.22)) * np.exp(-t(0.22) * 30) + 0.5 * np.sin(2 * np.pi * 338 * t(0.22)) * np.exp(-t(0.22) * 42)
+    return mix(0.36, (0, hit, 0.7), (0, stone, 0.35), (0, board, 0.9), (0.055, hit, 0.16), (0.055, stone, 0.09))
+
+
+def save(name, y, peak=0.8, out=OUT):
     y = y / np.max(np.abs(y)) * peak
     n = int(SR * 0.04)
     y[-n:] *= np.linspace(1, 0, n)
-    OUT.mkdir(parents=True, exist_ok=True)
-    with wave.open(str(OUT / f"{name}.wav"), "wb") as w:
+    out.mkdir(parents=True, exist_ok=True)
+    with wave.open(str(out / f"{name}.wav"), "wb") as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
         w.writeframes((y * 32767).astype("<i2").tobytes())
-    print(f"{name}.wav  {len(y) / SR:.1f} s  {(OUT / f'{name}.wav').stat().st_size // 1024} kB")
+    print(f"{name}.wav  {len(y) / SR:.1f} s  {(out / f'{name}.wav').stat().st_size // 1024} kB")
 
 
 if __name__ == "__main__":
     for name, fn in dict(bell=shop_bell, bigbell=big_bell, gong=gong, click=click, stone=stone, dart=dart, magic=magic, alarm=alarm).items():
         save(name, fn())
+    save("place", tak_place(), out=OUT.parent.parent / "afti-tak" / "sounds")

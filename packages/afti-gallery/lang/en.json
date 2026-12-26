@@ -29,7 +29,7 @@
   "AFTI.GALLERY.DeactivateConfirm": "<strong>{name}</strong> will be disabled and the world will reload for everyone. Its data is not deleted: if you enable it again, everything is still there.",
   "AFTI.GALLERY.DeactivateOthers": "The modules that need it will be disabled too:",
   "AFTI.GALLERY.DeactivateSelf": "This list will no longer be available. To enable it again, use “Manage Modules” in the settings tab.",
-  "AFTI.GALLERY.Settings": "Settings",
+  "AFTI.GALLERY.OpenSettings": "Settings",
   "AFTI.GALLERY.NoSettings": "It has no settings",
   "AFTI.GALLERY.NothingToOpen": "It has no window or settings"
 }

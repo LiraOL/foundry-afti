@@ -29,7 +29,7 @@
   "AFTI.GALLERY.DeactivateConfirm": "Se desactivará <strong>{name}</strong> y se recargará el mundo para todos. Sus datos no se borran: si lo vuelves a activar, todo sigue donde estaba.",
   "AFTI.GALLERY.DeactivateOthers": "También se desactivarán los que lo necesitan:",
   "AFTI.GALLERY.DeactivateSelf": "Esta lista dejará de estar disponible. Para volver a activarla, usa «Gestionar módulos» en la pestaña de ajustes.",
-  "AFTI.GALLERY.Settings": "Ajustes",
+  "AFTI.GALLERY.OpenSettings": "Ajustes",
   "AFTI.GALLERY.NoSettings": "No tiene ajustes",
   "AFTI.GALLERY.NothingToOpen": "No tiene ventana ni ajustes"
 }

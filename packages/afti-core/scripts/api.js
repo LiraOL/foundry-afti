@@ -200,6 +200,11 @@ export function createCoreApi() {
 /** Compendios que se están creando (para no crear dos veces el mismo). */
 const packsMaking = {};
 
+/** Nombre de un objeto sin identificar para los jugadores, y el de verdad. */
+const unidentified = item => item?.system?.identified === false;
+const itemName = item => (unidentified(item) && item.system.unidentified?.name) || (item?.name ?? "");
+const realItemName = item => item?._source?.name ?? item?.name ?? "";
+
 function createUtils() {
   return {
     loc(key, data) {
@@ -207,6 +212,20 @@ function createUtils() {
     },
     escape(str) {
       return String(str ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    },
+    /** Nombre que ven los jugadores de un objeto: el de «sin identificar», si lo está. Vale con el documento, sus datos o su entrada en un índice. */
+    itemName,
+    /** Su nombre de verdad. */
+    realItemName,
+    /** GM: el nombre de verdad de un objeto sin identificar, para ponerlo detrás del que ven los jugadores. */
+    realNameTag(item) {
+      const real = realItemName(item);
+      if (!game.user.isGM || !unidentified(item) || real === itemName(item)) return "";
+      return ` <span class="afti-real-name" data-tooltip="${game.i18n.localize("AFTI.CORE.RealName")}"><i class="fa-solid fa-eye"></i> ${this.escape(real)}</span>`;
+    },
+    /** ¿Son lo mismo para un jugador? Uno sin identificar no se junta con otro que ya sabe qué es. */
+    sameItem(a, b) {
+      return a.type === b.type && realItemName(a) === realItemName(b) && itemName(a) === itemName(b) && unidentified(a) === unidentified(b);
     },
     /** Actor objetivo: token controlado, si no el personaje asignado. */
     targetActor(user = game.user) {

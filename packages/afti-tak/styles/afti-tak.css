@@ -1,0 +1,101 @@
+/* Mesa de juego */
+.afti-tak .window-content { container: tak / size; overflow: hidden; padding: 0.6rem; }
+.tak-table { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 0.75rem; height: 100%; min-height: 0; }
+.tak-stage { position: relative; min-width: 0; min-height: 0; overflow: hidden; border-radius: 12px; background: radial-gradient(circle at 50% 40%, #37303f, #18151d 75%); }
+.tak-canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: manipulation; border-radius: 12px; }
+.tak-canvas:focus-visible { outline: 2px solid var(--afti-accent); outline-offset: -2px; }
+.tak-shout { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; opacity: 0; font-size: clamp(2.6rem, 14cqw, 6rem); font-weight: 800; letter-spacing: 0.03em; color: #ffe08a; text-shadow: 0 0 24px #000, 0 3px 0 #5a3410, 0 0 60px #d9a441; }
+.tak-shout.show { animation: tak-shout 1.9s ease-out; }
+@keyframes tak-shout { 0% { opacity: 0; transform: scale(0.6); } 14% { opacity: 1; transform: scale(1.06); } 70% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.02); } }
+@media (prefers-reduced-motion: reduce) { .tak-shout.show { animation: tak-fade 1.9s; } @keyframes tak-fade { 0%, 100% { opacity: 0; } 15%, 80% { opacity: 1; } } }
+.tak-live { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+
+.tak-side { display: flex; flex-direction: column; gap: 0.5rem; min-height: 0; }
+.tak-seat { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.55rem; padding: 0.45rem 0.55rem; border-radius: 10px; background: var(--afti-bg-2); border: 1px solid transparent; }
+.tak-seat.active { border-color: var(--afti-accent); box-shadow: 0 0 8px color-mix(in srgb, var(--afti-accent) 60%, transparent); }
+.tak-seat.won { border-color: var(--afti-ok); }
+.tak-seat > img { width: 38px; height: 38px; object-fit: cover; object-position: top; border: none; border-radius: 50%; background: #0004; }
+.tak-seat .who { flex: 1; min-width: 7rem; line-height: 1.2; overflow-wrap: anywhere; }
+.tak-seat .who .afti-muted { display: block; }
+.tak-seat .bag { display: flex; align-items: center; gap: 0.2rem; font-size: 1.05rem; }
+.tak-seat .bag span, .tak-seat .bag canvas { display: block; }
+.tak-seat .stats { display: flex; flex: 1 1 100%; align-items: center; gap: 0.55rem; }
+.tak-seat .stats > * + * { padding-left: 0.55rem; border-left: 1px solid var(--afti-border); }
+.tak-seat .flats { display: flex; align-items: baseline; gap: 0.3rem; }
+.tak-seat .flats b { font-size: 1.1rem; }
+.tak-seat .flats small { font-size: 0.75em; color: var(--afti-muted); }
+.tak-seat .flats span { font-size: 0.8rem; color: var(--afti-muted); }
+.tak-seat .tak-called { position: absolute; top: 0.45rem; right: 0.5rem; font-style: normal; }
+
+.tak-log { flex: 1; min-height: 3rem; overflow-y: auto; position: relative; padding: 0.3rem; border-radius: 10px; background: #0002; }
+.tak-log ol { list-style: none; margin: 0; padding: 0; }
+.tak-log li { display: grid; grid-template-columns: 1.6rem 1fr 1fr; gap: 0.2rem; align-items: center; margin: 0; }
+.tak-log li > span { text-align: right; color: var(--afti-muted); font-size: 0.8rem; }
+.tak-log button { width: 100%; height: auto; min-height: 24px; margin: 0; padding: 0 0.4rem; justify-content: flex-start; text-align: left; border: none; border-radius: 5px; background: none; color: inherit; font-family: var(--font-monospace, monospace); font-size: 0.9rem; cursor: pointer; }
+.tak-log button:hover { background: var(--afti-bg-2); box-shadow: none; text-shadow: none; }
+.tak-log button.on { background: color-mix(in srgb, var(--afti-accent) 35%, transparent); }
+
+.tak-tools { display: flex; flex-direction: column; gap: 0.4rem; padding: 0.5rem 0.55rem; border-radius: 10px; background: var(--afti-bg-2); }
+.tak-tools p { margin: 0; line-height: 1.3; }
+.tak-tools .big { font-size: 1.1rem; font-weight: 700; }
+.tak-tools .count { min-width: 1.6rem; text-align: center; font-size: 1.2rem; }
+.tak-ask { display: flex; flex-direction: column; gap: 0.35rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--afti-border); }
+.tak-pieces { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0.35rem; }
+.tak-pieces button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.1rem; height: auto; min-height: 66px; margin: 0; padding: 0.2rem; border: 2px solid transparent; border-radius: 9px; background: rgba(255, 255, 255, 0.1); color: inherit; font-size: 0.9rem; line-height: 1.1; cursor: pointer; touch-action: manipulation; }
+.tak-pieces button:hover:not([disabled]) { border-color: var(--afti-border); box-shadow: none; text-shadow: none; }
+.tak-pieces button.on { border-color: var(--afti-accent); background: color-mix(in srgb, var(--afti-accent) 22%, transparent); }
+.tak-pieces button[disabled] { opacity: 0.35; cursor: not-allowed; }
+.tak-actions { display: flex; flex-direction: column; gap: 0.3rem; }
+.tak-actions > div { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.tak-actions .afti-btn.small { flex: 1 1 auto; min-width: 34px; min-height: 34px; padding: 0 0.35rem; font-size: 0.85rem; }
+.tak-actions .view .afti-btn { flex: 1 1 0; border-color: transparent; }
+
+/* Ventana estrecha: el tablero arriba, entre las dos partes */
+@container tak (max-width: 620px) {
+  .tak-table { display: flex; flex-direction: column; gap: 0.4rem; max-height: 100%; overflow-y: auto; scrollbar-width: none; }
+  .tak-side { display: contents; }
+  .tak-stage { order: 2; flex: none; aspect-ratio: 1 / 0.88; max-height: 60cqh; width: 100%; }
+  .tak-seat.top { order: 1; }
+  .tak-seat.bottom { order: 3; }
+  .tak-tools { order: 4; }
+  .tak-actions { order: 5; }
+  .tak-log { order: 6; flex: none; max-height: 7.5rem; }
+  .tak-seat { flex-wrap: nowrap; padding: 0.3rem 0.45rem; }
+  .tak-seat .who { min-width: 0; }
+  .tak-seat .stats { flex: none; }
+  .tak-seat .tak-called { position: static; order: -1; }
+  .tak-seat .flats span { display: none; }
+  .tak-pieces button { min-height: 56px; }
+}
+.afti-mobile > .application.afti-tak:has(> .window-header) { height: calc(var(--am-vh, 100dvh) - 70px) !important; }
+.afti-mobile .afti-tak .window-content { flex: 1; min-height: 0; padding: 0.45rem; }
+.afti-mobile .afti-tak .afti-btn.small { min-height: 42px; min-width: 42px; }
+.afti-mobile .tak-log button { min-height: 34px; }
+
+/* Tarjeta del chat */
+.tak-card { display: flex; flex-direction: column; gap: 0.35rem; }
+.tak-card p { margin: 0; }
+.tak-card .tak-picture { width: 100%; height: auto; border-radius: 8px; background: radial-gradient(circle at 50% 40%, #37303f, #18151d 80%); cursor: pointer; }
+.tak-card.done .tak-status { font-weight: 700; }
+.tak-card.off { opacity: 0.75; }
+.tak-buttons { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.tak-buttons button { flex: 1 1 40%; min-height: 32px; margin: 0; white-space: nowrap; }
+.afti-mobile .tak-buttons button { min-height: 44px; }
+
+/* Nueva partida y reglas */
+.afti-tak-new [hidden] { display: none !important; }
+.afti-tak-new .tak-new-top { align-items: flex-start; flex-wrap: nowrap; }
+.afti-tak-new [data-preview] { flex: none; }
+.afti-tak-new [data-preview] canvas { display: block; width: 150px; height: 120px; }
+.afti-tak-new input[type="checkbox"], .afti-panel [data-f][type="checkbox"] { flex: none; }
+.afti-tak-new details { border-top: 1px solid var(--afti-border); padding-top: 0.4rem; }
+.afti-tak-new summary { cursor: pointer; font-weight: 600; min-height: 32px; }
+.afti-tak-new p { margin: 0; }
+.tak-face { width: 48px; height: 48px; object-fit: cover; object-position: top; border: none; border-radius: 50%; }
+.afti-tak-rules .window-content { gap: 0.9rem; line-height: 1.45; }
+.afti-tak-rules h3 { margin: 0 0 0.2rem; font-size: 1.15rem; border-bottom: 1px solid var(--afti-border); }
+.afti-tak-rules p { margin: 0 0 0.4rem; }
+.tak-shots { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; }
+.tak-shots canvas { width: 270px; max-width: 100%; height: auto; border-radius: 10px; background: radial-gradient(circle at 50% 40%, #37303f, #18151d 80%); }
+.afti-tak-rules table { width: auto; margin: 0 auto 0.3rem; text-align: center; }
+.afti-tak-rules :is(th, td) { padding: 0.15rem 0.9rem; }

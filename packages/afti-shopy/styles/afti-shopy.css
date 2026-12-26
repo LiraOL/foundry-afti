@@ -1,6 +1,6 @@
 .afti-shopy-items { margin-top: 0.5rem; }
 .afti-shopy-items > li { flex-wrap: wrap; }
-.afti-shopy-items > li > .afti-grow { flex: 1 1 9rem; }
+.afti-shopy-items > li > .afti-grow { flex: 1 1 6rem; }
 .afti-shopy-cheap { color: #8fe08f; }
 .afti-shopy-dear { color: #ff8a80; }
 .afti-shopy-out { opacity: 0.5; }

@@ -40,12 +40,13 @@ export async function renderShopPanel(body, npc, host) {
     const infinite = e.stock === -1, k = e.uuid;
     return `<li data-uuid="${esc(e.uuid)}" class="${item ? "" : "afti-shopy-out"}">
       <img src="${item?.img ?? "icons/svg/hazard.svg"}" alt="">
-      <span class="afti-grow"><strong>${item ? esc(item.name) : L("AFTI.SHOPY.Missing")}</strong><br>
+      <span class="afti-grow"><strong>${item ? esc(item.name) : L("AFTI.SHOPY.Missing")}</strong>${AFTI.core.utils.realNameTag(item)}<br>
         <span class="afti-muted">${item ? `${L("AFTI.SHOPY.Base")}: ${S.formatCp(S.basePriceCp(item))}` : esc(e.uuid)}</span></span>
       <label title="${L("AFTI.SHOPY.PriceHint")}">${L("AFTI.SHOPY.Price")} <input type="number" data-f="price" data-k="price-${k}" value="${e.price ?? ""}" step="any" min="0" placeholder="auto" style="width:5rem"></label>
       <label>${L("AFTI.SHOPY.Stock")} <input type="number" data-f="stock" data-k="stock-${k}" value="${infinite ? "" : e.stock}" placeholder="${infinite ? "∞" : ""}" min="0" step="1" style="width:3.5rem" ${infinite ? "disabled" : ""}></label>
       <label title="${L("AFTI.SHOPY.MaxHint")}">${L("AFTI.SHOPY.Max")} <input type="number" data-f="maxStock" data-k="max-${k}" value="${infinite ? "" : e.maxStock ?? ""}" placeholder="${infinite ? "∞" : ""}" min="0" step="1" style="width:3.5rem" ${infinite ? "disabled" : ""}></label>
       <label title="${L("AFTI.SHOPY.Unlimited")}"><input type="checkbox" data-f="unlimited" ${on(infinite)}> ∞</label>
+      ${item && AFTI.loot?.mystery?.canHide(item) ? `<button type="button" class="afti-btn small" data-do="mystery" title="${L("AFTI.LOOT.Mystery.Title")}"><i class="fa-solid fa-question"></i></button>` : ""}
       <button type="button" class="afti-btn small danger" data-do="remove" title="${L("AFTI.CORE.Delete")}"><i class="fa-solid fa-trash"></i></button></li>`;
   }).join("");
 
@@ -165,6 +166,12 @@ export async function renderShopPanel(body, npc, host) {
   const doing = {
     add: async () => { const uuids = await AFTI.core.ui.pickItems(); if (uuids.length) await add(uuids); },
     remove: el => { const { uuid } = el.closest("[data-uuid]").dataset; edit(s => { s.items = s.items.filter(x => x.uuid !== uuid); }); },
+    /** Uno de un compendio cerrado se copia al mundo, y la tienda vende la copia. */
+    mystery: async el => {
+      const { uuid } = el.closest("[data-uuid]").dataset, item = await AFTI.loot.mystery.edit(await fromUuid(uuid));
+      if (item && item.uuid !== uuid) await edit(s => { for (const e of s.items) if (e.uuid === uuid) e.uuid = item.uuid; });
+      else if (item) host.draw();
+    },
     restock: () => host.run(() => S.restock(npc)),
     resetHaggle: () => edit(s => { s.haggle = null; }),
     own: el => host.run(() => S.setOwn(npc, el.checked)),
@@ -186,7 +193,7 @@ export async function renderStockLoot(slot, npc, host) {
   box.innerHTML = `<legend>${L("AFTI.SHOPY.LootTitle")}</legend>
     <label class="afti-row"><input type="checkbox" data-loot ${on(shop.lootStock)}> ${L("AFTI.SHOPY.LootStock")}</label>
     ${shop.lootStock ? `<ul class="afti-list">${items.filter(x => x.item).map(({ e, item }) => `<li data-uuid="${esc(e.uuid)}" class="${S.lootQty(e) ? "" : "afti-shopy-out"}">
-      <img src="${item.img}" alt=""><span class="afti-grow"><strong>${esc(item.name)}</strong></span>
+      <img src="${item.img}" alt=""><span class="afti-grow"><strong>${esc(item.name)}</strong>${AFTI.core.utils.realNameTag(item)}</span>
       ${e.stock === -1 ? `<label title="${L("AFTI.SHOPY.LootQtyHint")}">∞ → × <input type="number" data-k="loot-${esc(e.uuid)}" value="${S.lootQty(e)}" min="0" step="1" style="width:4rem"></label>` : `<span>× ${e.stock}</span>`}</li>`).join("")
       || `<li class="afti-empty">${L("AFTI.SHOPY.Empty")}</li>`}</ul><p class="afti-hint">${L("AFTI.SHOPY.LootHint")}</p>` : ""}`;
   box.querySelector("[data-loot]").addEventListener("change", ev => { const v = ev.currentTarget.checked; host.run(() => S.editShop(npc, s => { s.lootStock = v; })); });

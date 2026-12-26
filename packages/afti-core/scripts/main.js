@@ -9,10 +9,10 @@ import { initParties } from "./parties.js";
 import { initMobile, readyMobile } from "./mobile/index.js";
 
 const KEYS = ["gallery", "wallet", "talkto", "shopy", "wclock", "wcontrol", "wlight", "wweather",
-  "wsound", "bfog", "bhide", "binteract", "loot", "rep", "wauto", "wtravel", "callgm"];
+  "wsound", "bfog", "bhide", "binteract", "loot", "rep", "wauto", "wtravel", "callgm", "lectern", "safety", "tak"];
 
 // AFTI se crea al cargar este script. Los demás módulos solo lo usan dentro de hooks.
-const AFTI = { version: "0.1.0", core: null, modules: {} };
+const AFTI = { version: "", core: null, modules: {} };
 for (const k of KEYS) AFTI[k] = undefined;
 globalThis.AFTI = AFTI;
 AFTI.core = createCoreApi();
@@ -38,6 +38,7 @@ Hooks.once("init", () => {
     return AFTI.core.actions.run(action, { ...context, userId: user.id });
   });
 
+  AFTI.version = game.modules.get(MODULE_ID).version;
   game.modules.get(MODULE_ID).api = AFTI.core;
   AFTI.core.register({ id: MODULE_ID, key: "core", name: "Núcleo", category: "control", api: AFTI.core });
 });

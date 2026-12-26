@@ -1,6 +1,7 @@
 import * as Lt from "./api.js";
 import { LootApp } from "./apps/loot-app.js";
 import { renderLootPanel } from "./apps/loot-panel.js";
+import { registerMystery, mysteryApi } from "./mystery.js";
 
 const { MODULE_ID } = Lt;
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
@@ -53,6 +54,8 @@ function createApi() {
     },
     open,
     openNearby,
+    /** Objetos que los jugadores no saben qué hacen hasta que los usan. */
+    mystery: mysteryApi,
     /** Coge un objeto (modo libre) para el actor. */
     take: (token, itemId, actor, qty = null) => AFTI.core.askGM(`${MODULE_ID}.take`, { source: uuidOf(token), itemId, actor: uuidOf(actor), qty }),
     /** Asigna un objeto (modo reparto): GM o el repartidor elegido. */
@@ -141,6 +144,7 @@ const refreshSoon = foundry.utils.debounce(() => {
 
 Hooks.once("init", () => {
   registerSettings();
+  registerMystery();
   const api = createApi();
   game.modules.get(MODULE_ID).api = api;
   AFTI.core.register({ id: MODULE_ID, key: "loot", name: "Loot", category: "economia", api });

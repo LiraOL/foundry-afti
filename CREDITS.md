@@ -4,9 +4,13 @@ Código: hecho para este proyecto. Imágenes de interfaz: iconos de Font Awesome
 
 Portadas de la galería (`afti-gallery/assets/*.webp`): originales, dibujadas por código con `tools/covers.py` (formas geométricas, sin fuentes ni imágenes de terceros). Son parte del propio proyecto: no contienen material de terceros.
 
+## Tak
+
+[Tak](https://crabfragmentlabs.com/tak) es un juego de James Ernest y Patrick Rothfuss, publicado por Cheapass Games. `afti-tak` es una versión no oficial y gratuita, sin relación con ellos ni aprobada por ellos. No incluye nada de su material: el texto de las reglas está escrito para este módulo, y el tablero y las piezas se dibujan por código.
+
 ## Sonidos
 
-Los sonidos de los eventos (`afti-core/sounds/*.wav`: campanilla, campana, gong, clic, piedra, dardo, magia y alarma) son originales: los genera por código `tools/effects.py`, sin grabaciones de terceros. Los avisos de Wallet y Rep se sintetizan en el momento, sin archivos.
+Los sonidos de los eventos (`afti-core/sounds/*.wav`: campanilla, campana, gong, clic, piedra, dardo, magia y alarma) son originales: los genera por código `tools/effects.py`, sin grabaciones de terceros. También la pieza de Tak (`afti-tak/sounds/place.wav`). Los avisos de Wallet y Rep se sintetizan en el momento, sin archivos.
 
 El resto viene de Freesound. Esos archivos se convirtieron a Ogg Opus (48 kHz) con las herramientas del propio proyecto (`tools/audio/`). Los originales están en Freesound con licencia CC0: no exigen atribución, pero se citan aquí por cortesía y para que se pueda comprobar el origen.
 

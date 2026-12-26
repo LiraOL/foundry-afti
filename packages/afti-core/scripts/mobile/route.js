@@ -282,20 +282,20 @@ async function walk() {
   try {
     while (held && isOn()) {
       const t = Date.now();
-      await step(held.dx, held.dy);
+      await (held.dz ? rise(held.dz) : step(held.dx, held.dy));
       await AFTI.core.utils.sleep(Math.max(0, 230 - (Date.now() - t)));
     }
   } finally { stepping = false; }
 }
 
-/** Mantener pulsada una flecha para seguir andando. */
+/** Mantener pulsada una flecha para seguir andando (o subiendo). Sirve para la cruceta y para la columna de altura. */
 export function bindPad(pad) {
   pad.addEventListener("pointerdown", ev => {
-    const b = ev.target.closest("[data-dx]");
+    const b = ev.target.closest("[data-dx], [data-dz]:not(:disabled)");
     if (!b) return;
     ev.preventDefault();
     cancelPlan();
-    held = { dx: Number(b.dataset.dx), dy: Number(b.dataset.dy) };
+    held = { dx: Number(b.dataset.dx ?? 0), dy: Number(b.dataset.dy ?? 0), dz: Number(b.dataset.dz ?? 0) };
     b.classList.add("held");
     const end = () => {
       held = null;
@@ -306,6 +306,67 @@ export function bindPad(pad) {
     walk();
   });
   pad.addEventListener("contextmenu", ev => ev.preventDefault());
+}
+
+/* ------------------------------------------------------------------ */
+/*  Altura: quien vuela o trepa sube y baja                            */
+/* ------------------------------------------------------------------ */
+
+const ALOFT = ["fly", "climb"];
+
+/** Cómo sube el token: volando si puede y, si no, trepando. null si no tiene ninguna de las dos velocidades. */
+export function riseAction(token) {
+  const mv = token?.actor?.system?.attributes?.movement;
+  return mv ? ALOFT.find(k => Number(mv[k]) > 0 && CONFIG.Token.movement.actions[k]) ?? null : null;
+}
+
+/** Suelo del nivel donde está el token: de ahí no se baja. En una escena sin niveles, 0. */
+const floorOf = doc => doc.parent?.levels?.get(doc._source.level)?.elevation.base ?? 0;
+
+/**
+ * ¿Puede subir (1) o bajar (-1) una casilla? Lo paran los techos y los suelos (las superficies de Foundry), y al bajar,
+ * el suelo del nivel. La altura del nivel no cuenta: en un exterior no hay techo.
+ */
+function canRise(token, dz) {
+  const doc = token.document, src = doc._source, { x, y, elevation, width, height, depth, shape } = src;
+  if (dz < 0 && elevation <= floorOf(doc) + 1e-6) return false;
+  try {
+    const to = doc.getMovementOrigin({ x, y, width, height, depth, shape, elevation: elevation + dz * canvas.grid.distance });
+    return !doc.parent.testSurfaceCollision(doc.getMovementOrigin(src), to, { type: "move", level: src.level });
+  } catch (err) { console.warn("AFTI | altura", err); return true; }
+}
+
+/** Sube (1) o baja (-1) una casilla de altura. Al llegar al suelo vuelve a andar. */
+async function rise(dz) {
+  const token = myToken(), act = riseAction(token);
+  if (!token || !act) { held = null; return; }
+  if (!canvas.tokens.active) canvas.tokens.activate();
+  if (!token.controlled || canvas.tokens.controlled.length > 1) token.control({ releaseOthers: true });
+  if (game.paused && !game.user.isGM) { held = null; return ui.notifications.warn("GAME.PausedWarning", { localize: true }); }
+  const doc = token.document, floor = floorOf(doc);
+  if (!canRise(token, dz)) { held = null; return buzz([20, 40, 20]); }
+  if (dz > 0 && !ALOFT.includes(doc.movementAction)) await doc.update({ movementAction: act });
+  await canvas.tokens.moveMany({ dz, ids: [token.id] });
+  if (doc._source.elevation <= floor + 1e-6 && ALOFT.includes(doc.movementAction)) await doc.update({ movementAction: "walk" });
+  buzz(8);
+}
+
+/** La columna de altura junto a la cruceta: solo para quien vuela o trepa. */
+export function drawAlt() {
+  const box = el(".am-alt");
+  if (!box) return;
+  const token = myToken(), act = riseAction(token);
+  if (!act) { box.hidden = true; box.innerHTML = ""; delete box.dataset.key; return; }
+  const doc = token.document, h = Math.max(0, Math.round((doc._source.elevation - floorOf(doc)) * 10) / 10);
+  const now = ALOFT.includes(doc.movementAction) && h > 0 ? doc.movementAction : act, up = canRise(token, 1), down = canRise(token, -1);
+  const key = `${h}|${now}|${up}|${down}`;
+  box.hidden = false;
+  if (box.dataset.key === key) return;            // si no, se pierde el botón que se está pulsando
+  box.dataset.key = key;
+  const units = esc(canvas.grid.units ?? ""), where = h > 0 ? L(`Aloft.${now}`, { h: `${h} ${units}`.trim() }) : L("Ground");
+  box.innerHTML = `<button type="button" data-dz="1" aria-label="${L("Up")}" ${up ? "" : "disabled"}><i class="fa-solid fa-angles-up"></i></button>
+    <span class="am-alt-h ${h > 0 ? "up" : ""}" title="${where}" aria-label="${where}"><i class="${CONFIG.Token.movement.actions[now]?.icon ?? "fa-solid fa-arrows-up-down"}"></i><b>${h.toLocaleString(game.i18n.lang)}${h ? ` ${units}` : ""}</b></span>
+    <button type="button" data-dz="-1" aria-label="${L("Down")}" ${down ? "" : "disabled"}><i class="fa-solid fa-angles-down"></i></button>`;
 }
 
 /* ------------------------------------------------------------------ */

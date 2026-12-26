@@ -156,6 +156,10 @@ const SEGS = [["fight", "fa-solid fa-hand-fist"], ["spells", "fa-solid fa-wand-s
 const BAG = ["weapon", "equipment", "consumable", "tool", "container", "loot"];
 const prepared = i => i.system.level === 0 || ["innate", "atwill", "pact"].includes(i.system.method) || Number(i.system.prepared) > 0;
 const acts = i => [...(i.system.activities ?? [])];
+/* Sin identificar, el jugador no ve alcances ni daños. Un objeto misterioso de Loot se puede usar para descubrirlo. */
+const unknown = i => i.system.identified === false && !game.user.isGM;
+const mystery = i => unknown(i) && !!i.flags?.["afti-loot"]?.mystery;
+const usable = i => acts(i).length > 0 || mystery(i);
 const firstOf = (i, test) => acts(i).find(test) ?? null;
 
 function usesOf(item) {
@@ -172,13 +176,13 @@ function row(item, { sub = "", use = true } = {}) {
   const quick = item.type === "weapon" && hit;
   const uses = usesOf(item);
   const buttons = quick
-    ? `<button type="button" class="am-act" data-am="attack" data-id="${item.id}" aria-label="${L("Attack")}"><small>${L("Attack")}</small><b>${esc(item.labels?.toHit ?? hit.labels?.toHit ?? "")}</b></button>
-       ${dmg && damage ? `<button type="button" class="am-act dmg" data-am="damage" data-id="${item.id}" aria-label="${L("Damage")}"><small>${L("Damage")}</small><b>${esc(damage.replaceAll(" ", ""))}</b></button>` : ""}`
-    : use && acts(item).length ? `<button type="button" class="am-act one" data-am="use" data-id="${item.id}"><b>${L(item.type === "spell" ? "Cast" : "Use")}</b></button>` : "";
+    ? `<button type="button" class="am-act" data-am="attack" data-id="${item.id}" aria-label="${L("Attack")}"><small>${L("Attack")}</small><b>${esc(unknown(item) ? "?" : item.labels?.toHit ?? hit.labels?.toHit ?? "")}</b></button>
+       ${dmg && damage && !unknown(item) ? `<button type="button" class="am-act dmg" data-am="damage" data-id="${item.id}" aria-label="${L("Damage")}"><small>${L("Damage")}</small><b>${esc(damage.replaceAll(" ", ""))}</b></button>` : ""}`
+    : use && usable(item) ? `<button type="button" class="am-act one" data-am="use" data-id="${item.id}"><b>${L(item.type === "spell" ? "Cast" : "Use")}</b></button>` : "";
   return `<li><button type="button" class="am-item" data-am="detail" data-id="${item.id}">${img(item.img)}<span><b>${esc(item.name)}${uses ? ` <em>${esc(uses)}</em>` : ""}</b><small>${sub}</small></span></button>${buttons}</li>`;
 }
 
-const subOf = i => [i.labels?.range && i.labels.range !== "Self" ? i.labels.range : i.labels?.reach, i.labels?.target, i.type !== "weapon" ? i.labels?.damages?.map(d => d.label).join(", ") : ""].filter(Boolean).map(t => esc(plain(t))).join(" · ");
+const subOf = i => unknown(i) ? "" : [i.labels?.range && i.labels.range !== "Self" ? i.labels.range : i.labels?.reach, i.labels?.target, i.type !== "weapon" ? i.labels?.damages?.map(d => d.label).join(", ") : ""].filter(Boolean).map(t => esc(plain(t))).join(" · ");
 const block = (title, list, extra = "") => (list.length ? `<h3>${title}${extra}</h3><ul class="am-list">${list.join("")}</ul>` : "");
 const byName = (a, b) => (a.sort ?? 0) - (b.sort ?? 0) || a.name.localeCompare(b.name);
 
@@ -266,13 +270,13 @@ const itemSheet = {
   render(data) {
     const i = hero()?.items.get(data.item);
     if (!i) return { body: `<p class="am-empty">${L("Gone")}</p>` };
-    const s = i.system, unknown = s.identified === false && !game.user.isGM;
-    const facts = [i.labels?.level, i.labels?.school, i.labels?.activation, i.labels?.range, i.labels?.target, i.labels?.duration, i.labels?.components?.vsm, i.labels?.save, i.labels?.damages?.map(d => d.label).join(", ")].filter(Boolean).map(t => plain(t));
+    const s = i.system;
+    const facts = unknown(i) ? [] : [i.labels?.level, i.labels?.school, i.labels?.activation, i.labels?.range, i.labels?.target, i.labels?.duration, i.labels?.components?.vsm, i.labels?.save, i.labels?.damages?.map(d => d.label).join(", ")].filter(Boolean).map(t => plain(t));
     const hit = i.type === "weapon" && firstOf(i, a => a.type === "attack");
     return {
       body: `<header class="am-head">${img(i.img)}<div><h2>${esc(i.name)}</h2><small>${esc([...new Set(facts)].join(" · "))}</small></div></header><div class="am-prose">…</div>`,
       foot: `<div class="am-row am-wrap"><button type="button" class="am-btn ghost" data-am="back" aria-label="${L("Back")}"><i class="fa-solid fa-arrow-left"></i></button>
-        ${hit ? `<button type="button" class="am-btn primary grow" data-am="attack">${L("Attack")} ${esc(i.labels?.toHit ?? "")}</button>` : acts(i).length && !unknown ? `<button type="button" class="am-btn primary grow" data-am="use">${L(i.type === "spell" ? "Cast" : "Use")}</button>` : ""}
+        ${hit ? `<button type="button" class="am-btn primary grow" data-am="attack">${L("Attack")} ${esc(unknown(i) ? "" : i.labels?.toHit ?? "")}</button>` : usable(i) ? `<button type="button" class="am-btn primary grow" data-am="use">${L(i.type === "spell" ? "Cast" : "Use")}</button>` : ""}
         ${"equipped" in s && i.type !== "container" ? `<button type="button" class="am-btn" data-am="equip">${L(s.equipped ? "Unequip" : "Equip")}</button>` : ""}
         ${i.type === "spell" && s.level > 0 && s.method === "spell" && Number(s.prepared) < 2 ? `<button type="button" class="am-btn" data-am="prepare">${L(Number(s.prepared) ? "Unprepare" : "Prepare")}</button>` : ""}
         <button type="button" class="am-btn" data-am="show" aria-label="${L("ToChat")}"><i class="fa-solid fa-comment"></i></button></div>`
@@ -281,7 +285,7 @@ const itemSheet = {
   async drawn(el, data) {
     const i = hero()?.items.get(data.item), box = el.querySelector(".am-prose");
     if (!i || !box) return;
-    const d = i.system.description ?? {}, text = i.system.identified === false && !game.user.isGM ? i.system.unidentified?.description : d.value;
+    const d = i.system.description ?? {}, text = unknown(i) ? i.system.unidentified?.description : d.value;
     const html = await foundry.applications.ux.TextEditor.implementation.enrichHTML(text ?? "", { relativeTo: i, secrets: i.isOwner && game.user.isGM, rollData: i.getRollData() });
     if (box.isConnected) box.innerHTML = html || `<p class="am-empty">${L("NoText")}</p>`;
   },

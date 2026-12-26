@@ -36,3 +36,12 @@
 .afti-mobile .afti-loot-items > li { flex-wrap: wrap; }
 .afti-mobile .afti-loot-items > li > .afti-grow { flex-basis: 6rem; }
 .afti-mobile .afti-loot-items input[name=qty] { width: 3rem; padding: 0; }
+
+/* Objetos misteriosos */
+.afti-mystery-real { display: flex; align-items: center; gap: 0.6rem; margin: 0; }
+.afti-mystery-real img { width: 40px; height: 40px; object-fit: contain; border: none; border-radius: 6px; }
+.afti-mystery textarea { width: 100%; }
+.afti-mystery-msg header { display: flex; align-items: center; gap: 0.5rem; font-size: 1.05em; }
+.afti-mystery-msg header img { flex: none; width: 36px; height: 36px; object-fit: contain; border: none; }
+.afti-unknown-item :is(.item-roll, .item-formula, .item-uses) { visibility: hidden; }
+.afti-unknown-item :is(.tags, .activities, .item-properties) { display: none !important; }

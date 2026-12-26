@@ -1,4 +1,5 @@
 import * as Lt from "../api.js";
+import { mysteryApi } from "../mystery.js";
 
 const L = (k, d) => (d ? game.i18n.format(k, d) : game.i18n.localize(k));
 const stamp = () => ({ afti: { source: Lt.MODULE_ID } });       // uno nuevo cada vez: Foundry escribe en el objeto que recibe
@@ -25,8 +26,9 @@ export async function renderLootPanel(body, actor, host) {
         </div>
         <ul class="afti-list afti-loot-prep">${items.map(i => `<li data-id="${i.id}" class="${Lt.isKept(i) ? "off" : ""}">
           <label title="${L("AFTI.LOOT.CanTake")}"><input type="checkbox" data-do="keep" ${Lt.isKept(i) ? "" : "checked"}></label>
-          <img src="${i.img}" alt=""><span class="afti-grow"><strong>${esc(i.name)}</strong><br><span class="afti-muted">${L(CONFIG.Item.typeLabels?.[i.type] ?? i.type)}</span></span>
+          <img src="${i.img}" alt=""><span class="afti-grow"><strong>${esc(i.name)}</strong>${AFTI.core.utils.realNameTag(i)}<br><span class="afti-muted">${L(CONFIG.Item.typeLabels?.[i.type] ?? i.type)}</span></span>
           <label>× <input type="number" data-do="qty" data-k="qty-${i.id}" value="${i.system.quantity ?? 1}" min="0" step="1" style="width:4rem"></label>
+          <button type="button" class="afti-btn small" data-do="mystery" title="${L("AFTI.LOOT.Mystery.Title")}"><i class="fa-solid fa-question"></i></button>
           <button type="button" class="afti-btn small danger" data-do="remove" title="${L("AFTI.CORE.Delete")}"><i class="fa-solid fa-trash"></i></button></li>`).join("")
           || `<li class="afti-empty">${L("AFTI.LOOT.CarriesNothing")}</li>`}</ul>
       </div>
@@ -50,6 +52,7 @@ export async function renderLootPanel(body, actor, host) {
     add: async () => { const uuids = await AFTI.core.ui.pickItems(); if (uuids.length) await add(uuids); },
     keep: el => { const item = itemOf(el); host.run(() => item.update({ [`flags.${Lt.MODULE_ID}.keep`]: !el.checked }, stamp())); },
     qty: el => { const item = itemOf(el); host.run(() => item.update({ "system.quantity": Math.max(0, Math.floor(Number(el.value) || 0)) }, stamp())); },
+    mystery: el => { const item = itemOf(el); mysteryApi.edit(item).then(done => done && host.draw()); },
     remove: el => { const item = itemOf(el); host.run(() => item.delete(stamp())); },
     object: el => host.run(async () => {
       const change = { [`flags.${Lt.MODULE_ID}.object`]: el.checked, [`flags.${Lt.MODULE_ID}.lootable`]: el.checked || null };

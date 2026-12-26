@@ -221,7 +221,7 @@ export function mount() {
     <div class="am-turn" hidden></div>
     <div class="am-targets" hidden></div>
     <button type="button" class="am-toast" data-am="chat" aria-live="polite"></button>
-    <div class="am-thumb"><div class="am-near"></div><div class="am-pad"></div></div>
+    <div class="am-thumb"><div class="am-near"></div><div class="am-alt" hidden></div><div class="am-pad"></div></div>
     <div class="am-ask" hidden></div>
     <section class="am-sheet" hidden>
       <div class="am-grab" role="button" aria-label="${L("Close")}"><i></i></div>

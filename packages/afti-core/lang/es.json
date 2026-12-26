@@ -193,6 +193,11 @@
   "AFTI.CORE.Mobile.NoPath": "No se puede llegar",
   "AFTI.CORE.Mobile.Go": "Ir",
   "AFTI.CORE.Mobile.Walk": "Andar",
+  "AFTI.CORE.Mobile.Up": "Subir",
+  "AFTI.CORE.Mobile.Down": "Bajar",
+  "AFTI.CORE.Mobile.Ground": "En el suelo",
+  "AFTI.CORE.Mobile.Aloft.fly": "Volando, a {h} del suelo",
+  "AFTI.CORE.Mobile.Aloft.climb": "Trepando, a {h} del suelo",
   "AFTI.CORE.Mobile.Center": "Centrar en mi token",
   "AFTI.CORE.Mobile.Place": "Colocar aquí",
   "AFTI.CORE.Mobile.Turn": "Girar",
@@ -289,5 +294,6 @@
   "AFTI.CORE.Mobile.Me": "Yo",
   "AFTI.CORE.Mobile.Sheet": "Ficha",
   "AFTI.CORE.Mobile.NearMore": "Ver todo lo que hay cerca",
-  "AFTI.CORE.Mobile.NearLess": "Ver menos"
+  "AFTI.CORE.Mobile.NearLess": "Ver menos",
+  "AFTI.CORE.RealName": "Su nombre de verdad. Los jugadores no lo ven."
 }

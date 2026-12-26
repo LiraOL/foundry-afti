@@ -1,0 +1,71 @@
+:root { --afti-light-green: #3f9d4a; --afti-light-yellow: #e0a800; --afti-light-red: #d6403a; }
+
+/* Semáforo: tres botones en el hueco de uno */
+.afti-safety-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.25rem; }
+.afti-safety-light { --light: var(--afti-light-green); display: flex; align-items: center; justify-content: center; gap: 0.35rem; cursor: pointer; touch-action: manipulation; }
+.afti-safety-light.yellow { --light: var(--afti-light-yellow); }
+.afti-safety-light.red { --light: var(--afti-light-red); }
+.afti-safety-row .afti-safety-light { width: 100%; margin: 0; border: 1px solid var(--light); color: var(--light); background: none; }
+.afti-safety-row .afti-safety-light:hover { background: color-mix(in srgb, var(--light) 25%, transparent); box-shadow: none; text-shadow: none; }
+.afti-safety-row .afti-safety-light.on { background: var(--light); color: #fff; box-shadow: 0 0 8px var(--light); }
+.afti-safety-row .afti-safety-light.yellow.on { color: #241a00; }
+
+/* GM: punto de color en la pestaña de ajustes (el icono ya usa ::before) */
+[data-afti-safety="yellow"], [data-afti-safety="red"] { position: relative; }
+[data-afti-safety="yellow"]::after, [data-afti-safety="red"]::after {
+  content: ""; position: absolute; top: 1px; right: 1px; z-index: 1; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--afti-light-yellow); box-shadow: 0 0 6px var(--afti-light-yellow); pointer-events: none;
+}
+[data-afti-safety="red"]::after { background: var(--afti-light-red); box-shadow: 0 0 8px var(--afti-light-red); animation: afti-safety-pulse 1.2s infinite; }
+@keyframes afti-safety-pulse { 50% { opacity: 0.4; } }
+@media (prefers-reduced-motion: reduce) { [data-afti-safety="red"]::after { animation: none; } }
+
+/* Panel del GM */
+.afti-safety-board { display: flex; align-items: center; gap: 0.9rem; padding: 0.6rem 0.8rem; border-radius: 10px; background: var(--afti-bg-2); border-left: 5px solid var(--afti-light-green); }
+.afti-safety-board.yellow { border-left-color: var(--afti-light-yellow); }
+.afti-safety-board.red { border-left-color: var(--afti-light-red); }
+.afti-safety-board strong { font-size: 1.2rem; }
+.afti-safety-board p { margin: 0.15rem 0 0; }
+.afti-safety-lamps { display: flex; flex-direction: column; gap: 5px; padding: 7px; border-radius: 10px; background: #17151c; border: 1px solid #000; }
+.afti-safety-lamps i { --light: var(--afti-light-green); width: 20px; height: 20px; border-radius: 50%; background: color-mix(in srgb, var(--light) 22%, #000); }
+.afti-safety-lamps i.yellow { --light: var(--afti-light-yellow); }
+.afti-safety-lamps i.red { --light: var(--afti-light-red); }
+.afti-safety-lamps i.on { background: var(--light); box-shadow: 0 0 10px var(--light); }
+.afti-safety-dot { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--afti-light-green); color: #fff; }
+.afti-safety-dot.yellow { background: var(--afti-light-yellow); color: #241a00; }
+.afti-safety-dot.red { background: var(--afti-light-red); }
+
+/* Ventana del jugador */
+.afti-safety-choose { display: flex; flex-direction: column; gap: 0.5rem; }
+.afti-safety-choose .afti-safety-light {
+  justify-content: flex-start; gap: 0.8rem; width: 100%; height: auto; min-height: 60px; padding: 0.5rem 0.9rem; text-align: left; line-height: 1.25; white-space: normal;
+  border: 2px solid var(--light); border-radius: 10px; background: var(--afti-bg-2); color: inherit;
+}
+.afti-safety-choose .afti-safety-light > i { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--light); color: #fff; font-size: 1rem; }
+.afti-safety-choose .afti-safety-light.yellow > i { color: #241a00; }
+.afti-safety-choose .afti-safety-light.on { background: color-mix(in srgb, var(--light) 30%, transparent); box-shadow: 0 0 8px var(--light); }
+
+/* Votaciones */
+.afti-vote { display: flex; flex-direction: column; gap: 0.35rem; }
+.afti-vote-q { margin: 0 0 0.1rem; font-size: 1.1em; overflow-wrap: anywhere; }
+.afti-vote .afti-vote-option {
+  position: relative; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0.15rem 0.5rem; width: 100%; height: auto; min-height: 38px; margin: 0; padding: 0.3rem 0.6rem; overflow: hidden;
+  text-align: left; text-transform: none; line-height: 1.25; white-space: normal; color: inherit; border: 1px solid color-mix(in srgb, currentColor 35%, transparent); border-radius: 8px; background: none; cursor: pointer; touch-action: manipulation;
+}
+.afti-vote .afti-vote-option:hover:not([disabled]) { border-color: var(--afti-accent); box-shadow: 0 0 5px var(--afti-accent); text-shadow: none; }
+.afti-vote .afti-vote-option.mine { border-color: var(--afti-accent); border-width: 2px; }
+.afti-vote .afti-vote-option[disabled] { opacity: 1; cursor: default; }
+.afti-vote-option > * { position: relative; }
+.afti-vote-option > .txt { overflow-wrap: anywhere; }
+.afti-vote-option > .bar { position: absolute; inset: 0 auto 0 0; background: color-mix(in srgb, var(--afti-accent) 30%, transparent); transition: width 0.3s; }
+.afti-vote-option.win > .bar { background: color-mix(in srgb, var(--afti-light-green) 45%, transparent); }
+.afti-vote-option.win { font-weight: 700; }
+.afti-vote-option > .who { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.25rem 0.5rem; font-size: 0.85em; font-weight: 400; }
+.afti-vote-option > .who span { display: inline-flex; align-items: center; gap: 0.25rem; }
+.afti-vote-option > .who span::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--who); border: 1px solid rgba(0, 0, 0, 0.4); }
+.afti-vote-foot { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; font-size: 0.9em; }
+.afti-vote .afti-vote-close { flex: none; width: auto; height: auto; min-height: 28px; margin: 0; padding: 0.15rem 0.6rem; font-size: 1em; text-transform: none; }
+.afti-vote-app .afti-vote-option { min-height: var(--afti-touch); font-size: 1.05rem; }
+.afti-vote-app .afti-vote-close { min-height: 36px; }
+.afti-vote-new [hidden] { display: none; }
+.afti-vote-new input[type="radio"] { width: auto; }

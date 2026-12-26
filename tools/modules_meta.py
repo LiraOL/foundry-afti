@@ -1,8 +1,8 @@
-# Metadatos de los 19 módulos de Afti Tools. Fuente única para module.json y catalog.json.
+# Metadatos de los 21 módulos de Afti Tools. Fuente única para module.json y catalog.json.
 GITHUB_USER = "LiraOL"   # cuenta donde se publica; los manifiestos apuntan a ella
 REPO = f"https://github.com/{GITHUB_USER}/foundry-afti"
 AUTHOR = "Xia"
-VERSION = "0.5.0"
+VERSION = "1.0.0"
 FOUNDRY_MIN = "14"
 FOUNDRY_VERIFIED = "14.367"
 DND5E = {"id": "dnd5e", "type": "system", "compatibility": {"minimum": "5.3.0"}}
@@ -64,6 +64,9 @@ MODULES = [
          external=[dict(id="polyglot", manifest="https://github.com/mclemente/fvtt-module-polyglot/releases/latest/download/module.json",
                         reason="Libros y diarios escritos en distintos idiomas.")],
          documentTypes={"RegionBehavior": {"shelf": {}}}),
+    dict(id="afti-tak", key="tak", name="Tak", code="TAK", category="rol",
+         description="El juego de mesa Tak, para dos: contra otro jugador, contra un PNJ o contra el ordenador, con apuestas.",
+         requires=[], dnd5e=False, recommends=["afti-wallet", "afti-binteract"]),
     dict(id="afti-wauto", key="wauto", name="W.Auto", code="AUT", category="mundo",
          description="Rutinas de NPC y eventos de escena que siguen el reloj del mundo.",
          requires=["afti-wclock"], dnd5e=False, recommends=["afti-shopy", "afti-talkto", "afti-binteract"]),
@@ -72,5 +75,8 @@ MODULES = [
          requires=["afti-wclock"], dnd5e=True, recommends=["afti-wweather", "afti-wallet"]),
     dict(id="afti-callgm", key="callgm", name="CallGM", code="CALL", category="control",
          description="Los jugadores avisan al GM en privado con un botón; el aviso llega a la tablet.",
+         requires=[], dnd5e=False, recommends=["afti-wcontrol"]),
+    dict(id="afti-safety", key="safety", name="Safety", code="SAFE", category="control",
+         description="Semáforo de seguridad para que cada jugador diga al GM cómo está, y votaciones de grupo.",
          requires=[], dnd5e=False, recommends=["afti-wcontrol"]),
 ]

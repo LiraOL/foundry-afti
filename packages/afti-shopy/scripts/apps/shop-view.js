@@ -91,7 +91,7 @@ export async function renderShopView(slot, state, overlay) {
     const cost = price === null ? L("AFTI.SHOPY.NotForYou")
       : full && full !== price ? `<s>${S.formatCp(full)}</s> <strong class="afti-shopy-${full > price ? "cheap" : "dear"}">${S.formatCp(price)}</strong>` : S.formatCp(price);
     return `<li class="${out ? "afti-shopy-out" : ""}" data-uuid="${e.uuid}">
-      <img src="${item.img}"><span class="afti-grow"><strong>${esc(item.name)}</strong><br>
+      <img src="${item.img}"><span class="afti-grow"><strong>${esc(item.name)}</strong>${AFTI.core.utils.realNameTag(item)}<br>
       <span class="afti-muted">${cost} · ${e.stock === -1 ? "∞" : `${e.stock} ${L("AFTI.SHOPY.Left")}`}</span></span>
       ${inCart ? `<span class="afti-badge ok">×${inCart}</span>` : ""}
       <button type="button" class="afti-btn small" data-s="minus" ${inCart ? "" : "disabled"}><i class="fa-solid fa-minus"></i></button>
@@ -114,7 +114,7 @@ export async function renderShopView(slot, state, overlay) {
     const tag = item.system.equipped ? ` <span class="afti-badge warn">${L("AFTI.SHOPY.Equipped")}</span>` : "";
     const off = v => (canSell && v ? "" : "disabled");
     return `<li class="${reason ? "afti-shopy-out" : ""}" data-item="${item.id}" data-have="${have}"><img src="${item.img}">
-      <span class="afti-grow"><strong>${esc(item.name)}</strong> <span class="afti-muted">×${have}</span>${tag}<br><span class="afti-muted">${pays}</span></span>
+      <span class="afti-grow"><strong>${esc(item.name)}</strong>${AFTI.core.utils.realNameTag(item)} <span class="afti-muted">×${have}</span>${tag}<br><span class="afti-muted">${pays}</span></span>
       ${reason ? "" : `<button type="button" class="afti-btn small" data-s="less" ${off(n > 0)}><i class="fa-solid fa-minus"></i></button>
       <input type="number" class="afti-shopy-qty" data-s="qty" value="${n}" min="0" max="${have}" aria-label="${L("AFTI.SHOPY.Sell")}" ${off(true)}>
       <button type="button" class="afti-btn small primary" data-s="more" ${off(n < have)}><i class="fa-solid fa-plus"></i></button>

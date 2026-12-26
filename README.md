@@ -4,7 +4,7 @@
 ![Foundry VTT v14](https://img.shields.io/badge/Foundry%20VTT-v14-informational)
 ![D&D 5e 5.3](https://img.shields.io/badge/D%26D%205e-5.3-informational)
 
-Colección de 19 módulos para [Foundry Virtual Tabletop](https://foundryvtt.com/) que cubren lo que pasa en la mesa entre combate y combate: conversaciones con retratos, tiendas, botín, reputación, el paso del tiempo, la luz, el clima, los viajes, los libros, los secretos y las trampas.
+Colección de 21 módulos para [Foundry Virtual Tabletop](https://foundryvtt.com/) que cubren lo que pasa en la mesa entre combate y combate: conversaciones con retratos, tiendas, botín, reputación, el paso del tiempo, la luz, el clima, los viajes, los libros, los secretos y las trampas.
 
 Los módulos son independientes: se activa solo lo que hace falta y, cuando hay varios activos, trabajan juntos. Por ejemplo, la reputación cambia los precios de las tiendas, la hora cambia la luz de la escena y el clima afecta a la percepción.
 
@@ -28,11 +28,16 @@ Los módulos son independientes: se activa solo lo que hace falta y, cuando hay 
 - Libros con tapa a medida que se leen hoja a hoja, escritos en Foundry o en PDF, y estanterías en el mapa de donde los personajes los cogen. Para leer hace falta luz y, con Polyglot, saber el idioma.
 - Un diario en la ficha de cada personaje para escribir, dibujar con tintas de colores y pegar imágenes. La tinta mágica solo se lee con *Detectar magia* y conjuros parecidos.
 
+**Un juego de mesa dentro de la partida**
+
+- [Tak](https://crabfragmentlabs.com/tak), para dos: contra otro jugador, contra un PNJ o contra el ordenador, con tres niveles y apuestas con el dinero de los personajes. Trae las reglas explicadas, y los demás pueden mirar.
+
 **Economía**
 
 - Monedas con comandos de chat, cambio automático y registro.
 - Tiendas en los propios PNJ: carrito, venta de objetos, regateo y existencias. Los precios cambian si no se habla el idioma del tendero y con la reputación.
 - Botín de cofres y enemigos, con reparto.
+- Objetos misteriosos: los jugadores no saben qué hacen hasta que los usan; el GM sí.
 
 **Mundo**
 
@@ -53,10 +58,12 @@ Los módulos son independientes: se activa solo lo que hace falta y, cuando hay 
 - Distancia con colores al mover un token: verde, amarillo si hay que correr y rojo si no llega.
 - Varios grupos de personajes en el mismo mundo.
 - Avisos privados de los jugadores al GM, y del GM a todos o a uno.
+- Semáforo de seguridad: cada jugador se pone en verde, amarillo o rojo, y solo lo ve el GM.
+- Votaciones de grupo, con sí o no o con opciones propias, que empieza cualquiera.
 
 **Jugar desde el móvil**
 
-- Interfaz opcional para teléfonos: el mapa con los dedos, ficha resumida de D&D 5e, dados, chat, tiendas y conversaciones a una mano. Se enciende en cada dispositivo y no cambia nada para los demás.
+- Interfaz opcional para teléfonos: el mapa con los dedos, subir y bajar si se vuela o se trepa, ficha resumida de D&D 5e, dados, chat, tiendas y conversaciones a una mano. Se enciende en cada dispositivo y no cambia nada para los demás.
 
 ## Requisitos
 
@@ -95,14 +102,16 @@ Todos necesitan el **Núcleo** (`afti-core`), que se instala solo.
 | Afti Tools | `afti-gallery` | — | Galería para ver, activar, desactivar y abrir los módulos. |
 | W.Control | `afti-wcontrol` | — | Panel táctil del GM, con secciones que se ordenan y se sacan a otra ventana. |
 | CallGM | `afti-callgm` | — | Avisos privados de los jugadores al GM, y del GM a los jugadores. |
+| Safety | `afti-safety` | — | Semáforo de seguridad de los jugadores y votaciones del grupo. |
 | **Rol** | | | |
 | TalkTo | `afti-talkto` | — | Conversaciones con retratos, poses, volumen de voz, globos en el mapa e idiomas. |
 | Rep | `afti-rep` | — | Reputación con facciones y PNJ, propia y de cada grupo. |
 | Lectern | `afti-lectern` | D&D 5e | Libros con tapa, estanterías en el mapa y el diario de cada personaje. |
+| Tak | `afti-tak` | — | El juego de mesa Tak, contra jugadores, PNJ o el ordenador. Las apuestas necesitan Wallet. |
 | **Economía** | | | |
 | Wallet | `afti-wallet` | D&D 5e | Dinero con `/earn`, `/pay` y `/wallet`, y cambio automático. |
 | Shopy | `afti-shopy` | TalkTo, Wallet, D&D 5e | Tiendas en PNJ: compra, venta, regateo y precios por idioma y reputación. |
-| Loot | `afti-loot` | Wallet, D&D 5e | Botín de cofres y enemigos con reparto. |
+| Loot | `afti-loot` | Wallet, D&D 5e | Botín de cofres y enemigos con reparto, y objetos misteriosos. |
 | **Mundo** | | | |
 | W.Clock | `afti-wclock` | — | Reloj y calendario: manual, por turnos o en tiempo real. Descansos del grupo. |
 | W.Light | `afti-wlight` | W.Clock | Luz de escena y luces con horario según la hora, y visión nocturna. |
@@ -168,6 +177,6 @@ Los errores y las propuestas se reciben en [Issues](https://github.com/LiraOL/fo
 
 Autor: Xia.
 
-Los sonidos de terceros son CC0 y proceden de Freesound. Los sonidos de los eventos y las portadas de la galería son propios. El detalle, con autores y enlaces, está en [CREDITS.md](CREDITS.md).
+Los sonidos de terceros son CC0 y proceden de Freesound. Los sonidos de los eventos y las portadas de la galería son propios. Tak es un juego de James Ernest y Patrick Rothfuss; este módulo es una versión no oficial. El detalle, con autores y enlaces, está en [CREDITS.md](CREDITS.md).
 
 El código no tiene todavía una licencia de uso publicada.

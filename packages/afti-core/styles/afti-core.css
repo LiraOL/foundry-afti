@@ -72,6 +72,8 @@
 .afti-input-big { min-height: var(--afti-touch) !important; font-size: 1.2rem !important; text-align: center; }
 
 .afti-tabs { display: flex; gap: 0.3rem; flex-wrap: wrap; }
+.afti-real-name { color: var(--afti-accent); font-size: 0.85em; font-weight: 400; white-space: normal; }
+.afti-real-name i { font-size: 0.85em; }
 .afti-empty { text-align: center; color: var(--afti-muted); padding: 1rem; font-style: italic; }
 .afti-prose { max-height: 60vh; overflow-y: auto; }
 .afti-section-title { display: flex; align-items: center; gap: 0.4rem; font-weight: 700; margin: 0.4rem 0 0.2rem; }
